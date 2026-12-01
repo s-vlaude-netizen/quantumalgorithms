@@ -1,0 +1,13 @@
+{
+ "graph": "json:results/exp063_n17_seed1_mg5.json:0",
+ "n": 16,
+ "start": 0.01259257926298396,
+ "trials": [
+  {
+   "trial": 0,
+   "dlog": -0.00705300007622256,
+   "iterations": 63,
+   "n_weights_above_5pct": 27
+  }
+ ]
+}
