@@ -1,1 +1,2 @@
 json:results/exp063_n19_seed9_mg5.json:6 (n=19): start (eps0 = 1e-3) f - f(A_n*) = -10.73965e-3
+   trial 0: sigma 0.0: ends at -11.38387e-3 after 46 iterations, 30 weights above 5% of the largest (edges: 30)   [808 s]
