@@ -6764,13 +6764,13 @@ Units of 1e-3 as above, negative = better than A_n*:
   principle want a larger ratio); the one-dimensional search is a grid plus a local refinement, not a proof of the optimum in w.
   Nothing here shows minimality, and the open validation of the quotient formula beyond n = 7 applies to these values too.
 
-### Result 103 — for n = 13 to 21 the best lattices of the first kind found are unit-weight cubic graphs of girth 6, and the best of them are not the symmetric ones (complete enumerations for n = 13, 15, 17, 19; exact certificates; Result 102 is superseded)
+### Result 103 — for n = 13 to 21 the best lattices of the first kind found are unit-weight cubic graphs of girth 6, and the best of them are not the symmetric ones (complete enumerations for n = 13, 15, 17, 19, 21; exact certificates; Result 102 is superseded)
 
 **In plain words.** Result 102 reported that a cell built from a ring-like graph in which every point is linked to four others did best. That came from searching only graphs with a cyclic symmetry. If the cell
 is built instead from a graph in which every point is linked to just **three** others, all links equally strong, and the graph has no cycle shorter than six links ("girth 6"), the cell has clearly less
 surface. For n = 13 and n = 15 there is exactly one such graph, the Heawood and the Möbius–Kantor graph; for n = 17 there are five, for n = 19 thirty-two (the counts agree with the known numbers of cubic graphs of
-girth at least 6, which the search reproduces). The best of them, at n = 17 and 19, are *not* the famous symmetric graphs (Pappus, Desargues) but irregular-looking ones with few symmetries, and they have 0.94%
-(n = 17), 1.19% (n = 19) and, so far, 1.42% (n = 21, float) less surface than the standard pattern A_n*, against 0.77% for the best circulant at n = 19. Every figure below is an exact calculation for one explicit lattice
+girth at least 6, which the search reproduces; thirty-two at n = 19 and 385 at n = 21). The best of them, at n = 17, 19 and 21, are *not* the famous symmetric graphs (Pappus, Desargues) but irregular-looking ones with few symmetries, and they have 0.94%
+(n = 17), 1.19% (n = 19) and 1.42% (n = 21) less surface than the standard pattern A_n*, against 0.77% for the best circulant at n = 19. Every figure below is an exact calculation for one explicit lattice
 unless marked float; these are upper bounds for the minimum, not proofs of minimality, and they inherit the open validation of the quotient formula beyond n = 7.
 
 #### How it was found (so the order is clear, including the wrong turns)
@@ -6795,7 +6795,7 @@ unless marked float; these are upper bounds for the minimum, not proofs of minim
 | 15 | 1 | **-6.6333** | Möbius–Kantor graph | stationary | -4.5671 | 0.66% |
 | 17 | 5 | **-9.4466** | non-bipartite, \|Aut\| = 12 (Pappus, bipartite, \|Aut\| = 216, is second: -9.3957) | -9.4747 | -6.5346 | 0.94% |
 | 19 | 32 | **-11.9354** | non-bipartite, \|Aut\| = 8 (Desargues, -10.4469, is 26th of 32) | -12.0142 | -7.6977 | 1.19% |
-| 21 | 385 expected; 344 found so far | -14.3364 so far (float) | (GP(11,3) -13.1415) | not done | not computed | 1.42% |
+| 21 | 385 (all found; the count agrees with the known number) | **-14.3364** (exact -14.336390) | non-bipartite, \|Aut\| = 16 (next: -14.2940, \|Aut\| = 24; GP(11,3), -13.1415, is far down) | not done | not computed | 1.42% |
 
 At n = 17 the five graphs give -9.4466, -9.3957, -9.0327, -8.8021, -8.5241; at n = 19 the best seven give -11.9354, -11.7419, -11.6619, -11.6150, -11.4569, -11.3473, -11.3397 and the ranking is unchanged after
 re-optimising all weights of the top eight (-12.0142, -11.7938, -11.7028, -11.6589, -11.5205, -11.4116, -11.3839, -11.4061 for ranks 0 to 7). Not better than A_n*: the cubic Haar graphs at n = 7, 9, 11. Worse at unit
@@ -6819,7 +6819,7 @@ n = 16 (from the 18-vertex winner) **-7.1736**, n = 18 (from the 20-vertex winne
 #### What it says, and what it does not
 
 * **Circulants, Haar graphs and the symmetric cubic graphs are not the minimisers among first-kind lattices for n from 13 to 21**; among unit-weight cubic graphs of girth 6 the best lattices are those of asymmetric graphs, and
-  with free weights they improve a little more. The gain over A_n* grows with n (0.51% at n = 13 to 1.19% at n = 19, 1.42% so far at n = 21).
+  with free weights they improve a little more. The gain over A_n* grows with n (0.51% at n = 13, 1.19% at n = 19, 1.42% at n = 21).
 * **Not established:** that these are the minimisers (only the family "cubic graphs of girth 6 with unit weights" is enumerated, completely only for n <= 19, and weights were optimised only for a few graphs); that cubic
   graphs of girth 6 are the right family for larger n (for n + 1 >= 24 a cubic graph of girth 7 exists, the McGee graph on 24 points, and the number of girth-6 graphs grows quickly: 7574 on 24 vertices); non-cubic graphs
   (degree 4 was tried only in Haar graphs); anything for even n beyond the vertex-deleted starts; anything asymptotic. The quotient formula is the one of Result 100, validated against numerically computed Voronoi cells
@@ -6829,4 +6829,4 @@ n = 16 (from the 18-vertex winner) **-7.1736**, n = 18 (from the 20-vertex winne
 
 **A, provisional**, as for Results 100 and 102: explicit lattices, exact arithmetic (integer determinants), an unreviewed formula. Reproduce: `exp052_circulant_scan.py --group dihedral`, `exp057_haar_scan.py`, `exp058_gp_scan.py`,
 `exp060_cubic_graph_search.py`, `exp063_girth6_cubic.py --graph <spec> --move-girth 5 --restart 1500`, `exp059_vertex_deleted.py`, `exp061_local_checks.py`, `exp062_orbit_weights.py`; results in `results/exp052_*` to `exp063_*`
-and `results/weights_top/`. Exact certificates of the unit-weight winners (`exp064_certify_graph.py`, integer arithmetic): n = 17 -9.446626e-3, n = 19 -11.935409e-3 (both equal to the float values to the printed digits); the n = 21 entry is a float value until its enumeration is complete.
+and `results/weights_top/`. Exact certificates of the unit-weight winners (`exp064_certify_graph.py`, integer arithmetic): n = 17 -9.446626e-3, n = 19 -11.935409e-3, n = 21 -14.336390e-3 (all equal to the float values to the printed digits). The n = 21 enumeration took several passes (`exp063 --load ... --restart`) from 236 to 385 classes; the last classes were found only after about a million further steps, so a count that stops short of the known number would not be trustworthy.
