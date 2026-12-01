@@ -1,0 +1,19 @@
+{
+ "graph": "gp:10:3",
+ "n": 18,
+ "start": 0.011796403227977592,
+ "trials": [
+  {
+   "trial": 0,
+   "dlog": -0.008089937151369853,
+   "iterations": 62,
+   "n_weights_above_5pct": 30
+  },
+  {
+   "trial": 1,
+   "dlog": -0.00808993715138584,
+   "iterations": 75,
+   "n_weights_above_5pct": 30
+  }
+ ]
+}

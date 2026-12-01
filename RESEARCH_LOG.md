@@ -6797,7 +6797,7 @@ n = 17: -6.5281 cyclic, -6.4182 over Z_3 x Z_3; n = 19: -8.4452), the other gene
 dihedral groups D_4, D_5 and over Z_4 x Z_2 (all worse than A_n* or far above the values above).
 
 Even n (n + 1 odd, so no cubic graph on n + 1 points): `exp059_vertex_deleted.py` deletes one vertex of the cubic graph on n + 2 points and re-optimises all pair weights: n = 12 (from Heawood) -2.7753 and
-n = 14 (from Möbius–Kantor) -4.2989, both slightly worse than the circulants (-3.0530, -4.3424); n = 16 (from Pappus) **-7.0012** against -4.7504 for the best circulant (float values from L-BFGS, same value in 3 trials; not certified).
+n = 14 (from Möbius–Kantor) -4.2989, both slightly worse than the circulants (-3.0530, -4.3424); n = 16 (from Pappus) **-7.0012** against -4.7504 for the best circulant, and n = 18 (from Desargues) **-8.0899** against -6.6570 (float values from L-BFGS over all weights, the same value in every trial; not certified).
 
 #### Checks that the odd-n lattices are real local minima
 
