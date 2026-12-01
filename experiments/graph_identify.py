@@ -70,15 +70,6 @@ def count_isos(A, B, limit=None):
     rec(0)
     return count
 
-for m, name, ref in ((7, 'Heawood (336 automorphisms)', None), (8, 'Moebius-Kantor = GP(8,3) (96)', gp(8, 3)),
-                     (9, 'Pappus (216)', None), (10, 'Desargues = GP(10,3) (240)', gp(10, 3))):
-    G = haar(m, (0, 1, 3))
-    na = count_isos(G, G)
-    line = f"H(Z_{m},{{0,1,3}}): {len(G)} vertices, girth {girth(G)}, |Aut| = {na}   [expected for {name}]"
-    if ref is not None:
-        line += f"; isomorphic to GP({m},3): {count_isos(G, ref, limit=1) > 0}"
-    print(line, flush=True)
-
 # Haar graph over Z_3 x Z_3 with D = {(0,0),(1,0),(0,1)}
 def haar_group(group, D):
     import itertools
@@ -92,5 +83,17 @@ def haar_group(group, D):
             u, v = idx[a], m + idx[b]
             adj[u].add(v); adj[v].add(u)
     return adj
-G = haar_group((3, 3), [(0, 0), (1, 0), (0, 1)])
-print('H(Z_3 x Z_3, {(0,0),(1,0),(0,1)}):', len(G), 'vertices, girth', girth(G), ', |Aut| =', count_isos(G, G), '[Pappus graph has 216]')
+
+if __name__ == "__main__":
+    for m, name, ref in ((7, 'Heawood (336 automorphisms)', None), (8, 'Moebius-Kantor = GP(8,3) (96)', gp(8, 3)),
+                         (9, 'Pappus (216)', None), (10, 'Desargues = GP(10,3) (240)', gp(10, 3))):
+        G = haar(m, (0, 1, 3))
+        na = count_isos(G, G)
+        line = f"H(Z_{m},{{0,1,3}}): {len(G)} vertices, girth {girth(G)}, |Aut| = {na}   [expected for {name}]"
+        if ref is not None:
+            line += f"; isomorphic to GP({m},3): {count_isos(G, ref, limit=1) > 0}"
+        print(line, flush=True)
+
+    G = haar_group((3, 3), [(0, 0), (1, 0), (0, 1)])
+    print('H(Z_3 x Z_3, {(0,0),(1,0),(0,1)}):', len(G), 'vertices, girth', girth(G), ', |Aut| =', count_isos(G, G), '[Pappus graph has 216]')
+

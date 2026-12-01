@@ -21,6 +21,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from experiments.exp059_vertex_deleted import graph_edges  # noqa: E402
 from experiments.exp060_cubic_graph_search import Evaluator, connected, norm  # noqa: E402
+from experiments.graph_identify import count_isos  # noqa: E402
 
 
 def dist_without(adj, u, v, limit):
@@ -62,10 +63,31 @@ def adjacency(N, E):
 
 
 def spectrum_key(N, E):
+    """Isomorphism invariant: adjacency spectrum plus the sorted per-vertex signature (closed walks of length 6, 8, 10 and the distance profile).
+    Not a complete invariant (very rarely two non-isomorphic graphs share it), but much finer than the spectrum alone."""
     A = np.zeros((N, N))
     for u, v in E:
         A[u, v] = A[v, u] = 1
-    return tuple(np.round(np.linalg.eigvalsh(A), 6))
+    spec = tuple(np.round(np.linalg.eigvalsh(A), 6))
+    A2 = A @ A
+    A6 = A2 @ A2 @ A2
+    A8 = A6 @ A2
+    A10 = A8 @ A2
+    D = np.full((N, N), N + 1)
+    for src in range(N):
+        D[src, src] = 0
+        frontier = [src]
+        d = 0
+        while frontier:
+            d += 1
+            nxt = []
+            for x in frontier:
+                for y in np.nonzero(A[x])[0]:
+                    if D[src, y] > d:
+                        D[src, y] = d; nxt.append(int(y))
+            frontier = nxt
+    sig = sorted((int(A6[i, i]), int(A8[i, i]), int(A10[i, i]), tuple(int((D[i] == k).sum()) for k in range(1, 8))) for i in range(N))
+    return (spec, tuple(sig))
 
 
 if __name__ == "__main__":
@@ -80,31 +102,40 @@ if __name__ == "__main__":
     ev = Evaluator(n)
     rng = np.random.default_rng(a.seed)
     cur = set(E)
-    classes = {}                                  # spectrum key -> (value, one edge set)
+    classes = {}                                  # invariant key -> list of (value, edge list) of pairwise non-isomorphic graphs (isomorphism tested on key collisions)
     t0 = time.time()
     def record(Eset):
-        if not full_girth_at_least(adjacency(N, Eset), 6):
+        adjC = adjacency(N, Eset)
+        if not full_girth_at_least(adjC, 6):
             return False
         k = spectrum_key(N, Eset)
-        if k not in classes:
-            classes[k] = (ev(Eset), sorted(Eset))
-            return True
-        return False
+        for _, E_ in classes.get(k, []):
+            if count_isos(adjC, adjacency(N, E_), limit=1) > 0:
+                return False
+        classes.setdefault(k, []).append((ev(Eset), sorted(Eset)))
+        return True
+    def n_classes():
+        return sum(len(v) for v in classes.values())
+
+    def all_classes():
+        return [(val, E_, k) for k, lst in classes.items() for (val, E_) in lst]
+
     for fn in a.load:
         d = json.loads(Path(fn).read_text())
         assert d["n"] == n
         for c in d["class_list"]:
             Eset = {tuple(e) for e in c["edges"]}
             k = spectrum_key(N, Eset)
-            if k not in classes:
-                classes[k] = (c["value"], sorted(Eset))
+            adjC = adjacency(N, Eset)
+            if not any(count_isos(adjC, adjacency(N, E_), limit=1) > 0 for _, E_ in classes.get(k, [])):
+                classes.setdefault(k, []).append((c["value"], sorted(Eset)))
     record(cur)
     print(f"n={n}: walk over cubic graphs of girth >= 6 on {N} vertices from {a.graph}, {a.steps} steps", flush=True)
     last_new = 0
     for step in range(a.steps):
         if a.restart and step and step % a.restart == 0:
-            keys = sorted(classes)
-            cur = {tuple(e) for e in classes[keys[rng.integers(len(keys))]][1]}
+            allc = all_classes()
+            cur = {tuple(e) for e in allc[rng.integers(len(allc))][1]}
         el = sorted(cur)
         for _ in range(100):
             p, q = rng.choice(len(el), 2, replace=False)
@@ -121,13 +152,12 @@ if __name__ == "__main__":
                 cur = cand
                 if record(cur):
                     last_new = step
-                    print(f"   step {step}: new class #{len(classes)}, value {classes[spectrum_key(N, cur)][0]*1e3:+.4f}e-3   [{time.time()-t0:.0f} s]", flush=True)
+                    print(f"   step {step}: new class #{n_classes()}, value {classes[spectrum_key(N, cur)][-1][0]*1e3:+.4f}e-3   [{time.time()-t0:.0f} s]", flush=True)
                 break
-    vals = sorted((v, k) for k, (v, _) in classes.items())
-    print(f"{len(classes)} spectrum classes of girth >= 6 cubic graphs found (last new one at step {last_new} of {a.steps}); values (1e-3), best first:")
+    vals = sorted((v, E_) for v, E_, _ in all_classes())
+    print(f"{n_classes()} isomorphism classes of girth >= 6 cubic graphs found (last new one at step {last_new} of {a.steps}); values (1e-3), best first:")
     print("   " + ", ".join(f"{v*1e3:+.4f}" for v, _ in vals))
-    best_key = vals[0][1]
     out = Path(__file__).resolve().parents[1] / "results" / f"exp063_n{n}_seed{a.seed}{'_mg' + str(a.move_girth) if a.move_girth != 6 else ''}.json"
-    out.write_text(json.dumps({"n": n, "start": a.graph, "steps": a.steps, "classes": len(classes), "last_new_step": last_new,
-                               "values": [v for v, _ in vals], "best_edges": classes[best_key][1],
-                               "class_list": [{"value": classes[k][0], "edges": classes[k][1]} for _, k in vals]}, indent=1))
+    out.write_text(json.dumps({"n": n, "start": a.graph, "steps": a.steps, "classes": n_classes(), "last_new_step": last_new,
+                               "values": [v for v, _ in vals], "best_edges": vals[0][1],
+                               "class_list": [{"value": v, "edges": E_} for v, E_ in vals]}, indent=1))
