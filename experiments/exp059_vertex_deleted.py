@@ -33,6 +33,14 @@ def graph_edges(spec):
         return 2 * m, gp_edges(m, k)
     if kind == "haar33":
         return 18, haar_edges_group((3, 3), [(0, 0), (1, 0), (0, 1)])
+    if kind == "json":       # json:<path>[:<index>]  edges of "best_edges" (or of class number <index> in "class_list") of a results file
+        d = json.loads(Path(":".join(rest[:1]) if len(rest) < 2 or not rest[1].isdigit() else rest[0]).read_text())
+        if len(rest) > 1 and rest[1].isdigit():
+            edges = d["class_list"][int(rest[1])]["edges"]
+        else:
+            edges = d["best_edges"]
+        E = {(min(u, v), max(u, v)) for u, v in edges}
+        return 1 + max(max(e) for e in E), E
     raise ValueError(spec)
 
 
