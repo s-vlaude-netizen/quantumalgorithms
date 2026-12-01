@@ -41,12 +41,17 @@ def dist_without(adj, u, v, limit):
     return limit + 1
 
 
-def girth_at_least_6_through(adj, edges):
-    """True if no cycle of length <= 5 passes through any of the given edges."""
+def girth_at_least_through(adj, edges, g):
+    """True if no cycle of length < g passes through any of the given edges."""
     for (u, v) in edges:
-        if dist_without(adj, u, v, 4) <= 4:
+        if dist_without(adj, u, v, g - 2) <= g - 2:
             return False
     return True
+
+
+def full_girth_at_least(adj, g):
+    """True if the whole graph has no cycle of length < g."""
+    return all(girth_at_least_through(adj, [(u, v) for v in adj[u] if u < v], g) for u in adj)
 
 
 def adjacency(N, E):
@@ -66,6 +71,7 @@ def spectrum_key(N, E):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--graph", required=True); ap.add_argument("--steps", type=int, default=5000); ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--move-girth", type=int, default=6, help="moves must keep girth >= this (5 lets the walk pass through girth-5 graphs; only girth >= 6 graphs are evaluated)")
     a = ap.parse_args()
     N, E = graph_edges(a.graph)
     n = N - 1
@@ -75,6 +81,8 @@ if __name__ == "__main__":
     classes = {}                                  # spectrum key -> (value, one edge set)
     t0 = time.time()
     def record(Eset):
+        if not full_girth_at_least(adjacency(N, Eset), 6):
+            return False
         k = spectrum_key(N, Eset)
         if k not in classes:
             classes[k] = (ev(Eset), sorted(Eset))
@@ -96,7 +104,7 @@ if __name__ == "__main__":
                 continue
             cand = (cur - {(x, y), (z, w)}) | {e1, e2}
             adj = adjacency(N, cand)
-            if girth_at_least_6_through(adj, (e1, e2)) and connected(N, cand):
+            if girth_at_least_through(adj, (e1, e2), a.move_girth) and connected(N, cand):
                 cur = cand
                 if record(cur):
                     last_new = step
@@ -106,6 +114,6 @@ if __name__ == "__main__":
     print(f"{len(classes)} spectrum classes of girth >= 6 cubic graphs found (last new one at step {last_new} of {a.steps}); values (1e-3), best first:")
     print("   " + ", ".join(f"{v*1e3:+.4f}" for v, _ in vals))
     best_key = vals[0][1]
-    out = Path(__file__).resolve().parents[1] / "results" / f"exp063_n{n}_seed{a.seed}.json"
+    out = Path(__file__).resolve().parents[1] / "results" / f"exp063_n{n}_seed{a.seed}{'_mg' + str(a.move_girth) if a.move_girth != 6 else ''}.json"
     out.write_text(json.dumps({"n": n, "start": a.graph, "steps": a.steps, "classes": len(classes), "last_new_step": last_new,
                                "values": [v for v, _ in vals], "best_edges": classes[best_key][1]}, indent=1))
