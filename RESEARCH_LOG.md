@@ -6769,7 +6769,7 @@ Units of 1e-3 as above, negative = better than A_n*:
 **In plain words.** Result 102 reported that a cell built from a ring-like graph in which every point is linked to four others did best. That came from searching only graphs with a cyclic symmetry (and, in the
 addenda, a few other symmetry groups). If the cell is built instead from a graph in which every point is linked to just **three** others, with all links equally strong, and the graph is one of the famous symmetric
 ones, the cell has clearly less surface: at n = 19 about 1.04% less than the standard pattern A_n*, against 0.77% for the best circulant (and 0.66% at n = 15, 0.94% at n = 17). The graphs are the Heawood graph
-(14 points, n = 13), the Möbius–Kantor graph (16 points, n = 15), the Pappus graph (18 points, n = 17) and the Desargues graph (20 points, n = 19). Every number below is an exact calculation for one explicit
+(14 points, n = 13), the Möbius–Kantor graph (16 points, n = 15), the Pappus graph (18 points, n = 17) and the Desargues graph (20 points, n = 19); at n = 21 the best is a generalized Petersen graph, GP(11,3), with 22 points, which is not one of the highly symmetric graphs and gains 1.31%. Every number below is an exact calculation for one explicit
 lattice; they are upper bounds for the minimum, not proofs of minimality, and they inherit the open validation of the quotient formula beyond n = 7.
 
 #### How it was found (so the order is clear)
@@ -6789,7 +6789,7 @@ lattice; they are upper bounds for the minimum, not proofs of minimality, and th
 | 15 | Möbius–Kantor graph = H(Z_8, {0,1,3}) = GP(8,3) (also a Haar graph over Q_8) | **-6.6333** | -4.5671 (three classes; two classes -4.2045) | 0.66% |
 | 17 | Pappus graph = H(Z_3 x Z_3, {0, e1, e2}) (girth 6, |Aut| = 216) | **-9.3957** | -6.5346 | 0.94% |
 | 19 | Desargues graph = GP(10,3) | **-10.4469** | -7.6977 | 1.04% |
-| 21 | H(Z_11, {0,1,3}) (cyclic Haar graph; GP(11,k) not yet compared) | -10.7910 | not computed | 1.07% |
+| 21 | GP(11,3) = GP(11,4) (generalized Petersen graph, 22 points; not vertex-transitive) | **-13.1415** | not computed (two-class n = 21 run paused); the cyclic Haar graph H(Z_11,{0,1,3}) gives -10.7910 | 1.31% |
 
 The cyclic Haar graphs H(Z_m, {0,1,3}) alone give -5.0686, -6.6333, -8.5241, -9.9969, -10.7910 for n = 13, 15, 17, 19, 21 (the Pappus and Desargues graphs are better than their cyclic cousins at n = 17 and 19,
 which have |Aut| = 18 and 20). Not better than A_n*: the cubic Haar graphs at n = 7, 9, 11 (+3.63, +4.58, +0.90). Other families at unit weights are worse: 4-regular Haar graphs (n = 13: -3.4043; n = 15: -4.6044;
@@ -6811,7 +6811,7 @@ n = 14 (from Möbius–Kantor) -4.2989, both slightly worse than the circulants 
 #### What it says, and what it does not
 
 * **Circulants are not the minimisers among first-kind lattices for odd n from 13 to 21**, and neither are the four-link ring-like cells of Result 102: the best cells found are three-link, bipartite, with a large symmetry
-  group (for n = 13..19 arc-transitive graphs), and the gain grows with n (0.51% at n = 13 to 1.07% at n = 21).
+  group (for n = 13..19 arc-transitive graphs), and the gain grows with n (0.51% at n = 13 to 1.31% at n = 21). The best graph at n = 21 is not vertex-transitive, so the pattern "the most symmetric cubic graph wins" (true for n = 13..19 among the families tried) is not a law; a search over non-symmetric cubic graphs is what could find better lattices.
 * **Not established:** that these are the minimisers (only local minimality in the senses above; the random searches cannot reach them); anything for even n beyond the vertex-deleted starts; whether other cubic graphs
   (non-symmetric ones, other vertex-transitive graphs) are better at n = 21 and above; the trend for larger n; anything asymptotic. The quotient formula is the one of Result 100, validated against numerically computed
   Voronoi cells only up to n = 7, so all values for n >= 8 inherit that open validation. Cesaroni–Novaga's Open problem 7.2 stays open.
