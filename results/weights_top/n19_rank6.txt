@@ -1,0 +1,1 @@
+json:results/exp063_n19_seed9_mg5.json:6 (n=19): start (eps0 = 1e-3) f - f(A_n*) = -10.73965e-3
