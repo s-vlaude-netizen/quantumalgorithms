@@ -322,13 +322,15 @@ programme did is chip at the edges with a computer:
 * **What beats those shapes (Results 102 and 103).** The bipartite shapes of Result 100 are not the
   best in their class either. From dimension 10 on, a shape built from a ring-like graph
   (every point linked to four others around a circle) has clearly less surface (Result 102:
-  0.79% less than the standard pattern in dimension 20). For odd dimensions from 13 to 21
+  0.79% less than the standard pattern in dimension 20). For dimensions from 13 to 21,
   Result 103 found better ones: shapes built from graphs in which every point is linked to
-  just three others, all links equally strong: the Heawood graph in dimension 13, the
-  Möbius–Kantor graph in 15, the Pappus graph in 17, the Desargues graph in 19 and, in 21, a
-  generalized Petersen graph, with 0.51%, 0.66%, 0.94%, 1.04% and 1.31% less surface than the
-  standard pattern. Exact arithmetic for explicit shapes; not a proof that they are the best (random
-  searches do not even find them at n = 13, which is why the structured families matter). A first
+  just three others, all links equally strong, with no cycle shorter than six links. In
+  dimensions 13 and 15 there is exactly one such graph (the Heawood and the Möbius–Kantor
+  graph), in 17 there are five and in 19 thirty-two, all of which were enumerated; the best
+  ones are *not* the famous symmetric graphs but irregular ones, and they have 0.51% (13),
+  0.66% (15), 0.94% (17), 1.19% (19) and so far 1.42% (21) less surface than the standard
+  pattern. Exact arithmetic for explicit shapes; not a proof that they are the best (random
+  searches do not find them, which is why the structured enumerations matter). A first
   computer search had reported a spurious win that the exact check caught, which is why it is
   described in the log.
 * **Foams from crystals (Result 101).** The best known foam has the geometry of a real
