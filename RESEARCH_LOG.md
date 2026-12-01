@@ -6770,7 +6770,7 @@ Units of 1e-3 as above, negative = better than A_n*:
 is built instead from a graph in which every point is linked to just **three** others, all links equally strong, and the graph has no cycle shorter than six links ("girth 6"), the cell has clearly less
 surface. For n = 13 and n = 15 there is exactly one such graph, the Heawood and the Möbius–Kantor graph; for n = 17 there are five, for n = 19 thirty-two (the counts agree with the known numbers of cubic graphs of
 girth at least 6, which the search reproduces). The best of them, at n = 17 and 19, are *not* the famous symmetric graphs (Pappus, Desargues) but irregular-looking ones with few symmetries, and they have 0.94%
-(n = 17), 1.19% (n = 19) and, so far, 1.42% (n = 21) less surface than the standard pattern A_n*, against 0.77% for the best circulant at n = 19. Every figure below is an exact calculation for one explicit lattice
+(n = 17), 1.19% (n = 19) and, so far, 1.42% (n = 21, float) less surface than the standard pattern A_n*, against 0.77% for the best circulant at n = 19. Every figure below is an exact calculation for one explicit lattice
 unless marked float; these are upper bounds for the minimum, not proofs of minimality, and they inherit the open validation of the quotient formula beyond n = 7.
 
 #### How it was found (so the order is clear, including the wrong turns)
@@ -6795,7 +6795,7 @@ unless marked float; these are upper bounds for the minimum, not proofs of minim
 | 15 | 1 | **-6.6333** | Möbius–Kantor graph | stationary | -4.5671 | 0.66% |
 | 17 | 5 | **-9.4466** | non-bipartite, \|Aut\| = 12 (Pappus, bipartite, \|Aut\| = 216, is second: -9.3957) | -9.4747 | -6.5346 | 0.94% |
 | 19 | 32 | **-11.9354** | non-bipartite, \|Aut\| = 8 (Desargues, -10.4469, is 26th of 32) | -12.0142 | -7.6977 | 1.19% |
-| 21 | 385 expected, enumeration in progress | -14.2940 so far | (GP(11,3) -13.1415) | not done | not computed | 1.42% |
+| 21 | 385 expected; 344 found so far | -14.3364 so far (float) | (GP(11,3) -13.1415) | not done | not computed | 1.42% |
 
 At n = 17 the five graphs give -9.4466, -9.3957, -9.0327, -8.8021, -8.5241; at n = 19 the best seven give -11.9354, -11.7419, -11.6619, -11.6150, -11.4569, -11.3473, -11.3397 and the ranking is unchanged after
 re-optimising all weights of the top eight (-12.0142, -11.7938, -11.7028, -11.6589, -11.5205, -11.4116, -11.3839, -11.4061 for ranks 0 to 7). Not better than A_n*: the cubic Haar graphs at n = 7, 9, 11. Worse at unit
@@ -6829,4 +6829,4 @@ n = 16 (from the 18-vertex winner) **-7.1736**, n = 18 (from the 20-vertex winne
 
 **A, provisional**, as for Results 100 and 102: explicit lattices, exact arithmetic (integer determinants), an unreviewed formula. Reproduce: `exp052_circulant_scan.py --group dihedral`, `exp057_haar_scan.py`, `exp058_gp_scan.py`,
 `exp060_cubic_graph_search.py`, `exp063_girth6_cubic.py --graph <spec> --move-girth 5 --restart 1500`, `exp059_vertex_deleted.py`, `exp061_local_checks.py`, `exp062_orbit_weights.py`; results in `results/exp052_*` to `exp063_*`
-and `results/weights_top/`. The exact certificates of the new winners (n = 17, 19, 21) are listed in the next addendum when they finish.
+and `results/weights_top/`. Exact certificates of the unit-weight winners (`exp064_certify_graph.py`, integer arithmetic): n = 17 -9.446626e-3, n = 19 -11.935409e-3 (both equal to the float values to the printed digits); the n = 21 entry is a float value until its enumeration is complete.
