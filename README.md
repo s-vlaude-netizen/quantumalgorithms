@@ -319,14 +319,18 @@ programme did is chip at the edges with a computer:
   gap is small, and better shapes of another kind exist altogether (about 6.5% better
   in dimension 7), so this is a statement about a pattern breaking, not about the
   best shape.
-* **What beats those shapes (Result 102).** The bipartite shapes of Result 100 are not the
+* **What beats those shapes (Results 102 and 103).** The bipartite shapes of Result 100 are not the
   best in their class either. From dimension 10 on, a shape built from a ring-like graph
-  (every point linked to four others around a circle) has clearly less surface: about
-  0.65% less than the standard pattern in dimension 17, against 0.22% for the bipartite
-  shape. Exact arithmetic for explicit shapes in dimensions 10 to 20 (about 0.79% less
-  surface than the standard pattern at 20); not a proof that these are the best. A first computer search had
-  reported a spurious win that the exact check caught, which is why it is described in
-  the log.
+  (every point linked to four others around a circle) has clearly less surface (Result 102:
+  0.79% less than the standard pattern in dimension 20). For odd dimensions from 13 to 21
+  Result 103 found better ones: shapes built from graphs in which every point is linked to
+  just three others, all links equally strong: the Heawood graph in dimension 13, the
+  Möbius–Kantor graph in 15, the Pappus graph in 17, the Desargues graph in 19 and, in 21, a
+  generalized Petersen graph, with 0.51%, 0.66%, 0.94%, 1.04% and 1.31% less surface than the
+  standard pattern. Exact arithmetic for explicit shapes; not a proof that they are the best (random
+  searches do not even find them at n = 13, which is why the structured families matter). A first
+  computer search had reported a spurious win that the exact check caught, which is why it is
+  described in the log.
 * **Foams from crystals (Result 101).** The best known foam has the geometry of a real
   crystal, the A15 structure of the superconductor Nb₃Sn. Ten crystal structures (A15
   itself and nine rivals) were turned into foams on the computer and settled to least
