@@ -58,15 +58,24 @@ def setup(n):
     return prob, N1, fa, dist
 
 
-def evaluate_pairs(n, shard=0, shards=1):
-    """Floating-point optimum over w for every pair (a, b) whose running index is congruent to `shard` mod `shards`."""
+def evaluate_pairs(n, shard=0, shards=1, partial=None):
+    """Floating-point optimum over w for every pair (a, b) whose running index is congruent to `shard` mod `shards`.
+
+    If `partial` (a path) is given, every finished pair is appended to it as one JSON line, and pairs already in it are not
+    recomputed: a killed run can be restarted and continues where it stopped (each pair's result does not depend on the others)."""
     prob, N1, fa, dist = setup(n)
-    out = []
+    out, done = [], set()
+    if partial is not None and Path(partial).exists():
+        for line in Path(partial).read_text().splitlines():
+            if line.strip():
+                r = json.loads(line)
+                out.append(r); done.add((r["a"], r["b"]))
+    fh = open(partial, "a") if partial is not None else None
     idx = -1
     for a in range(1, N1 // 2 + 1):
         for b in range(a + 1, N1 // 2 + 1):
             idx += 1
-            if idx % shards != shard:
+            if idx % shards != shard or (a, b) in done:
                 continue
             ca, cb = dist == a, dist == b
             fun = lambda lw: f_of(prob, fa, ca, cb, math.exp(lw))
@@ -74,7 +83,12 @@ def evaluate_pairs(n, shard=0, shards=1):
             vals = [fun(g) for g in grid]
             k = int(np.argmin(vals)); lo, hi = grid[max(k - 1, 0)], grid[min(k + 1, len(grid) - 1)]
             lw, fv = golden(fun, lo, hi, iters=22)
-            out.append({"a": a, "b": b, "w": math.exp(lw), "float": fv, "w_is_1": abs(math.exp(lw) - 1) < 1e-3})
+            r = {"a": a, "b": b, "w": math.exp(lw), "float": fv, "w_is_1": abs(math.exp(lw) - 1) < 1e-3}
+            out.append(r)
+            if fh is not None:
+                fh.write(json.dumps(r) + "\n"); fh.flush()
+    if fh is not None:
+        fh.close()
     return out
 
 
@@ -107,9 +121,11 @@ if __name__ == "__main__":
     results_dir = Path(__file__).resolve().parents[1] / "results"
     if a.shard is not None:
         i, k = (int(x) for x in a.shard.split("/"))
-        part = evaluate_pairs(a.n, i, k)
         path = Path(a.out) if a.out else results_dir / f"exp053_n{a.n}_shard{i}of{k}.json"
+        partial = path.with_suffix(".partial.jsonl")      # finished pairs; a restarted shard continues from it
+        part = evaluate_pairs(a.n, i, k, partial=partial)
         path.write_text(json.dumps({"n": a.n, "shard": i, "shards": k, "pairs": part}, indent=1))
+        partial.unlink(missing_ok=True)
         print(f"n={a.n} shard {i}/{k}: {len(part)} pairs -> {path}")
         sys.exit(0)
     if a.merge is not None:

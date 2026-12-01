@@ -102,3 +102,17 @@ def test_value_only_path_matches_value_grad():
             x = rng.normal(0, 1.0, len(prob.pairs))
             x[rng.integers(len(x))] = math.log(1e-12)
             assert abs(prob.value(x) - prob.value_grad(x)[0]) < 1e-12
+
+
+def test_exp053_shard_resume(tmp_path):
+    # a shard killed part-way continues from its partial file and ends with exactly the same pairs
+    from experiments.exp053_circulant_enumerate import evaluate_pairs
+    part = tmp_path / "p.jsonl"
+    full = evaluate_pairs(8, 0, 1, partial=part)
+    lines = part.read_text().splitlines()
+    assert len(lines) == len(full) == 6                 # Z_9: a < b <= 4
+    part.write_text("\n".join(lines[:2]) + "\n")         # simulate a kill after two pairs
+    resumed = evaluate_pairs(8, 0, 1, partial=part)
+    key = lambda x: (x["a"], x["b"])
+    assert sorted(resumed, key=key) == sorted(full, key=key)
+    assert len(part.read_text().splitlines()) == 6

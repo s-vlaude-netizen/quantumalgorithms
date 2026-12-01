@@ -6,3 +6,4 @@ results/raw/
 .pytest_cache/
 results/logs/
 checkpoints/
+*.partial.jsonl
