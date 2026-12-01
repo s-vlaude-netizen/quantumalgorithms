@@ -71,5 +71,5 @@ if __name__ == "__main__":
         w = np.exp(x); w /= w.max()
         out.append({"trial": t, "dlog": f - fa, "iterations": it, "n_weights_above_5pct": int((w > 0.05).sum())})
         print(f"   trial {t}: ends at {(f-fa)*1e3:+.4f}e-3 after {it} iterations, {int((w > 0.05).sum())} weights above 5% of the largest   [{time.time()-t0:.0f} s]", flush=True)
-    tag = a.graph.replace(":", "_").replace(",", "-")
+    tag = a.graph.replace(":", "_").replace(",", "-").replace("/", "_")
     (Path(__file__).resolve().parents[1] / "results" / f"exp059_{tag}_del{a.delete}.json").write_text(json.dumps({"graph": a.graph, "n": n, "start": f0, "trials": out}, indent=1))
