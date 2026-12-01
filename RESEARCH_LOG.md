@@ -6805,6 +6805,11 @@ n = 14 (from Möbius–Kantor) -4.2989, both slightly worse than the circulants 
   (these graphs are edge-transitive).
 * Re-optimisation in the full space (`exp061_local_checks.py perturb`; all n(n+1)/2 weights, L-BFGS) from the lattice with every log-weight perturbed by 30% (4 trials each) returns to -5.06863e-3 at n = 13 and -6.63329e-3 at n = 15, with exactly 21 and 24 weights left.
 * Every single double-edge switch of the Heawood graph (252 connected neighbours) and of the Möbius–Kantor graph (360) gives a worse lattice (best neighbours -3.85e-3 and -6.30e-3).
+* The same re-optimisation from the Desargues lattice at n = 19 (30% perturbation, 190 weights, 2 trials) returns to -10.44691e-3 each time, and the gradient test gives every non-edge d f / d rho >= +2.9e-3.
+* Annealing over all cubic graphs with unit weights (`exp060_cubic_graph_search.py --mode anneal`, random cubic start, random double-edge switches, connectivity kept): on 14 vertices (n = 13) it ends at the Heawood
+  graph (-5.0686e-3, 904 distinct labelled graphs evaluated); on 16 vertices (n = 15) at the Möbius–Kantor graph (-6.6333e-3, 3059 graphs).
+* Weights on the edge classes (`exp062_orbit_weights.py`): the Heawood, Möbius–Kantor and Desargues lattices are stationary at unit weights; the cyclic Haar graph at n = 19 improves from -9.9969e-3 to -10.4286e-3
+  (weights 1 : 0.902 : 1.066, exact), still above the Desargues graph; GP(11,3) at n = 21 improves from -13.1415e-3 to -13.1467e-3 (float; spokes 1.016, inner cycle 0.997).
 * A warning about random search: 100 random starts of the unconstrained search at n = 13 (`exp050`, all 91 weights) end between -3.94e-3 and about -3.6e-3 and never reach the Heawood lattice (-5.07e-3) or even the best
   circulant (-3.51e-3). The symmetric optima have very small basins, so "an unconstrained random search found nothing better" is weak evidence at n >= 13.
 
