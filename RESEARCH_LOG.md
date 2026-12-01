@@ -6605,7 +6605,7 @@ narrows where an answer would not be.
 `experiments/exp043_kelvin_search.py`, `tests/test_kelvin_search.py`,
 `results/exp043_kelvin_search.json`, `results/figures/exp043_frank_kasper_costs.png`.
 
-### Result 102 — the best lattices of the first kind are not the bipartite ones of Result 100: from n = 10 a ring-like cell, each point linked to four others, does better (exact certificates for n = 10 to 17; addenda to n = 20)
+### Result 102 — the best lattices of the first kind are not the bipartite ones of Result 100: from n = 10 a ring-like cell, each point linked to four others, does better (exact certificates for n = 10 to 17; addenda to n = 20; **superseded for odd n by Result 103**)
 
 **In plain words.** Result 100 showed that, within the natural class of cells described by
 one weight for each pair among n + 1 points, the standard pattern A_n* stops being best at
@@ -6763,3 +6763,60 @@ Units of 1e-3 as above, negative = better than A_n*:
   larger generator was not searched (the winning weight ratios found are all within a factor 1.21 of 1, but a different pair could in
   principle want a larger ratio); the one-dimensional search is a grid plus a local refinement, not a proof of the optimum in w.
   Nothing here shows minimality, and the open validation of the quotient formula beyond n = 7 applies to these values too.
+
+### Result 103 — for odd n = 13 to 21 the best lattices of the first kind found so far are not circulants but cubic bipartite graphs with all weights 1: the Heawood, Möbius–Kantor, Pappus and Desargues graphs at n = 13, 15, 17, 19 (exact certificates; Result 102 is superseded for odd n)
+
+**In plain words.** Result 102 reported that a cell built from a ring-like graph in which every point is linked to four others did best. That came from searching only graphs with a cyclic symmetry (and, in the
+addenda, a few other symmetry groups). If the cell is built instead from a graph in which every point is linked to just **three** others, with all links equally strong, and the graph is one of the famous symmetric
+ones, the cell has clearly less surface: at n = 19 about 1.04% less than the standard pattern A_n*, against 0.77% for the best circulant (and 0.66% at n = 15, 0.94% at n = 17). The graphs are the Heawood graph
+(14 points, n = 13), the Möbius–Kantor graph (16 points, n = 15), the Pappus graph (18 points, n = 17) and the Desargues graph (20 points, n = 19). Every number below is an exact calculation for one explicit
+lattice; they are upper bounds for the minimum, not proofs of minimality, and they inherit the open validation of the quotient formula beyond n = 7.
+
+#### How it was found (so the order is clear)
+
+1. `exp052_circulant_scan.py` (random starts over all distance classes of a group of order n + 1). Over the cyclic group Z_{n+1} nothing beat the two-class optima of Result 102 for n = 10..14 and 16..19,
+   except at n = 15, where classes {1, 5, 8} of Z_16 reach -4.5671e-3 (two classes: -4.2045e-3). Over the non-cyclic abelian groups of order 16 (n = 15): Z_8 x Z_2 -4.9906e-3, Z_4 x Z_4, Z_4 x Z_2 x Z_2 and Z_2^4 all
+   -4.8045e-3. With `--group dihedral` (new) the dihedral group of order 16 gives **-6.6333e-3**, with weight 1 on three classes that are all reflections.
+2. Three reflections as connection set means a cubic bipartite graph on 8 + 8 points: vertex a is joined to a, a+1, a+3 on the other side (mod 8), i.e. the Haar graph H(Z_8, {0,1,3}). It was rebuilt from that
+   definition without the dihedral code: exact -6.633290e-3, the same. It is the Möbius–Kantor graph (girth 6, |Aut| = 96, isomorphic to GP(8,3); `experiments/graph_identify.py`, pure python).
+3. `exp057_haar_scan.py` scans all Haar graphs H(A, D) (A abelian, or dihedral or quaternion) with |D| = 3 or 4, unit weights; `exp058_gp_scan.py` all generalized Petersen graphs GP(m, k).
+
+#### Measured (exact; log Iso ratio to A_n*, units of 1e-3; negative = better)
+
+| n | best lattice found now | value | best circulant before (Result 102 and its addenda) | gain over A_n* |
+|--:|---|--:|--:|--:|
+| 13 | Heawood graph = H(Z_7, {0,1,3}) | **-5.0686** | -3.5093 | 0.51% |
+| 15 | Möbius–Kantor graph = H(Z_8, {0,1,3}) = GP(8,3) (also a Haar graph over Q_8) | **-6.6333** | -4.5671 (three classes; two classes -4.2045) | 0.66% |
+| 17 | Pappus graph = H(Z_3 x Z_3, {0, e1, e2}) (girth 6, |Aut| = 216) | **-9.3957** | -6.5346 | 0.94% |
+| 19 | Desargues graph = GP(10,3) | **-10.4469** | -7.6977 | 1.04% |
+| 21 | H(Z_11, {0,1,3}) (cyclic Haar graph; GP(11,k) not yet compared) | -10.7910 | not computed | 1.07% |
+
+The cyclic Haar graphs H(Z_m, {0,1,3}) alone give -5.0686, -6.6333, -8.5241, -9.9969, -10.7910 for n = 13, 15, 17, 19, 21 (the Pappus and Desargues graphs are better than their cyclic cousins at n = 17 and 19,
+which have |Aut| = 18 and 20). Not better than A_n*: the cubic Haar graphs at n = 7, 9, 11 (+3.63, +4.58, +0.90). Other families at unit weights are worse: 4-regular Haar graphs (n = 13: -3.4043; n = 15: -4.6044;
+n = 17: -6.5281 cyclic, -6.4182 over Z_3 x Z_3; n = 19: -8.4452), the other generalized Petersen graphs (e.g. the dodecahedron GP(10,2): -5.4830; GP(9,2): -5.9068; GP(7,2) = GP(7,3): -3.3008), Haar graphs over the
+dihedral groups D_4, D_5 and over Z_4 x Z_2 (all worse than A_n* or far above the values above).
+
+Even n (n + 1 odd, so no cubic graph on n + 1 points): `exp059_vertex_deleted.py` deletes one vertex of the cubic graph on n + 2 points and re-optimises all pair weights: n = 12 (from Heawood) -2.7753 and
+n = 14 (from Möbius–Kantor) -4.2989, both slightly worse than the circulants (-3.0530, -4.3424); n = 16 (from Pappus) **-7.0012** against -4.7504 for the best circulant (float values from L-BFGS, same value in 3 trials; not certified).
+
+#### Checks that the odd-n lattices are real local minima
+
+* First-order test (`haar_local` logic, run for n = 13, 15, 17 with 1e-3 and 1e-4 on every non-edge): every one of the non-edges has d f / d rho >= +2.97e-3, so adding any further pair raises f; the edge weights are stationary
+  (these graphs are edge-transitive).
+* Re-optimisation in the full space (all n(n+1)/2 weights, L-BFGS) from the lattice with every log-weight perturbed by 30% (4 trials each) returns to -5.06863e-3 at n = 13 and -6.63329e-3 at n = 15, with exactly 21 and 24 weights left.
+* Every single double-edge switch of the Heawood graph (252 connected neighbours) and of the Möbius–Kantor graph (360) gives a worse lattice (best neighbours -3.85e-3 and -6.30e-3).
+* A warning about random search: 100 random starts of the unconstrained search at n = 13 (`exp050`, all 91 weights) end between -3.94e-3 and about -3.6e-3 and never reach the Heawood lattice (-5.07e-3) or even the best
+  circulant (-3.51e-3). The symmetric optima have very small basins, so "an unconstrained random search found nothing better" is weak evidence at n >= 13.
+
+#### What it says, and what it does not
+
+* **Circulants are not the minimisers among first-kind lattices for odd n from 13 to 21**, and neither are the four-link ring-like cells of Result 102: the best cells found are three-link, bipartite, with a large symmetry
+  group (for n = 13..19 arc-transitive graphs), and the gain grows with n (0.51% at n = 13 to 1.07% at n = 21).
+* **Not established:** that these are the minimisers (only local minimality in the senses above; the random searches cannot reach them); anything for even n beyond the vertex-deleted starts; whether other cubic graphs
+  (non-symmetric ones, other vertex-transitive graphs) are better at n = 21 and above; the trend for larger n; anything asymptotic. The quotient formula is the one of Result 100, validated against numerically computed
+  Voronoi cells only up to n = 7, so all values for n >= 8 inherit that open validation. Cesaroni–Novaga's Open problem 7.2 stays open.
+
+#### Grading
+
+**A, provisional**, as for Results 100 and 102: explicit lattices, exact arithmetic (integer determinants), an unreviewed formula. Reproduce: `experiments/exp052_circulant_scan.py --group dihedral`, `exp057_haar_scan.py --n N --k 3 [--group g1,g2] [--nonabelian dihedral|quaternion] --certify`,
+`exp058_gp_scan.py --m M --certify`, `exp059_vertex_deleted.py --graph <spec>`, `exp060_cubic_graph_search.py`; results in `results/exp052_*`, `exp057_*`, `exp058_*`, `exp059_*`, `exp060_*`.
