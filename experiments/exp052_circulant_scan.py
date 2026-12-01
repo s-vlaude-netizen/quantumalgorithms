@@ -48,9 +48,38 @@ def class_structure(prob: Problem, group=None):
     return np.array(cls), len(labels)
 
 
+def dihedral_tables(order):
+    """Multiplication and inverse tables of the dihedral group of order `order` (even): element v = (k, e) = r^k s^e with k = v % m, e = v // m."""
+    assert order % 2 == 0
+    m = order // 2
+    mul = np.zeros((order, order), dtype=int); inv = np.zeros(order, dtype=int)
+    for v1 in range(order):
+        k1, e1 = v1 % m, v1 // m
+        inv[v1] = ((-k1) % m) if e1 == 0 else v1
+        for v2 in range(order):
+            k2, e2 = v2 % m, v2 // m
+            mul[v1, v2] = ((k1 + (k2 if e1 == 0 else -k2)) % m) + m * ((e1 + e2) % 2)
+    return mul, inv
+
+
+def class_structure_cayley(prob: Problem, mul, inv):
+    """Class of the pair {i, j} under left multiplication of a group acting regularly on the n + 1 points: {g_i^-1 g_j, g_j^-1 g_i}."""
+    labels, cls = {}, []
+    for (i, j) in prob.pairs:
+        d1, d2 = int(mul[inv[i], j]), int(mul[inv[j], i])
+        k = (min(d1, d2), max(d1, d2))
+        if k not in labels:
+            labels[k] = len(labels)
+        cls.append(labels[k])
+    return np.array(cls), len(labels)
+
+
 def run(n, starts, sigma, seed, group=None):
     prob = Problem(n); fa = prob.f_an()
-    cls, ncl = class_structure(prob, group)
+    if group == "dihedral":
+        cls, ncl = class_structure_cayley(prob, *dihedral_tables(prob.N1))
+    else:
+        cls, ncl = class_structure(prob, group)
     rng = np.random.default_rng(seed)
 
     def fun(xc):
@@ -81,16 +110,17 @@ if __name__ == "__main__":
     ap.add_argument("--group", type=str, default="", help="orders of the cyclic factors, e.g. 6,2 for Z_6 x Z_2")
     ap.add_argument("--certify", action="store_true", help="certify the best distinct results in exact arithmetic")
     a = ap.parse_args()
-    group = tuple(int(t) for t in a.group.split(",")) if a.group else None
+    group = ("dihedral" if a.group == "dihedral" else tuple(int(t) for t in a.group.split(","))) if a.group else None
     res = run(a.n, a.starts, a.sigma, a.seed, group)
     best = res[0]
-    gname = "x".join(f"Z_{g}" for g in (group or (a.n + 1,)))
+    gname = f"D_{(a.n + 1) // 2} (dihedral, order {a.n + 1})" if group == "dihedral" else "x".join(f"Z_{g}" for g in (group or (a.n + 1,)))
     print(f"n={a.n} ({gname}): best Cayley-class log ratio vs A_n* = {best['dlog']*1e3:+.4f}e-3")
     print("   distance-class weights d=1..:", [round(v, 4) for v in best["c"]])
     distinct = sorted({round(r['dlog'] * 1e3, 3) for r in res})[:5]
     print("   lowest distinct end values (e-3):", distinct)
     if a.certify:
-        prob = Problem(a.n); cls, ncl = class_structure(prob, group)
+        prob = Problem(a.n)
+        cls, ncl = class_structure_cayley(prob, *dihedral_tables(prob.N1)) if group == "dihedral" else class_structure(prob, group)
         seen = []
         print("   exact (rational, integer-arithmetic) certificates of the best distinct results:")
         for r in res:
@@ -104,5 +134,5 @@ if __name__ == "__main__":
             if len(seen) >= 3:
                 break
     outdir = Path(__file__).resolve().parents[1] / "results"
-    tag = ("_g" + "x".join(map(str, group))) if group else ""
-    (outdir / f"exp052_n{a.n}{tag}_seed{a.seed}.json").write_text(json.dumps({"n": a.n, "group": list(group) if group else None, "results": res[:10]}, indent=1))
+    tag = ("_gdihedral" if group == "dihedral" else "_g" + "x".join(map(str, group))) if group else ""
+    (outdir / f"exp052_n{a.n}{tag}_seed{a.seed}.json").write_text(json.dumps({"n": a.n, "group": (group if group == "dihedral" else list(group)) if group else None, "results": res[:10]}, indent=1))
