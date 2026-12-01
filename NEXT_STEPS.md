@@ -237,8 +237,7 @@ itself — is Weaire–Phelan (5.2883) optimal among all equal-volume partitions
    * **(Partly answered by Result 102 for n = 10 to 16: weighted 4-regular circulants beat K(m,m) and its cones
      by up to 2.9e-3 in log ratio, exact certificates; the unrestricted search was only run to n = 12, so what remains is
      the unrestricted minimiser for n >= 13 (random search cannot find the winners; see Result 103).
-     Result 103: for n = 13..21 unit-weight cubic graphs of girth 6 beat all circulants; the best are asymmetric (n = 17: |Aut| 12, n = 19: |Aut| 8). Next: finish the 385-graph enumeration at n = 21,
-     weights and exact certificates for the n = 21 winner, girth-7 cubic graphs (McGee, 24 points) and non-cubic sparse graphs for n >= 23 (needs more memory than this container has: about 7 GB per evaluation at n = 22),
+     Result 103: for n = 13..21 unit-weight cubic graphs of girth 6 beat all circulants; the best are asymmetric (n = 17: |Aut| 12, n = 19: |Aut| 8). Next: weights on the n = 21 winner (the 385-graph enumeration at n = 21 is done: best -14.3364e-3), girth-7 cubic graphs (McGee, 24 points) and non-cubic sparse graphs for n >= 23 (needs more memory than this container has: about 7 GB per evaluation at n = 22),
      an independent check of the quotient formula beyond n = 7, and even n beyond the vertex-deleted starts.)** **What are the minimisers among first-kind lattices for n ≥ 7?** The optimiser's
      lattices are cut lattices of K(m,m) and of a weighted cone over it; they are not
      proved optimal. Search weighted complete multipartite graphs and general Selling

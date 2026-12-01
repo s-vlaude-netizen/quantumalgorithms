@@ -326,10 +326,10 @@ programme did is chip at the edges with a computer:
   Result 103 found better ones: shapes built from graphs in which every point is linked to
   just three others, all links equally strong, with no cycle shorter than six links. In
   dimensions 13 and 15 there is exactly one such graph (the Heawood and the Möbius–Kantor
-  graph), in 17 there are five and in 19 thirty-two, all of which were enumerated; the best
-  ones are *not* the famous symmetric graphs but irregular ones, and they have 0.51% (13),
-  0.66% (15), 0.94% (17), 1.19% (19) and so far 1.42% (21) less surface than the standard
-  pattern. Exact arithmetic for explicit shapes; not a proof that they are the best (random
+  graph), in 17 there are five, in 19 thirty-two and in 21 three hundred and eighty-five, all of
+  which were enumerated; the best ones are *not* the famous symmetric graphs but irregular
+  ones, and they have 0.51% (13), 0.66% (15), 0.94% (17), 1.19% (19) and 1.42% (21) less
+  surface than the standard pattern. Exact arithmetic for explicit shapes; not a proof that they are the best (random
   searches do not find them, which is why the structured enumerations matter). A first
   computer search had reported a spurious win that the exact check caught, which is why it is
   described in the log.
