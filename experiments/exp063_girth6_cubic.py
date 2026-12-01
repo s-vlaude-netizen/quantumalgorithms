@@ -113,7 +113,10 @@ if __name__ == "__main__":
             if count_isos(adjC, adjacency(N, E_), limit=1) > 0:
                 return False
         classes.setdefault(k, []).append((ev(Eset), sorted(Eset)))
+        recent.append(sorted(Eset))
         return True
+    recent = []                                   # edge lists of the classes in order of discovery (restarts prefer the newest ones)
+
     def n_classes():
         return sum(len(v) for v in classes.values())
 
@@ -129,13 +132,18 @@ if __name__ == "__main__":
             adjC = adjacency(N, Eset)
             if not any(count_isos(adjC, adjacency(N, E_), limit=1) > 0 for _, E_ in classes.get(k, [])):
                 classes.setdefault(k, []).append((c["value"], sorted(Eset)))
+                recent.append(sorted(Eset))
     record(cur)
     print(f"n={n}: walk over cubic graphs of girth >= 6 on {N} vertices from {a.graph}, {a.steps} steps", flush=True)
     last_new = 0
     for step in range(a.steps):
         if a.restart and step and step % a.restart == 0:
-            allc = all_classes()
-            cur = {tuple(e) for e in allc[rng.integers(len(allc))][1]}
+            if recent and rng.random() < 0.5:
+                pick = recent[-30:][rng.integers(len(recent[-30:]))]
+            else:
+                allc = all_classes()
+                pick = allc[rng.integers(len(allc))][1]
+            cur = {tuple(e) for e in pick}
         el = sorted(cur)
         for _ in range(100):
             p, q = rng.choice(len(el), 2, replace=False)
