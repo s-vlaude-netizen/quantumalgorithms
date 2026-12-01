@@ -1,0 +1,25 @@
+{
+ "graph": "haar:7:0,1,3",
+ "n": 12,
+ "start": 0.021769872023870818,
+ "trials": [
+  {
+   "trial": 0,
+   "dlog": -0.002775251975487336,
+   "iterations": 59,
+   "n_weights_above_5pct": 21
+  },
+  {
+   "trial": 1,
+   "dlog": -0.002775251975283055,
+   "iterations": 78,
+   "n_weights_above_5pct": 21
+  },
+  {
+   "trial": 2,
+   "dlog": -0.0027752519748975857,
+   "iterations": 81,
+   "n_weights_above_5pct": 21
+  }
+ ]
+}
