@@ -72,6 +72,8 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--graph", required=True); ap.add_argument("--steps", type=int, default=5000); ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--move-girth", type=int, default=6, help="moves must keep girth >= this (5 lets the walk pass through girth-5 graphs; only girth >= 6 graphs are evaluated)")
+    ap.add_argument("--load", action="append", default=[], help="result JSON(s) of earlier runs whose classes are loaded (not re-evaluated) and used as restart points")
+    ap.add_argument("--restart", type=int, default=0, help="every this many steps jump to a random known class (0 = never)")
     a = ap.parse_args()
     N, E = graph_edges(a.graph)
     n = N - 1
@@ -88,10 +90,21 @@ if __name__ == "__main__":
             classes[k] = (ev(Eset), sorted(Eset))
             return True
         return False
+    for fn in a.load:
+        d = json.loads(Path(fn).read_text())
+        assert d["n"] == n
+        for c in d["class_list"]:
+            Eset = {tuple(e) for e in c["edges"]}
+            k = spectrum_key(N, Eset)
+            if k not in classes:
+                classes[k] = (c["value"], sorted(Eset))
     record(cur)
     print(f"n={n}: walk over cubic graphs of girth >= 6 on {N} vertices from {a.graph}, {a.steps} steps", flush=True)
     last_new = 0
     for step in range(a.steps):
+        if a.restart and step and step % a.restart == 0:
+            keys = sorted(classes)
+            cur = {tuple(e) for e in classes[keys[rng.integers(len(keys))]][1]}
         el = sorted(cur)
         for _ in range(100):
             p, q = rng.choice(len(el), 2, replace=False)
@@ -116,4 +129,5 @@ if __name__ == "__main__":
     best_key = vals[0][1]
     out = Path(__file__).resolve().parents[1] / "results" / f"exp063_n{n}_seed{a.seed}{'_mg' + str(a.move_girth) if a.move_girth != 6 else ''}.json"
     out.write_text(json.dumps({"n": n, "start": a.graph, "steps": a.steps, "classes": len(classes), "last_new_step": last_new,
-                               "values": [v for v, _ in vals], "best_edges": classes[best_key][1]}, indent=1))
+                               "values": [v for v, _ in vals], "best_edges": classes[best_key][1],
+                               "class_list": [{"value": classes[k][0], "edges": classes[k][1]} for _, k in vals]}, indent=1))
