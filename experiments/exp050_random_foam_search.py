@@ -78,6 +78,8 @@ def climb(n, seed, kind, iters):
 
 def relax_start(rec, levels=(1, 2)):
     pts, box = np.array(rec["points"]), np.array(rec["box"])
+    scale = (abs(np.linalg.det(box)) / len(pts)) ** (-1 / 3)   # unit mean cell volume: the
+    pts, box = pts * scale, box * scale                         # penalty in relax() is absolute
     foam = periodic_voronoi(pts, box)
     out = []
     for lv in levels:
@@ -89,7 +91,7 @@ def relax_start(rec, levels=(1, 2)):
     c = [o["cost"] for o in out]
     rec = dict(rec)
     rec["relaxed"] = out
-    rec["extrapolated"] = (4 * c[-1] - c[-2]) / 3
+    rec["extrapolated"] = (4 * c[-1] - c[-2]) / 3 if len(c) > 1 else c[-1]
     return rec
 
 
