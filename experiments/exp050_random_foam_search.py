@@ -95,15 +95,31 @@ def relax_start(rec, levels=(1, 2)):
     return rec
 
 
+RAW = RESULTS_DIR / "raw" / "exp050"
+
+
+def cached(name, fn, *args):
+    """Run fn(*args) once; reuse the file if a restarted container finds it."""
+    RAW.mkdir(parents=True, exist_ok=True)
+    f = RAW / f"{name}.json"
+    if f.exists():
+        return json.loads(f.read_text())
+    try:
+        r = fn(*args)
+    except Exception as e:
+        r = {"error": repr(e), "name": name}
+    f.write_text(json.dumps(r))
+    return r
+
+
 def job(args):
-    return climb(*args)
+    n, s, kind, iters = args
+    return cached(f"screen_{n}_{s}_{kind.replace(':', '-').replace(',', '')}_{iters}", climb, *args)
 
 
 def job2(rec):
-    try:
-        return relax_start(rec)
-    except Exception as e:
-        return {**rec, "error": repr(e)}
+    name = f"relax_{rec['n']}_{rec['seed']}_{rec['kind'].replace(':', '-').replace(',', '')}"
+    return cached(name, relax_start, rec)
 
 
 def main():
@@ -119,7 +135,7 @@ def main():
         jobs += [(0, 100 + s, kind, a.iters) for s in range(a.seeds)]
     t = time.time()
     with Pool(a.workers) as pool:
-        screened = pool.map(job, jobs, chunksize=1)
+        screened = [r for r in pool.imap_unordered(job, jobs) if 'error' not in r]
         print(f"screen done {time.time()-t:.0f}s", flush=True)
         groups = {}
         for r in screened:
@@ -127,7 +143,7 @@ def main():
         chosen = []
         for g in groups.values():
             chosen += sorted(g, key=lambda r: r["screen"])[:a.top]
-        relaxed = pool.map(job2, chosen, chunksize=1)
+        relaxed = [r for r in pool.imap_unordered(job2, sorted(chosen, key=lambda r: r['n'])) if 'error' not in r]
     relaxed.sort(key=lambda r: r.get("extrapolated", 1e9))
     summary = {"wp_reference": 5.2883, "kelvin_reference": 5.3063, "screened": len(screened),
                "relaxed": len(relaxed), "best": [
