@@ -6604,3 +6604,16 @@ narrows where an answer would not be.
 
 `experiments/exp043_kelvin_search.py`, `tests/test_kelvin_search.py`,
 `results/exp043_kelvin_search.json`, `results/figures/exp043_frank_kasper_costs.png`.
+
+### exp044: Riemann zeros vs. the smooth Berry–Keating xp spectrum
+
+Context: after the Alpöge–Claude proof of RH (Nov 2026, Lean, no operator built), a check of
+what the xp model does and does not supply. Numpy only; zeros by Riemann–Siegel (first 108).
+
+* The smooth xp levels (N(E_n) = n − 1/2) sit 0.38 from the true zeros on average (mean
+  spacing about 2.3); unfolded spacing variance 0.125 against 0 for xp, 0.178 for GUE.
+* The oscillating part S(T), computed from prime powers (orbit lengths log p^k), correlates
+  0.96 with the true counting residual: xp gives the smooth part, primes the fluctuations.
+* No operator is constructed. Grade **D**: a consistency check of known structure.
+
+`experiments/exp044_riemann_zeros_vs_xp.py`, `results/exp044_riemann_zeros_vs_xp.json`.
