@@ -6617,3 +6617,33 @@ what the xp model does and does not supply. Numpy only; zeros by Riemann–Siege
 * No operator is constructed. Grade **D**: a consistency check of known structure.
 
 `experiments/exp044_riemann_zeros_vs_xp.py`, `results/exp044_riemann_zeros_vs_xp.json`.
+
+### exp050: discretized, regularized xp operator against the first 108 Riemann zeros
+
+Context: step 1 of the operator programme after exp044. H = (xp+px)/2 on a grid x in [a,b],
+dense `eigvalsh` (numpy). Two regularizations: **A** finite-difference p (only a lattice
+upper p cutoff), **B** Fourier p with a lower cutoff |k|>=k0 (Berry–Keating box x>=a,
+p>=k0, so the counting grows like E log E). Per run the scale c in E -> cE is fitted to the
+zeros by least squares (also with an added shift). 6 runs: N = 800–1600, b = 40 or 200, k0 = 0.5 or 1.
+
+| variant | mean abs dev, scale + shift (zero spacing 2.20) | unfolded spacing variance (zeros 0.126, GUE 0.178) |
+|---|---|---|
+| A, N=1600 (best) | 4.05 (1.8 spacings) | 0.0003 |
+| A, N=800 | 7.47 (3.4 spacings) | 0.0005 |
+| B, best of four | 5.26 (2.4 spacings) | 0.015–0.033 |
+
+* **No variant reproduces the zeros.** After fitting scale and shift the levels still sit
+  1.8–3.4 mean spacings from the true zeros, and the deviation shrinks with N only because
+  the lattice cutoff moves, not because the levels lock onto the zeros.
+* **The spectra are picket fences.** Unfolded spacing variance 0.0003–0.03: essentially
+  rigid, far below the zeros (0.126) and GUE (0.178). The regularized xp has no level repulsion
+  and no prime-orbit fluctuations; those would have to come from the missing terms (step 3).
+* **B gives the right kind of smooth density** (log-growing counting) but the cutoff
+  parameters a, b, k0 are free; fitting them to the zeros would be tuning, not a derivation.
+* No operator found. Grade **D**: a clean negative check that plain regularized xp is
+  the smooth part only, consistent with exp044.
+
+Next: step 2, GUE statistics (spacing distribution, number variance, rigidity) of the
+108 zeros against GUE samples.
+
+`experiments/exp050_discretized_xp_operator.py`, `results/exp050_discretized_xp_operator.json`.

@@ -1,0 +1,93 @@
+{
+ "n_zeros": 108,
+ "results": [
+  {
+   "name": "A_finite_diff",
+   "n_levels": 108,
+   "scale_c": 3.0043630970721926,
+   "mean_abs_dev_scale": 21.300970907797133,
+   "mean_abs_dev_scale_shift": 7.466552664104938,
+   "mean_zero_spacing": 2.200343654739578,
+   "dev_over_spacing": 3.3933575094153388,
+   "spacing_var_unfolded": 0.0005168366638803895,
+   "spacing_var_zeros": 0.12566367794396502,
+   "N": 800,
+   "a": 1.0,
+   "b": 40.0
+  },
+  {
+   "name": "A_finite_diff",
+   "n_levels": 108,
+   "scale_c": 3.1931490956079966,
+   "mean_abs_dev_scale": 15.35064201530774,
+   "mean_abs_dev_scale_shift": 4.054835012265525,
+   "mean_zero_spacing": 2.200343654739578,
+   "dev_over_spacing": 1.842818963088489,
+   "spacing_var_unfolded": 0.0002549236751528314,
+   "spacing_var_zeros": 0.12566367794396502,
+   "N": 1600,
+   "a": 1.0,
+   "b": 40.0
+  },
+  {
+   "name": "B_fourier_pcut",
+   "n_levels": 108,
+   "scale_c": 1.3620893268978267,
+   "mean_abs_dev_scale": 22.305410994262896,
+   "mean_abs_dev_scale_shift": 7.529736226529001,
+   "mean_zero_spacing": 2.200343654739578,
+   "dev_over_spacing": 3.4220728249925054,
+   "spacing_var_unfolded": 0.014879143429811203,
+   "spacing_var_zeros": 0.12566367794396502,
+   "N": 800,
+   "a": 1.0,
+   "b": 40.0,
+   "k0": 0.5
+  },
+  {
+   "name": "B_fourier_pcut",
+   "n_levels": 108,
+   "scale_c": 1.4513375637139063,
+   "mean_abs_dev_scale": 18.85358715972723,
+   "mean_abs_dev_scale_shift": 5.689738292144113,
+   "mean_zero_spacing": 2.200343654739578,
+   "dev_over_spacing": 2.5858407525971314,
+   "spacing_var_unfolded": 0.01508852178013519,
+   "spacing_var_zeros": 0.12566367794396502,
+   "N": 1200,
+   "a": 1.0,
+   "b": 40.0,
+   "k0": 0.5
+  },
+  {
+   "name": "B_fourier_pcut",
+   "n_levels": 108,
+   "scale_c": 1.4117911207375422,
+   "mean_abs_dev_scale": 17.51914863870096,
+   "mean_abs_dev_scale_shift": 5.255473704351016,
+   "mean_zero_spacing": 2.200343654739578,
+   "dev_over_spacing": 2.38847858743821,
+   "spacing_var_unfolded": 0.02115627690247948,
+   "spacing_var_zeros": 0.12566367794396502,
+   "N": 1200,
+   "a": 1.0,
+   "b": 40.0,
+   "k0": 1.0
+  },
+  {
+   "name": "B_fourier_pcut",
+   "n_levels": 108,
+   "scale_c": 1.4892494656351432,
+   "mean_abs_dev_scale": 20.536024024750734,
+   "mean_abs_dev_scale_shift": 5.747526554686472,
+   "mean_zero_spacing": 2.200343654739578,
+   "dev_over_spacing": 2.6121040421600514,
+   "spacing_var_unfolded": 0.0324929433714838,
+   "spacing_var_zeros": 0.12566367794396502,
+   "N": 1200,
+   "a": 1.0,
+   "b": 200.0,
+   "k0": 0.5
+  }
+ ]
+}
