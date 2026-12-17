@@ -284,35 +284,19 @@ class Evaluator:
             res.append(c)
         return res
 
-    def cost(self, theta, detail=False):
+    def _solve_weights(self, box, nb, W0):
+        """Damped Newton on the orbit weights; returns (W, cells, error, complete)."""
         sp = self.spec
-        th_lat = theta[:sp.nlat]
-        box = self.fixed_box if self.fixed_box is not None else build_box(sp.system, th_lat, float(sp.M))
-        if box is None:
-            return (np.inf, None) if detail else np.inf
-        xs = self.positions(theta)
-        K = 90
-        for attempt in range(3):
-            nb = self.neighbours(box, xs, K)
-            if min(n[1].min() for n in nb) < 0.25:
-                return (np.inf, None) if detail else np.inf
-            W = self.w.copy()
-            W -= W[0]
+        W = W0.copy()
+        W -= W[0]
+        cells = self.cells(box, nb, W)
+        if cells is None:
+            W = np.zeros(sp.k)
             cells = self.cells(box, nb, W)
             if cells is None:
-                W = np.zeros(sp.k)
-                cells = self.cells(box, nb, W)
-                if cells is None:
-                    return (np.inf, None) if detail else np.inf
-            if any(c.get("incomplete") for c in cells):
-                K *= 2
-                continue
-            break
-        else:
-            return (np.inf, None) if detail else np.inf
-        Vbar = 1.0   # cell volume is M, M cells
-        for it in range(25):
-            F = np.array([c["V"] for c in cells]) - Vbar
+                return None
+        for it in range(30):
+            F = np.array([c["V"] for c in cells]) - 1.0          # mean cell volume is 1
             err = np.abs(F).max()
             if sp.k == 1 or err < 1e-10:
                 break
@@ -327,22 +311,43 @@ class Evaluator:
             try:
                 step = np.linalg.solve(J[1:, 1:], -F[1:])
             except np.linalg.LinAlgError:
-                return (np.inf, None) if detail else np.inf
+                break
             t = 1.0
-            for _ in range(8):
+            for _ in range(10):
                 Wn = W.copy()
                 Wn[1:] += t * step
                 cn = self.cells(box, nb, Wn)
-                if cn is not None:
-                    Fn = np.array([c["V"] for c in cn]) - Vbar
+                if cn is not None and not any(c.get("incomplete") for c in cn):
+                    Fn = np.array([c["V"] for c in cn]) - 1.0
                     if np.abs(Fn).max() < err:
                         W, cells = Wn, cn
                         break
                 t *= 0.5
             else:
                 break
-        F = np.array([c["V"] for c in cells]) - Vbar
-        err = float(np.abs(F).max())
+        err = float(np.abs(np.array([c["V"] for c in cells]) - 1.0).max())
+        return W, cells, err, not any(c.get("incomplete") for c in cells)
+
+    def cost(self, theta, detail=False):
+        sp = self.spec
+        fail = (np.inf, None) if detail else np.inf
+        th_lat = theta[:sp.nlat]
+        box = self.fixed_box if self.fixed_box is not None else build_box(sp.system, th_lat, float(sp.M))
+        if box is None:
+            return fail
+        xs = self.positions(theta)
+        for K in (90, 180, 360):
+            nb = self.neighbours(box, xs, K)
+            if min(n[1].min() for n in nb) < 0.25:
+                return fail
+            sol = self._solve_weights(box, nb, self.w)
+            if sol is None:
+                return fail
+            W, cells, err, complete = sol
+            if complete:
+                break
+        else:
+            return fail
         self.w = W
         S = float(np.dot(sp.mult, [c["S"] for c in cells]) / sp.M)
         value = S + (1e3 * err if err > 1e-7 else 0.0)
@@ -469,7 +474,7 @@ def load_trials():
     rs = []
     for f in sorted(RAW.glob("sg*.json")):
         r = json.loads(f.read_text())
-        if "cost" in r:
+        if "cost" in r and "volume_error" in r and np.isfinite(r["cost"]):
             rs.append(r)
     return rs
 
@@ -495,6 +500,60 @@ def baseline(names=None):
         out[name] = {"cells": n, "flat_cost": value, "volume_error": det["volume_error"] if det else None, "faces": faces}
     return out
 
+
+KNOWN = {   # face-count histograms per cell (fractions) of the structures of Result 101, and Kelvin
+    "Kelvin (bcc)": {14: 1.0},
+    "A15 (Weaire-Phelan)": {12: 2 / 8, 14: 6 / 8},
+    "sigma": {12: 10 / 30, 14: 16 / 30, 15: 4 / 30},
+    "Z": {12: 3 / 7, 14: 2 / 7, 15: 2 / 7},
+    "mu": {12: 7 / 13, 14: 2 / 13, 15: 2 / 13, 16: 2 / 13},
+    "P or delta": {12: 24 / 56, 14: 20 / 56, 15: 8 / 56, 16: 4 / 56},
+    "Laves C14/C15/C36": {12: 2 / 3, 16: 1 / 3},
+    "chi": {12: 12 / 29, 14: 12 / 29, 16: 5 / 29},
+}
+
+
+def histogram(rec):
+    """Normalised faces-per-cell histogram of a trial record (every cell of an orbit has the same count)."""
+    h: dict[int, float] = {}
+    for m, f in zip(rec["mult"], rec["faces"]):
+        h[f] = h.get(f, 0.0) + m / rec["M"]
+    return h
+
+
+def match_known(rec, tol=1e-6):
+    h = histogram(rec)
+    for name, ref in KNOWN.items():
+        if set(h) == set(ref) and all(abs(h[k] - ref[k]) < tol for k in ref):
+            return name
+    return None
+
+
+def report(trials, top=25):
+    """Summary of a sweep: coverage, rediscovery of the known structures, the best distinct structures."""
+    rs = [r for r in trials if r["volume_error"] < 1e-7]
+    out = {"trials": len(trials), "valid": len(rs), "groups": len({r["sg"] for r in trials}),
+           "by_system": {}, "known": {}, "best": []}
+    for r in trials:
+        out["by_system"][r["system"]] = out["by_system"].get(r["system"], 0) + 1
+    for name in KNOWN:
+        hits = [r for r in rs if match_known(r) == name]
+        if hits:
+            c = sorted(r["cost"] for r in hits)
+            out["known"][name] = {"trials": len(hits), "groups": len({r["sg"] for r in hits}),
+                                  "lowest_flat_cost": c[0], "median_flat_cost": c[len(c) // 2]}
+    seen = set()
+    for r in sorted(rs, key=lambda r: r["cost"]):
+        key = (round(r["cost"] / 2e-5), tuple(sorted(histogram(r).items())))
+        if key in seen:
+            continue
+        seen.add(key)
+        out["best"].append({"sg": r["sg"], "seed": r["seed"], "cost": r["cost"], "nprim": r["nprim"], "mult": r["mult"],
+                            "faces": r["faces"], "known": match_known(r)})
+        if len(out["best"]) >= top:
+            break
+    return out
+
 # ----------------------------------------------------------------------------------------------
 # driver
 # ----------------------------------------------------------------------------------------------
@@ -515,9 +574,9 @@ def trial(job):
             out["error"] = "no spec"
         else:
             theta = None
-            for _ in range(40):
+            for _ in range(60):
                 th = random_theta(spec, rng)
-                if np.isfinite(Evaluator(spec).cost(th)):
+                if Evaluator(spec).cost(th) < 20:        # finite and the equal-volume weights converged
                     theta = th
                     break
             if theta is None:
@@ -546,11 +605,19 @@ def main():
     ap.add_argument("--workers", type=int, default=1)
     ap.add_argument("--maxfev", type=int, default=700)
     ap.add_argument("--out", default="exp053_symmetric_foam_search.json")
+    ap.add_argument("--report", action="store_true", help="summarise the cached sweep")
     ap.add_argument("--baseline", action="store_true", help="flat costs of the Frank-Kasper structures of Result 101")
     ap.add_argument("--refine", action="store_true", help="stage 2: curved relaxation of the distinct low-cost structures")
     ap.add_argument("--threshold", type=float, default=5.315, help="flat cost below which a structure is relaxed")
     ap.add_argument("--max-cells", type=int, default=30)
     a = ap.parse_args()
+    if a.report:
+        rep = report(load_trials())
+        (RESULTS_DIR / "exp053_report.json").write_text(json.dumps(rep, indent=1))
+        print(json.dumps({k: v for k, v in rep.items() if k != "best"}, indent=1))
+        for r in rep["best"]:
+            print(f"sg {r['sg']:3d} s{r['seed']} cost {r['cost']:.5f} nprim {r['nprim']:.0f} mult {r['mult']} faces {r['faces']} {r['known'] or ''}")
+        return
     if a.baseline:
         b = baseline()
         (RESULTS_DIR / "exp053_baseline.json").write_text(json.dumps(b, indent=1))
