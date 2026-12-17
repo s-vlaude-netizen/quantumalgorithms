@@ -87,8 +87,23 @@ def build_box(system: str, th, volume: float):
 # ----------------------------------------------------------------------------------------------
 
 
-def group_ops(sg: int):
-    d = spglib.get_symmetry_from_database(FIRST_HALL[sg])
+def _hall_pyxtal() -> dict[int, int]:
+    """Hall number per space group in the setting of pyxtal's Wyckoff tables (origin choice 2 where
+    there are two origin choices, otherwise the first setting)."""
+    best: dict[int, tuple[int, str]] = {}
+    for h in range(1, 531):
+        t = spglib.get_spacegroup_type(h)
+        cur = best.get(t.number)
+        if cur is None or (t.choice == "2" and cur[1] != "2"):
+            best[t.number] = (h, t.choice)
+    return {sg: v[0] for sg, v in best.items()}
+
+
+HALL_PYXTAL = _hall_pyxtal()
+
+
+def group_ops(sg: int, hall: int | None = None):
+    d = spglib.get_symmetry_from_database(hall or FIRST_HALL[sg])
     return np.array(d["rotations"], float), np.array(d["translations"], float)
 
 
@@ -137,10 +152,11 @@ def random_orbit(R, T, rng, p_special=0.55):
 
 
 class Spec:
-    def __init__(self, sg, orbits):
+    def __init__(self, sg, orbits, hall=None):
         self.sg = sg
+        self.hall = hall
         self.system = system_of(sg)
-        self.R, self.T = group_ops(sg)
+        self.R, self.T = group_ops(sg, hall)
         self.orbits = orbits            # list of dicts x0, ops, N
         self.mult = np.array([len(o["ops"]) for o in orbits])
         self.M = int(self.mult.sum())
@@ -359,7 +375,7 @@ class Evaluator:
                        "box": box.tolist(), "positions": [x.tolist() for x in xs]}
 
 
-def optimise(spec: Spec, theta0, maxfev=700, prescreen=None):
+def optimise(spec: Spec, theta0, maxfev=700, prescreen=None, polish_above=None):
     """Nelder-Mead restarts. With ``prescreen`` = (maxfev, cost), a short first run that abandons
     structures still above the cost (they are not close to anything worth refining)."""
     ev = Evaluator(spec)
@@ -384,6 +400,8 @@ def optimise(spec: Spec, theta0, maxfev=700, prescreen=None):
             best_th, best = r.x, r.fun
         else:
             break
+        if polish_above is not None and best > polish_above:
+            break                                   # too far above anything of interest to polish
     return best_th, best, ev
 
 
@@ -480,9 +498,9 @@ def distinct(records, tol=2e-5):
     return out
 
 
-def load_trials():
+def load_trials(directory=None):
     rs = []
-    for f in sorted(RAW.glob("sg*.json")):
+    for f in sorted((directory or RAW).glob("sg*.json")):
         r = json.loads(f.read_text())
         if "cost" in r and "volume_error" in r and np.isfinite(r["cost"]):
             rs.append(r)
@@ -564,6 +582,117 @@ def report(trials, top=25):
             break
     return out
 
+
+# ----------------------------------------------------------------------------------------------
+# census: every combination of Wyckoff orbits (exact tables from pyxtal)
+# ----------------------------------------------------------------------------------------------
+
+RAWE = RESULTS_DIR / "raw" / "exp053e"
+_LETTERS: dict[int, list] = {}
+
+
+def wyckoff_letters(sg: int):
+    """Wyckoff positions of a space group: letter, multiplicity (conventional cell), free dimension,
+    and the affine subspace tau + span(N) of the position."""
+    if sg not in _LETTERS:
+        from pyxtal.symmetry import Group
+        out = []
+        for w in Group(sg).Wyckoff_positions:
+            op = w.ops[0]
+            rot = np.array(op.rotation_matrix, float)
+            tau = np.array(op.translation_vector, float)
+            u, sv, _ = np.linalg.svd(rot)
+            f = int((sv > 1e-8).sum())
+            out.append({"letter": w.letter, "mult": int(w.multiplicity), "f": f, "tau": tau, "N": u[:, :f]})
+        _LETTERS[sg] = out
+    return _LETTERS[sg]
+
+
+def orbit_combos(sg: int, kmax: int, nprim_max: int):
+    """All multisets of at most kmax Wyckoff positions with at most nprim_max cells per primitive cell.
+    A position with no free parameter can be used once (a second copy would coincide with the first)."""
+    from collections import Counter
+    L = wyckoff_letters(sg)
+    R, T = group_ops(sg, HALL_PYXTAL[sg])
+    centring = int(sum(np.allclose(r, np.eye(3)) for r in R))
+    out = []
+    for k in range(1, kmax + 1):
+        for combo in itertools.combinations_with_replacement(range(len(L)), k):
+            cnt = Counter(combo)
+            if any(L[i]["f"] == 0 and n > 1 for i, n in cnt.items()):
+                continue
+            if sum(L[i]["mult"] * n for i, n in cnt.items()) / centring > nprim_max:
+                continue
+            out.append(combo)
+    return out
+
+
+def spec_from_letters(sg, combo, rng):
+    hall = HALL_PYXTAL[sg]
+    R, T = group_ops(sg, hall)
+    L = wyckoff_letters(sg)
+    orbits = []
+    for i in combo:
+        l = L[i]
+        x0 = ((l["tau"] + l["N"] @ rng.random(l["f"])) if l["f"] else l["tau"]) % 1.0
+        ops, N = orbit_data(x0, R, T)
+        if len(ops) != l["mult"] or N.shape[1] != l["f"]:
+            return None
+        orbits.append({"x0": x0, "ops": ops, "N": N})
+    return Spec(sg, orbits, hall)
+
+
+def census_job(job):
+    sg, ci, combo, restarts, prescreen, maxfev = job[:6]
+    adaptive = job[6] if len(job) > 6 else True
+    RAWE.mkdir(parents=True, exist_ok=True)
+    f = RAWE / f"sg{sg:03d}_c{ci}.json"
+    if f.exists():
+        return json.loads(f.read_text())
+    t0 = time.time()
+    L = wyckoff_letters(sg)
+    rng = np.random.default_rng(1_000_000 * sg + ci)
+    out = {"sg": sg, "seed": ci, "letters": [f"{L[i]['mult']}{L[i]['letter']}" for i in combo],
+           "restart_costs": []}
+    best = None
+    try:
+        for r in range(restarts):
+            spec = spec_from_letters(sg, combo, rng)
+            if spec is None:
+                continue
+            theta = None
+            for _ in range(40):
+                th = random_theta(spec, rng)
+                if Evaluator(spec).cost(th) < 20:
+                    theta = th
+                    break
+            if theta is None:
+                out["restart_costs"].append(None)
+                continue
+            res = optimise(spec, theta, maxfev, prescreen=(250, prescreen), polish_above=5.45)
+            if res is None:
+                continue
+            th, val, ev = res
+            val, det = ev.cost(th, detail=True)
+            out["restart_costs"].append(float(val))
+            if det and (best is None or val < best["cost"]):
+                best = dict(det, cost=float(val), M=spec.M, k=spec.k, mult=spec.mult.tolist(),
+                            centring=spec.centring, nprim=spec.M / spec.centring, theta=th.tolist(),
+                            system=spec.system)
+            got = sorted(c for c in out["restart_costs"] if c is not None)
+            if adaptive and len(got) >= 2 and got[1] - got[0] < 1e-3:
+                break                                # the best minimum was found twice
+            if adaptive and len(got) >= 3 and got[0] > 5.8:
+                break                                # nothing near the interesting range
+        if best is not None:
+            out.update(best)
+    except Exception as e:
+        out["error"] = repr(e)
+    out["seconds"] = round(time.time() - t0, 1)
+    f.write_text(json.dumps(out))
+    return out
+
+
 # ----------------------------------------------------------------------------------------------
 # driver
 # ----------------------------------------------------------------------------------------------
@@ -621,11 +750,37 @@ def main():
     ap.add_argument("--first-seed", type=int, default=0)
     ap.add_argument("--out", default="exp053_symmetric_foam_search.json")
     ap.add_argument("--report", action="store_true", help="summarise the cached sweep")
+    ap.add_argument("--census", action="store_true", help="enumerate every Wyckoff-orbit combination (kmax, nprim-max)")
+    ap.add_argument("--census-report", action="store_true", help="summarise the cached census")
+    ap.add_argument("--restarts", type=int, default=2, help="random restarts per combination (census)")
+    ap.add_argument("--no-adaptive", action="store_true", help="always run all restarts (census)")
     ap.add_argument("--baseline", action="store_true", help="flat costs of the Frank-Kasper structures of Result 101")
     ap.add_argument("--refine", action="store_true", help="stage 2: curved relaxation of the distinct low-cost structures")
     ap.add_argument("--threshold", type=float, default=5.315, help="flat cost below which a structure is relaxed")
     ap.add_argument("--max-cells", type=int, default=30)
     a = ap.parse_args()
+    if a.census:
+        jobs = []
+        for sg in a.groups:
+            for ci, combo in enumerate(orbit_combos(sg, a.kmax, a.nprim_max)):
+                jobs.append((sg, ci, combo, a.restarts, a.prescreen or 5.6, a.maxfev, not a.no_adaptive))
+        np.random.default_rng(0).shuffle(jobs)        # partial runs then cover every group alike
+        print(len(jobs), "orbit combinations", flush=True)
+        if a.workers > 1:
+            from multiprocessing import Pool
+            with Pool(a.workers) as pool:
+                res = list(pool.imap_unordered(census_job, jobs, chunksize=4))
+        else:
+            res = [census_job(j) for j in jobs]
+        print("done", len(res))
+        return
+    if a.census_report:
+        rep = report(load_trials(RAWE))
+        (RESULTS_DIR / "exp053_census_report.json").write_text(json.dumps(rep, indent=1))
+        print(json.dumps({k: v for k, v in rep.items() if k != "best"}, indent=1))
+        for r in rep["best"]:
+            print(f"sg {r['sg']:3d} c{r['seed']:<5d} cost {r['cost']:.5f} nprim {r['nprim']:.0f} mult {r['mult']} faces {r['faces']} {r['known'] or ''}")
+        return
     if a.report:
         rep = report(load_trials())
         (RESULTS_DIR / "exp053_report.json").write_text(json.dumps(rep, indent=1))
