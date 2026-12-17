@@ -6814,3 +6814,77 @@ ranking could have been artefactual. Nothing about the open question.
 
 `experiments/exp051_foam_stability.py`, `tests/test_foam_stability.py`,
 `results/exp051_foam_stability.json`, `results/exp051_noise0.08.json`, `results/exp051_noise0.15.json`.
+
+
+### Result 104 — one cell per lattice point: 402 random lattices relaxed with curved faces all end at Kelvin's foam, none below it
+
+**In plain words.** Hales and Song proved that among flat-faced cells that tile space by
+translation, the truncated octahedron is the best. Whether Kelvin's foam, whose faces are
+slightly curved, is still the best among *curved* foams with one cell per lattice point is
+open. This is the numerical companion. 402 lattices were drawn at random, from round ones
+to extremely skewed ones (Selling parameters up to 96,000 times apart); each one's cell
+was relaxed with curved faces and the lattice free to change. Every one ended at Kelvin's
+foam, 5.30626: 377 in a single pass, and the other 25 after a restart from the relaxed
+lattice, because their first finer-mesh relaxation stalled from the skewed start. None
+went lower. That is evidence for the curved Kelvin conjecture in this class, not a proof.
+
+**The question.** Item 2 of the Kelvin list: take lattices of Voronoi's first kind (in three
+dimensions every lattice is one) with random Selling parameters, relax the one-cell
+Voronoi foam with curved faces and the lattice free, and check that everything lands at or
+above 5.3063.
+
+#### Built — `experiments/exp052_single_cell_foams.py`
+
+* A lattice is given by six Selling parameters `ρ_ij ≥ 0` (i < j in 0..3) of an obtuse
+  superbase `b_0 + b_1 + b_2 + b_3 = 0`, `b_i · b_j = −ρ_ij`; the basis is the Cholesky factor
+  of the Gram matrix of `b_1, b_2, b_3`. Parameters `ρ_ij = exp(σ z)` with z standard normal,
+  100 lattices at each spread σ = 0.4, 1.0, 1.8, 2.6, plus the body-centred lattice (all
+  `ρ = 1`) and a near-face-centred one (`ρ = 1, 1, 1, 1, 0.02, 0.02`).
+* The one-cell periodic Voronoi foam of each lattice, relaxed with exp042's relaxer
+  (curved faces, box free, mesh levels 1 and 2, Richardson extrapolation `(4c₂ − c₁)/3`)
+  through exp050's `relax_start`, so the scale is fixed as in Result 102.
+
+#### Measured (`results/exp052_single_cell_foams.json`, `results/exp052_restarted_outliers.json`)
+
+| spread σ | lattices | Kelvin in one pass (±2e-4) | stalled at level 2, ended higher | highest extrapolated cost |
+|---|---|---|---|---|
+| body- and face-centred | 2 | 2 | 0 | 5.3063 |
+| 0.4 | 100 | 100 | 0 | 5.3063 |
+| 1.0 | 100 | 99 | 1 | 5.3125 |
+| 1.8 | 100 | 93 | 7 | 5.3514 |
+| 2.6 | 100 | 83 | 17 | 5.3508 |
+| **all** | **402** | **377** | **25** | |
+
+* **The lowest cost is 5.306251** against Kelvin's 5.30626: no lattice ends below it (the
+  threshold was 2e-5).
+* **All 402 runs have the same level-1 cost, 5.308741190855 to 5.308741190896** (spread 4e-11),
+  the Kelvin value of Results 101 and 103 on the same mesh. So at level 1 every start,
+  skewed or not, relaxes to the one foam.
+* **The 25 that ended higher are an artefact of the finer mesh, not other minima.** Their
+  level-2 relaxation stalled (volume errors up to 1.7e-4, extrapolated costs 5.3066 to
+  5.3514), all from lattices with Selling ratios of at least 49 (median 940). Restarted
+  from the relaxed level-1 lattice instead of the skewed one, all 25 converge to 5.306256 to
+  5.306258, within 1.5e-6 of each other. (The same restart was not needed for the other 377.)
+
+#### What it does not say
+
+* **It is not a proof, and only deformations of Voronoi cells are sampled.** Every start is
+  the Voronoi cell of a lattice, a truncated octahedron combinatorially, and the relaxer
+  cannot change topology (no T1 moves). A curved-face cell of another combinatorial type
+  that tiles by translation is not covered. Degenerate Voronoi cells (rhombic dodecahedron,
+  hexagonal prism, cube) have vertices where more than four cells meet and are limits of
+  this family; a curved foam of one of those types would need vertex opening, which this
+  run does not do.
+* Selling parameters beyond a ratio of about 1e5 were not sampled; the sampling is log-normal,
+  not exhaustive.
+* The statement is about one cell per lattice point. Two or more cells per lattice point is
+  the whole of Results 101 to 103 and the search below.
+
+#### Grading
+
+**D**: a numerical confirmation of an expected statement (every lattice relaxes to Kelvin),
+the curved companion to Hales and Song. The one point of substance is the diagnosis of the
+25 outliers; nothing here touches the open question about Weaire–Phelan.
+
+`experiments/exp052_single_cell_foams.py`, `results/exp052_single_cell_foams.json`,
+`results/exp052_restarted_outliers.json`.
