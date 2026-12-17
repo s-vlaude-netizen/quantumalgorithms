@@ -6701,3 +6701,92 @@ and tested; any caller passing a small cell to `exp042.relax` should rescale fir
 
 `experiments/exp050_random_foam_search.py`, `tests/test_random_foam_search.py`,
 `results/exp050_random_foam_search.json`, `results/figures/exp050_random_foam_costs.png`.
+
+
+### Result 103 — the crystal foams of Result 101 are not saddles: shaken by noise, in the cell and in the doubled cell, all seven relax back to their symmetric cost
+
+**In plain words.** Result 101 relaxed every crystal foam from its perfectly symmetric
+shape. A gradient method that starts on a symmetric configuration stays symmetric, so a
+foam that is really a saddle (balanced like a pencil on its tip, with a lower foam one
+tiny push away) would still come out at its symmetric value and look like a minimum.
+Here each foam is shaken (every seed moved at random by 3% of the cell size), once in its
+own repeating cell and once in a cell doubled along one direction, and allowed to settle
+again with the box free. All seven come back to the symmetric cost to within 1e-5 or
+better, and none comes back lower than 2.5e-6, which is the size of the relaxer's own
+convergence error. So the costs of Result 101 are costs of local minima, at least for
+every deformation that repeats on the cell or on twice the cell. It narrows nothing about
+whether Weaire–Phelan is optimal; it removes one way in which the ranking of Result 101
+could have been wrong.
+
+**The question.** Is each of A15 (Weaire–Phelan), Kelvin, C15, Z, δ, C14 and μ a minimum of
+the relaxed area at equal volumes, or a saddle that the symmetric start could not leave?
+
+#### Built — `experiments/exp051_foam_stability.py`, 2 tests
+
+* Each foam's seeds are shaken by independent Gaussian noise of standard deviation
+  0.03 × (cell volume)^(1/3) per coordinate (rms displacement 0.05 cell lengths), in the
+  primitive cell and in the cell doubled along the first box vector (twice the cells), two
+  seeds each: 4 shaken runs per structure, plus the unshaken run. Every run is relaxed at
+  mesh level 1 with the box free, and the cost is taken against the actual mean volume as
+  in Results 101 and 102.
+* **The topology is preserved by this noise**, which is what makes the comparison a
+  stability test: for all 28 shaken starts the census of faces per cell and the vertex
+  valence equal those of the unshaken foam (times 2 for the doubled cells), all vertices
+  four-fold. The relaxer never flips an edge, so this is stability against smooth
+  deformations of the foam, which is the relevant notion because no edge is anywhere
+  near zero length.
+* `lower_by` = (unshaken cost) − (shaken cost). A saddle would show a positive `lower_by`
+  well above the convergence error; the threshold used is 5e-6 (relative 1e-6).
+
+#### Measured (`results/exp051_foam_stability.json`)
+
+| foam | cells in primitive cell | unshaken cost (level 1) | shaken runs end lower by at most | shaken runs end higher by at most |
+|---|---|---|---|---|
+| A15 (Weaire–Phelan) | 8 | 5.288845 | 1.8e-6 | 9.0e-6 (doubled cell; volume error 3.3e-4, not fully settled) |
+| Kelvin | 2 | 5.308741 | 0 | 7e-12 |
+| C15 | 6 | 5.324454 | 0 | 9e-10 |
+| Z | 7 | 5.307079 | 3.6e-7 | 1.0e-7 |
+| δ | 56 | 5.308901 | 0 | 5.4e-6 |
+| C14 | 12 | 5.324454 | 0 | 6e-10 |
+| μ | 13 | 5.314236 | 2.5e-6 | 5.3e-6 |
+
+* **No foam ends lower by more than 2.5e-6**, half the threshold, and the shaken runs
+  differ from the unshaken one in both directions (A15, Z and μ end slightly lower in the
+  primitive cell and slightly higher in the doubled cell), as convergence noise does. The
+  volume errors of these relaxations are 1e-9 to 2e-5, and 3.3e-4 for the one A15 run that
+  ends 9e-6 higher. No run failed or stalled.
+* **Kelvin, C15 and C14 return to the same cost to 1e-9 or better**, from both cells and
+  both seeds. A15, Z, δ and μ return to 1e-6 to 1e-5; these are the foams with more
+  internal freedom (free coordinates), and the spread is the relaxer's tolerance, not
+  a second minimum.
+* Among these seven foams, the smallest gap in the ranking of Result 101 (Kelvin below Z
+  by 0.0004, extrapolated) is 40 times the largest difference seen here, and A15 below
+  the next foam in this list by 0.018 is 2000 times it.
+
+#### What it does not say
+
+* **Only two kinds of mode were excited**: those that repeat on the primitive cell, and
+  those that repeat on the cell doubled along the first box vector. An instability with a
+  longer wavelength (period 3 or more, doubling along the other two axes, or incommensurate)
+  would not show. The complete test is the Hessian at every Bloch wave vector of the
+  Brillouin zone; it needs a second-derivative relaxer that this repository does not
+  have.
+* **Weak instabilities could hide.** A mode with curvature so small that the descent is
+  slower than the stopping tolerance leaves the cost within the 5e-6 band. The test
+  excludes saddles with a descent of at least that size for the noise used.
+* **Two seeds per cell and one noise level** (a wider noise follows below if it was run).
+  It is a stability test, not a search: it does not look for other minima.
+* **σ, P, χ and C36 were not tested** (24 to 58 cells in the primitive cell, so 48 to 116
+  in the doubled cell, which was not worth the time at mesh level 1); their costs in
+  Result 101 are untouched by this check.
+* The cost is level 1 (no Richardson extrapolation), compared with the level-1 cost
+  of the unshaken foam, so the discretisation error cancels to first order in the
+  comparison.
+
+#### Grading
+
+**D**: a confirmation with a stated resolution, removing one way in which Result 101's
+ranking could have been artefactual. Nothing about the open question.
+
+`experiments/exp051_foam_stability.py`, `tests/test_foam_stability.py`,
+`results/exp051_foam_stability.json`.

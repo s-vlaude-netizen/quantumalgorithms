@@ -207,6 +207,10 @@ itself — is Weaire–Phelan (5.2883) optimal among all equal-volume partitions
    worse local optima from n = 10. Not done: (a) the quasicrystal approximants, a search
    that can change topology (T1 flips), power-diagram starts for 14–24 cells, and any run
    beyond 14 cells. Run workers with `OMP_NUM_THREADS=1`.
+   **Result 103 (17 Dec): the seven crystal foams of Result 101 that were tested (A15, Kelvin,
+   C15, Z, δ, C14, μ) are not saddles** — shaken in the primitive and the doubled cell they
+   return to the symmetric cost within 1e-5 (largest decrease 2.5e-6). Not tested: σ, P, χ,
+   C36, and modes of longer period (a Bloch-wave Hessian would settle it).
 
    A structure below 5.2883 after extrapolation would be a genuine result. The
    literature says many have tried. Report the search's coverage either way.
