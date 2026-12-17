@@ -222,6 +222,9 @@ itself — is Weaire–Phelan (5.2883) optimal among all equal-volume partitions
    over Selling parameters with the box free, and check that every one lands at
    or above 5.3063. This is evidence, not proof, but it is the curved companion
    to Hales–Song.
+   **Done 17 Dec, Result 104:** 402 random lattices (Selling spread up to 1e5), all relax to
+   Kelvin's 5.30626 and none lower (25 needed a restart from the relaxed lattice after a
+   stalled level-2 relaxation). Not covered: curved cells of a different combinatorial type.
 3. ~~**Independent check of Hales–Song's certificate.**~~ **Done, Result 98:**
    rebuilt from the definitions by a different formula; 54 rectangles,
    1,027,628 coefficients, 0 negative, the same 29,204 zeros as their record.
