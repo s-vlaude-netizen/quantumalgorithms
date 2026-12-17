@@ -201,6 +201,13 @@ itself — is Weaire–Phelan (5.2883) optimal among all equal-volume partitions
      cost, the best relaxed with the box free.
    * (c) Decorations of WP itself.
 
+   **Status (17 Dec): (b) and (c) done at small scale, Result 102** — 48 relaxed starts
+   (2–14 random cells; 8, 16 and 32-cell Weaire–Phelan supercells), nothing below 5.2883;
+   random starts reach Kelvin (n ≤ 9) and Weaire–Phelan (n = 8) but the screen finds only
+   worse local optima from n = 10. Not done: (a) the quasicrystal approximants, a search
+   that can change topology (T1 flips), power-diagram starts for 14–24 cells, and any run
+   beyond 14 cells. Run workers with `OMP_NUM_THREADS=1`.
+
    A structure below 5.2883 after extrapolation would be a genuine result. The
    literature says many have tried. Report the search's coverage either way.
 2. **Kelvin among single-cell foams with curved faces.** Hales & Song

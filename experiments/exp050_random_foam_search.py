@@ -112,6 +112,20 @@ def cached(name, fn, *args):
     return r
 
 
+def census(rec):
+    """Face counts per cell and vertex valences of the screened (flat) Voronoi foam."""
+    foam = periodic_voronoi(np.array(rec["points"]), np.array(rec["box"]))
+    count = {}
+    for f in foam["faces"]:
+        for c in f["cells"]:
+            count[c] = count.get(c, 0) + 1
+    faces = {}
+    for v in count.values():
+        faces[str(v)] = faces.get(str(v), 0) + 1
+    return {"faces_per_cell": dict(sorted(faces.items(), key=lambda kv: int(kv[0]))),
+            "vertex_cells": {str(k): v for k, v in foam_measures(foam)["vertex_cells"].items()}}
+
+
 def job(args):
     n, s, kind, iters = args
     return cached(f"screen_{n}_{s}_{kind.replace(':', '-').replace(',', '')}_{iters}", climb, *args)
@@ -120,6 +134,30 @@ def job(args):
 def job2(rec):
     name = f"relax_{rec['n']}_{rec['seed']}_{rec['kind'].replace(':', '-').replace(',', '')}"
     return cached(name, relax_start, rec)
+
+
+def figure(summary, path=RESULTS_DIR / "figures" / "exp050_random_foam_costs.png"):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    wp = [(r["n"], r["extrapolated"]) for r in summary["starts"] if r["kind"].startswith("wp")]
+    rnd = [(r["n"], r["extrapolated"]) for r in summary["starts"] if r["kind"] == "random"]
+    fig, ax = plt.subplots(figsize=(7.5, 4.2), dpi=150)
+    ax.scatter(*zip(*wp), marker="s", c="#d95f02", s=46, zorder=2,
+               label="perturbed Weaire-Phelan supercells (8, 16, 32 cells)")
+    ax.scatter(*zip(*rnd), marker="o", facecolors="none", edgecolors="#1f77b4", s=40,
+               linewidths=1.4, zorder=3, label="random starts (2-14 cells)")
+    ax.axhline(5.2883, c="k", lw=1, ls="--")
+    ax.text(33.3, 5.2886, "Weaire-Phelan 5.2883", va="bottom", ha="right", fontsize=8)
+    ax.axhline(5.3063, c="gray", lw=1, ls=":")
+    ax.text(33.3, 5.3066, "Kelvin 5.3063", va="bottom", ha="right", fontsize=8)
+    ax.set_xlabel("cells per periodic box")
+    ax.set_ylabel("relaxed cost, extrapolated (2A / n V^(2/3))")
+    ax.set_title(f"{len(summary['starts'])} relaxed starts: none below Weaire-Phelan")
+    ax.legend(fontsize=8, loc="center right")
+    ax.set_ylim(5.28, 5.352)
+    fig.tight_layout()
+    fig.savefig(path)
 
 
 def main():
@@ -145,13 +183,24 @@ def main():
             chosen += sorted(g, key=lambda r: r["screen"])[:a.top]
         relaxed = [r for r in pool.imap_unordered(job2, sorted(chosen, key=lambda r: r['n'])) if 'error' not in r]
     relaxed.sort(key=lambda r: r.get("extrapolated", 1e9))
-    summary = {"wp_reference": 5.2883, "kelvin_reference": 5.3063, "screened": len(screened),
-               "relaxed": len(relaxed), "best": [
-                   {k: r.get(k) for k in ("n", "kind", "seed", "flat", "extrapolated", "relaxed")}
-                   for r in relaxed[:15]], "seconds": round(time.time() - t)}
+    summary = {"wp_reference": 5.2883, "kelvin_reference": 5.3063,
+               "screened": len(screened), "relaxed": len(relaxed),
+               "iterations_per_climb": a.iters, "seeds_per_group": a.seeds,
+               "lowest_extrapolated": relaxed[0]["extrapolated"],
+               "below_weaire_phelan": sum(r["extrapolated"] < 5.2883 - 2e-4 for r in relaxed),
+               "starts": [{"n": r["n"], "kind": r["kind"], "seed": r["seed"], "screen_flat": r["flat"],
+                           "level_costs": [o["cost"] for o in r["relaxed"]],
+                           "max_volume_error": max(o["volume_error"] for o in r["relaxed"]),
+                           "extrapolated": r["extrapolated"], **census(r)} for r in relaxed],
+               "seconds": round(time.time() - t)}
     OUT.write_text(json.dumps(summary, indent=1))
-    for b in summary["best"]:
-        print(b["n"], b["kind"], f"flat {b['flat']:.4f}", f"extrap {b['extrapolated']:.4f}")
+    try:
+        figure(summary)
+    except ImportError:
+        pass
+    for b in summary["starts"][:12]:
+        print(b["n"], b["kind"], f"flat {b['screen_flat']:.4f}", f"extrap {b['extrapolated']:.4f}",
+              b["faces_per_cell"])
 
 
 if __name__ == "__main__":

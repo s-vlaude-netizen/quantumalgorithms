@@ -6604,3 +6604,100 @@ narrows where an answer would not be.
 
 `experiments/exp043_kelvin_search.py`, `tests/test_kelvin_search.py`,
 `results/exp043_kelvin_search.json`, `results/figures/exp043_frank_kasper_costs.png`.
+
+
+### Result 102 — a random search for foams below Weaire–Phelan: 96 starts, 48 relaxed with the cell free, nothing below 5.2883
+
+**In plain words.** Result 101 took known crystal structures and asked which makes the
+best foam. This one asks the other question: if we do not tell the computer any crystal
+structure, but start from random arrangements of 2 to 14 cells in a repeating box (and
+from slightly shaken copies of Weaire–Phelan, in boxes of 8, 16 and 32 cells), and let
+each one settle to the least surface with equal cell volumes, does anything beat
+Weaire–Phelan? No. Every start that settled cleanly ended at Kelvin's foam, at
+Weaire–Phelan, or at something worse. Random starts find Weaire–Phelan unaided, which
+is a mild confirmation that it is a strong attractor, but the search is small and weak
+beyond about 9 cells, so this narrows nothing in a way the literature has not already.
+
+**The question.** Item 1(b) and (c) of the Kelvin list: random equal-volume starts in
+periodic boxes of 2 to 14 cells, and decorations (here: supercells) of Weaire–Phelan.
+Oudet (Exp. Math. 2011) ran a much stronger search of this kind (8 to 20 cells, a
+Γ-convergence method, no initial guess) and found Weaire–Phelan best; this is a small,
+fully reproducible version that uses the exp042 relaxer, so that the coverage is stated
+with the same machinery that produced Result 101.
+
+#### Built — `experiments/exp050_random_foam_search.py`, 3 tests
+
+* **Screen.** For each cell count n from 2 to 14, six random starts (seeds in a random
+  box); and for the supercells 1×1×1, 2×1×1 and 2×2×1 of the Weaire–Phelan point set (8,
+  16, 32 cells), six starts each with Gaussian noise of 0.03 lattice units. Each is
+  hill-climbed for 1500 steps (single-seed moves, whole-set jitter, box shears) on the
+  flat periodic-Voronoi cost `2A/(n V^(2/3))` times `(1 + 4 CV²)`, where CV is the
+  coefficient of variation of the cell volumes. The penalty matters: the relaxation that
+  follows forces equal volumes, so a start whose Voronoi cells already have nearly equal
+  volumes is the right one to hand it. 96 climbs in all.
+* **Relax.** The three best screened starts per group (48 in all) are triangulated at
+  mesh levels 1 and 2, relaxed with every cell at the same volume and the box free
+  (exp042), the cost taken against the actual mean volume as in Result 101, and
+  Richardson-extrapolated.
+* **A bug found on the way, and fixed.** The relaxer's volume penalty is absolute, so a
+  foam with small cells collapsed (cost 1e-23, volume error 1.0) when the A15 point set
+  was handed over in a unit cube of 8 cells. The script now rescales every start to unit
+  mean cell volume first; a test covers it. Weaire–Phelan then returns 5.28884 at
+  level 1, as in Result 101.
+* **Running it.** Every job is cached in `results/raw/exp050/` (gitignored), because the
+  cloud container restarted twice during the run; each job is deterministic in its seed, so the numbers below do not depend
+  on where the restarts fell. Worker processes must be started with
+  `OMP_NUM_THREADS=1`: with the default thread pools the load average was 15 on 4 cores.
+
+#### Measured (`results/exp050_random_foam_search.json`, figure `results/figures/exp050_random_foam_costs.png`)
+
+| outcome | cost (extrapolated) | starts | where |
+|---|---|---|---|
+| **Weaire–Phelan** (faces per cell 12:2, 14:6 per 8 cells, all vertices four-fold) | 5.28832–5.28834 | **11** | 5 of 6 at n = 8 (3 perturbed, 2 random); 3 of 3 at 16 cells; 3 of 3 at 32 cells |
+| **Kelvin** (all cells 14-faced) | 5.30625–5.30626 | 23 | all 18 at n = 2 to 7; 1 of 3 at n = 8; 3 of 3 at n = 9; 1 of 3 at n = 12 |
+| neither | 5.3115–5.3450 | 14 | all at n = 10 to 14 |
+| **below Weaire–Phelan** | | **0** | |
+
+* The two known values are reproduced: Weaire–Phelan 5.28832 against the published 5.2883
+  and Result 101's 5.28834; Kelvin 5.30625 against 5.30626. The spread between starts
+  that reach the same foam is 1.5e-5 (Weaire–Phelan, all sizes) and 4e-6 (Kelvin).
+* **Random starts find Weaire–Phelan unaided**: two of the three best-screened random
+  starts with 8 cells, which end with the A15 face counts 12:2, 14:6.
+* **The perturbed Weaire–Phelan supercells all return to it**, at 16 and at 32 cells:
+  the noise of 0.03 lattice units, plus a free box, does not take it anywhere cheaper.
+* **From 10 cells on the search stops finding crystals.** The 14 starts that reached
+  neither foam are higher-cost local optima: 5.3186 (twice, n = 10, all cells 14-faced,
+  so a rival Kelvin-type arrangement that is not body-centred cubic, +0.23% above
+  Kelvin), 5.3115 to 5.3450 elsewhere, with 12- to 16-faced cells. All of them have four
+  cells at every vertex in the screened Voronoi foam, as Plateau asks.
+* The relaxations that count: volume errors at the final level are at most 2.6e-4 for
+  the Weaire–Phelan group and 4.8e-4 overall (one n = 13 start, cost 5.328); the cost is
+  normalised by the actual mean volume, so the effect on the extrapolated values is
+  second order and does not touch any statement above.
+
+#### What it does not say
+
+* **Coverage is small and uneven.** Six starts per size, three relaxed; 1500 climbing
+  steps. Sizes 2 to 9 are exhausted in the sense that everything ends at Kelvin or
+  Weaire–Phelan; sizes 10 to 14 are not: there the search finds worse minima, so it
+  would not find a rare good structure if one lived there.
+* **No topology changes.** The relaxer moves vertices but never flips an edge, so a start
+  stays in the basin of its Voronoi topology. A foam that is not a Voronoi foam of any
+  seeds, or that needs a T1 move to reach, is outside this search.
+* **Known cheap-looking crystals were not found:** the C15 foam (6 cells per primitive
+  cell), Z (7) and C14 (12) never appeared. All three cost more than Kelvin (Result 101,
+  5.3067 to 5.3242), so a search that ranks starts by flat cost would not prefer them.
+  That is a statement about this screen, not about their basins.
+* **Oudet's search is stronger**: 8 to 20 cells with a method designed for the global
+  problem, in a cube rather than a free box. This result supports his conclusion for
+  small n and a different method; it does not extend it.
+
+#### Grading
+
+**D** by the rubric: a negative search with stated coverage, reproducing two known
+values and finding Weaire–Phelan from random starts. It does not touch the open
+question. The one concrete by-product is the scale bug in the relaxer, now documented
+and tested; any caller passing a small cell to `exp042.relax` should rescale first.
+
+`experiments/exp050_random_foam_search.py`, `tests/test_random_foam_search.py`,
+`results/exp050_random_foam_search.json`, `results/figures/exp050_random_foam_costs.png`.
