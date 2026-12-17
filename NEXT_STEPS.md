@@ -233,6 +233,24 @@ itself — is Weaire–Phelan (5.2883) optimal among all equal-volume partitions
        scale (eigenvalues 0.0130 ×5, 0.0677 ×4).
      * Why it is not a weekend job: a brute-force Bernstein cover is out of
        reach (about 13⁹ coefficients per box).
+     * **Feasibility measured 17 Dec** (`experiments/f4_kernel.py`, vectorised φ, ψ for K₅,
+       agrees with exp044 to machine precision). The chain `ι ≥ 8(φ³/ψ)^(1/8)` holds
+       numerically at n = 4 (300 random zonotopes with random M ∈ SL(4): worst gap +0.41;
+       the bound is 6.83112 = the permutohedron at equal weights, and never below it in
+       20,000 random weight vectors), so `f₄ ≥ 0` is the right target.
+       `g = log(φ³/(κ²ψ))` in log-weights has exactly three local minima over 400
+       L-BFGS starts: the centre (0), the 5-cycle face (+0.0027), an 8-edge face
+       (+0.0051). Hessian at the centre: 0.0152 (×5), 0.0793 (×4), 0 (scale). `g/|x|²`
+       stays between 0.0077 and 0.046 out to |x| = 0.8, so `g` is nearly quadratic, but it
+       is not convex (negative curvature by |x| ≈ 0.6 to 1). Why a brute-force cover is out
+       of reach: first-order interval enclosures cancel nothing near the double zero (the
+       box side would have to shrink like `λ|x|²`); a second-order Taylor-model cover
+       needs side ≈ `(g/Λ₃)^(1/3) ≈ 0.04` at |x| = 0.1, against a shell width of 0.4, i.e.
+       about `(0.4/0.035)^9 ≈ 3e9` boxes in the first shell alone. It needs a new idea
+       (a matrix-level inequality `det A³ ≥ κ² d⁵ det Q` with A = Σγ_b c_b and
+       Q = Σγ_b β̄_b c_b, where β̄_b is the mean weight across the cut and λ_b = r_b/|n_b|² is
+       equal for all cuts at equal weights; an S₅-invariant SOS; or a smaller reduction),
+       not more compute.
      * Routes worth trying:
        * reduce by S₅ to a fundamental domain;
        * expand around the equality point, as their all-large chart does;
