@@ -151,11 +151,12 @@ class Spec:
         self.centring = int(sum(np.allclose(r, np.eye(3)) for r in self.R))
 
 
-def random_spec(sg, rng, nprim_max=30, M_max=120, tries=200):
+def random_spec(sg, rng, nprim_max=30, M_max=120, tries=200, kmax=6):
     R, T = group_ops(sg)
     centring = int(sum(np.allclose(r, np.eye(3)) for r in R))
+    weights = np.array([0.10, 0.25, 0.25, 0.20, 0.12, 0.08])[:kmax]
     for _ in range(tries):
-        k = int(rng.choice([1, 2, 3, 4, 5, 6], p=[0.10, 0.25, 0.25, 0.20, 0.12, 0.08]))
+        k = int(rng.choice(np.arange(1, kmax + 1), p=weights / weights.sum()))
         orbits, M = [], 0
         for _ in range(k):
             x0, ops, N = random_orbit(R, T, rng)
@@ -358,7 +359,9 @@ class Evaluator:
                        "box": box.tolist(), "positions": [x.tolist() for x in xs]}
 
 
-def optimise(spec: Spec, theta0, maxfev=700):
+def optimise(spec: Spec, theta0, maxfev=700, prescreen=None):
+    """Nelder-Mead restarts. With ``prescreen`` = (maxfev, cost), a short first run that abandons
+    structures still above the cost (they are not close to anything worth refining)."""
     ev = Evaluator(spec)
     f = lambda th: ev.cost(th)
     best_th, best = np.asarray(theta0, float), f(theta0)
@@ -366,6 +369,13 @@ def optimise(spec: Spec, theta0, maxfev=700):
         return None
     if spec.dim == 0:
         return best_th, best, ev
+    if prescreen is not None:
+        r = minimize(f, best_th, method="Nelder-Mead",
+                     options={"maxfev": prescreen[0], "xatol": 1e-5, "fatol": 1e-9, "adaptive": True})
+        if r.fun < best:
+            best_th, best = r.x, r.fun
+        if best > prescreen[1]:
+            return best_th, best, ev
     for restart in range(3):
         r = minimize(f, best_th, method="Nelder-Mead",
                      options={"maxfev": maxfev, "xatol": 1e-5, "fatol": 1e-9, "adaptive": True,
@@ -560,16 +570,17 @@ def report(trials, top=25):
 
 
 def trial(job):
-    sg, seed, maxfev = job
+    sg, seed, maxfev, kmax, nprim_max, prescreen = job
     RAW.mkdir(parents=True, exist_ok=True)
-    f = RAW / f"sg{sg:03d}_s{seed}.json"
+    tag = "" if kmax == 6 and nprim_max == 30 else f"_k{kmax}n{nprim_max}"
+    f = RAW / f"sg{sg:03d}{tag}_s{seed}.json"
     if f.exists():
         return json.loads(f.read_text())
     t0 = time.time()
     rng = np.random.default_rng(10_000 * sg + seed)
-    out = {"sg": sg, "seed": seed}
+    out = {"sg": sg, "seed": seed, "kmax": kmax, "nprim_max": nprim_max}
     try:
-        spec = random_spec(sg, rng)
+        spec = random_spec(sg, rng, nprim_max=nprim_max, M_max=4 * nprim_max, kmax=kmax)
         if spec is None:
             out["error"] = "no spec"
         else:
@@ -582,7 +593,7 @@ def trial(job):
             if theta is None:
                 out["error"] = "no valid start"
             else:
-                res = optimise(spec, theta, maxfev)
+                res = optimise(spec, theta, maxfev, prescreen=(250, prescreen) if prescreen else None)
                 if res is None:
                     out["error"] = "optimise failed"
                 else:
@@ -604,6 +615,10 @@ def main():
     ap.add_argument("--trials", type=int, default=4)
     ap.add_argument("--workers", type=int, default=1)
     ap.add_argument("--maxfev", type=int, default=700)
+    ap.add_argument("--kmax", type=int, default=6, help="largest number of Wyckoff orbits")
+    ap.add_argument("--nprim-max", type=int, default=30, help="largest number of cells per primitive cell")
+    ap.add_argument("--prescreen", type=float, default=0.0, help="abandon a structure above this cost after a short run")
+    ap.add_argument("--first-seed", type=int, default=0)
     ap.add_argument("--out", default="exp053_symmetric_foam_search.json")
     ap.add_argument("--report", action="store_true", help="summarise the cached sweep")
     ap.add_argument("--baseline", action="store_true", help="flat costs of the Frank-Kasper structures of Result 101")
@@ -638,7 +653,8 @@ def main():
         for r in ok[:20]:
             print(f"sg {r['sg']:3d} seed {r['seed']:2d} screen {r['screen_cost']:.5f} extrapolated {r['extrapolated']:.5f} cells {r['cells']} vertices {r['vertex_cells']}")
         return
-    jobs = [(sg, s, a.maxfev) for s in range(a.trials) for sg in a.groups]
+    jobs = [(sg, s, a.maxfev, a.kmax, a.nprim_max, a.prescreen or None)
+            for s in range(a.first_seed, a.first_seed + a.trials) for sg in a.groups]
     if a.workers > 1:
         from multiprocessing import Pool
         with Pool(a.workers) as pool:
