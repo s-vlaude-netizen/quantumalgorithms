@@ -1,0 +1,250 @@
+{
+ "structure": {
+  "space_group": 159,
+  "census_combination_index": 10,
+  "primitive_cells": 14,
+  "faces_flat": [
+   13,
+   13,
+   14
+  ],
+  "multiplicities": [
+   6,
+   6,
+   2
+  ],
+  "flat_cost": 5.31505193398535,
+  "flat_vertex_cells": {
+   "4": 66,
+   "6": 4
+  },
+  "note": "4 vertices where 6 cells meet; the unshaken foam cannot be relaxed (zero-length edges), each shake resolves them one way"
+ },
+ "variants": [
+  {
+   "shake_seed": 7,
+   "noise": 0.002,
+   "vertex_cells": {
+    "4": 82
+   },
+   "level_costs": [
+    5.30449790364661,
+    5.303643190723675
+   ],
+   "extrapolated_12": 5.303358286416031
+  },
+  {
+   "shake_seed": 5,
+   "noise": 0.002,
+   "vertex_cells": {
+    "4": 82
+   },
+   "level_costs": [
+    5.305601019369239,
+    5.304741157805065
+   ],
+   "extrapolated_12": 5.304454537283674
+  },
+  {
+   "shake_seed": 2,
+   "noise": 0.002,
+   "vertex_cells": {
+    "4": 82
+   },
+   "level_costs": [
+    5.305754208173507,
+    5.304892436094295
+   ],
+   "extrapolated_12": 5.304605178734557
+  },
+  {
+   "shake_seed": 14,
+   "noise": 0.002,
+   "vertex_cells": {
+    "4": 82
+   },
+   "level_costs": [
+    5.305998385750661,
+    5.304985448898491
+   ],
+   "extrapolated_12": 5.3046478032811
+  },
+  {
+   "shake_seed": 12,
+   "noise": 0.002,
+   "vertex_cells": {
+    "4": 82
+   },
+   "level_costs": [
+    5.305871237269744,
+    5.304984796790795
+   ],
+   "extrapolated_12": 5.304689316631145
+  },
+  {
+   "shake_seed": 3,
+   "noise": 0.002,
+   "vertex_cells": {
+    "4": 82
+   },
+   "level_costs": [
+    5.305847920517477,
+    5.304979338356354
+   ],
+   "extrapolated_12": 5.304689810969313
+  },
+  {
+   "shake_seed": 9,
+   "noise": 0.002,
+   "vertex_cells": {
+    "4": 82
+   },
+   "level_costs": [
+    5.305852091233908,
+    5.304984617713484
+   ],
+   "extrapolated_12": 5.304695459873343
+  },
+  {
+   "shake_seed": 0,
+   "noise": 0.002,
+   "vertex_cells": {
+    "4": 82
+   },
+   "level_costs": [
+    5.306090481433844,
+    5.305217496821028
+   ],
+   "extrapolated_12": 5.304926501950089
+  },
+  {
+   "shake_seed": 11,
+   "noise": 0.002,
+   "vertex_cells": {
+    "4": 82
+   },
+   "level_costs": [
+    5.30608770280017,
+    5.30521854432049
+   ],
+   "extrapolated_12": 5.304928824827264
+  },
+  {
+   "shake_seed": 10,
+   "noise": 0.002,
+   "vertex_cells": {
+    "4": 82
+   },
+   "level_costs": [
+    5.306486597832496,
+    5.3055729298111975
+   ],
+   "extrapolated_12": 5.305268373804098
+  },
+  {
+   "shake_seed": 4,
+   "noise": 0.002,
+   "vertex_cells": {
+    "4": 83
+   },
+   "level_costs": [
+    5.30607347900104,
+    5.305514272460903
+   ],
+   "extrapolated_12": 5.305327870280858
+  },
+  {
+   "shake_seed": 8,
+   "noise": 0.002,
+   "vertex_cells": {
+    "4": 82
+   },
+   "level_costs": [
+    5.3067351713237105,
+    5.30583163727314
+   ],
+   "extrapolated_12": 5.305530459256283
+  },
+  {
+   "shake_seed": 1,
+   "noise": 0.002,
+   "vertex_cells": {
+    "4": 82
+   },
+   "level_costs": [
+    5.30673535531376,
+    5.30583298953433
+   ],
+   "extrapolated_12": 5.305532200941186
+  },
+  {
+   "shake_seed": 6,
+   "noise": 0.002,
+   "vertex_cells": {
+    "4": 83
+   },
+   "level_costs": [
+    5.306993726034438,
+    5.306128783573585
+   ],
+   "extrapolated_12": 5.305840469419967
+  },
+  {
+   "shake_seed": 15,
+   "noise": 0.002,
+   "vertex_cells": {
+    "4": 83
+   },
+   "level_costs": [
+    5.306945779712949,
+    5.306136087868291
+   ],
+   "extrapolated_12": 5.305866190586738
+  },
+  {
+   "shake_seed": 13,
+   "noise": 0.002,
+   "vertex_cells": {
+    "4": 84
+   },
+   "level_costs": [
+    5.307377285756527,
+    5.3066641646928305
+   ],
+   "extrapolated_12": 5.3064264576715985
+  }
+ ],
+ "best_variant_level3": {
+  "sg": 159,
+  "seed": 10,
+  "shake_seed": 7,
+  "levels": [
+   {
+    "level": 1,
+    "cost": 5.30449790364661,
+    "volume_error": 5.024347444759769e-07
+   },
+   {
+    "level": 2,
+    "cost": 5.303643190723675,
+    "volume_error": 6.9378614689918905e-06
+   },
+   {
+    "level": 3,
+    "cost": 5.303515900929928,
+    "volume_error": 1.342343472909846e-05
+   }
+  ],
+  "extrapolated_12": 5.303358286416031,
+  "extrapolated_23": 5.303473470998679
+ },
+ "best_variant_geometry_level1": {
+  "faces": 96,
+  "vertices": 82,
+  "faces_per_cell": "4 cells with 13 faces, 10 with 14",
+  "smallest_face_area": 0.0757,
+  "median_face_area": 0.379,
+  "shortest_edge_chord": 0.234,
+  "median_edge_chord": 0.458
+ }
+}

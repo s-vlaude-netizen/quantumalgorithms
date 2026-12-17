@@ -438,8 +438,9 @@ def primitive_reduce(box, frac, weights, centring):
     return B @ box, fp[keep], np.asarray(weights)[keep]
 
 
-def structure_foam(rec):
-    """The primitive-cell power-diagram foam of a screened record (unit mean cell volume)."""
+def structure_foam(rec, noise=0.0, seed=0):
+    """The primitive-cell power-diagram foam of a screened record (unit mean cell volume). With ``noise`` the
+    sites are shaken by that fraction of the cell size, which splits degenerate vertices (more than four cells)."""
     from experiments.exp042_kelvin_problem import periodic_voronoi
     R, T = group_ops(rec["sg"], rec.get("hall"))
     centring = [T[i] for i in range(len(R)) if np.allclose(R[i], np.eye(3))]
@@ -450,25 +451,45 @@ def structure_foam(rec):
     scale = (abs(np.linalg.det(box_p)) / len(fp)) ** (-1 / 3)   # unit mean cell volume
     box_p = box_p * scale
     pts = (fp @ box_p)
+    if noise > 0:
+        pts = pts + noise * np.random.default_rng(seed).standard_normal(pts.shape)
     return periodic_voronoi(pts, box_p, weights=w * scale ** 2)
 
 
-def refine(rec, levels=(1, 2)):
-    """Relax a screened structure with curved faces and the lattice free; Richardson-extrapolate."""
-    from experiments.exp042_kelvin_problem import flat_cost, relax, triangulate
-    foam = structure_foam(rec)
-    flat, measures = flat_cost(foam)
-    out = {"sg": rec["sg"], "seed": rec["seed"], "screen_cost": rec["cost"], "cells": len(foam["points"]),
-           "flat_cost_check": float(flat), "vertex_cells": {str(k): v for k, v in measures["vertex_cells"].items()},
-           "relaxed": []}
+def _relax_levels(foam, levels):
+    from experiments.exp042_kelvin_problem import relax, triangulate
+    rel = []
     for lv in levels:
         mesh = triangulate(foam, lv)
         res = relax(mesh, free_box=True)
         mean_v = abs(np.linalg.det(res["box"])) / mesh["cells"]
-        out["relaxed"].append({"level": lv, "cost": 2 * res["area"] / mesh["cells"] / mean_v ** (2 / 3),
-                               "volume_error": res["volume_error"]})
-    c = [o["cost"] for o in out["relaxed"]]
-    out["extrapolated"] = (4 * c[-1] - c[-2]) / 3 if len(c) > 1 else c[-1]
+        rel.append({"level": lv, "cost": float(2 * res["area"] / mesh["cells"] / mean_v ** (2 / 3)),
+                    "volume_error": float(res["volume_error"])})
+    c = [o["cost"] for o in rel]
+    return rel, float((4 * c[-1] - c[-2]) / 3 if len(c) > 1 else c[-1])
+
+
+def refine(rec, levels=(1, 2), shake=2e-3, shakes=4):
+    """Relax a screened structure with curved faces and the lattice free; Richardson-extrapolate.
+    A foam with vertices of more than four cells is degenerate (the relaxation cannot start there): it is
+    shaken ``shakes`` times and the lowest result is kept, the others are listed under "variants"."""
+    from experiments.exp042_kelvin_problem import flat_cost
+    foam = structure_foam(rec)
+    flat, measures = flat_cost(foam)
+    vc = {str(k): v for k, v in measures["vertex_cells"].items()}
+    out = {"sg": rec["sg"], "seed": rec["seed"], "screen_cost": rec["cost"], "cells": len(foam["points"]),
+           "flat_cost_check": float(flat), "vertex_cells": vc, "relaxed": []}
+    if set(vc) <= {"4"}:
+        out["relaxed"], out["extrapolated"] = _relax_levels(foam, levels)
+        return out
+    out["variants"] = []
+    for sd in range(shakes):
+        fo = structure_foam(rec, noise=shake, seed=sd)
+        vv = {str(k): v for k, v in flat_cost(fo)[1]["vertex_cells"].items()}
+        rel, ext = _relax_levels(fo, levels)
+        out["variants"].append({"seed": sd, "vertex_cells": vv, "extrapolated": ext, "relaxed": rel})
+    best = min(out["variants"], key=lambda v: v["extrapolated"])
+    out["relaxed"], out["extrapolated"] = best["relaxed"], best["extrapolated"]
     return out
 
 
