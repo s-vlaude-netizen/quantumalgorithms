@@ -1,0 +1,30 @@
+{
+ "noise": 0.03,
+ "level": 1,
+ "structures": {
+  "A15": {
+   "unperturbed": 5.288844686085858,
+   "cells": 8,
+   "perturbed": [
+    {
+     "supercell": 1,
+     "seed": 0,
+     "cost": 5.288843395469892,
+     "volume_error": 5.061238454784345e-06,
+     "error": null,
+     "seconds": 5,
+     "lower_by": 1.2906159652104066e-06
+    },
+    {
+     "supercell": 2,
+     "seed": 0,
+     "cost": 5.288845982907238,
+     "volume_error": 2.6927642553520315e-06,
+     "error": null,
+     "seconds": 27,
+     "lower_by": -1.2968213800590433e-06
+    }
+   ]
+  }
+ }
+}

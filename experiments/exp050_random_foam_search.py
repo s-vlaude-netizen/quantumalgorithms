@@ -165,12 +165,21 @@ def main():
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--iters", type=int, default=1500)
     ap.add_argument("--seeds", type=int, default=6)
+    ap.add_argument("--nmin", type=int, default=2)
     ap.add_argument("--nmax", type=int, default=14)
+    ap.add_argument("--iters-per-cell", type=int, default=0,
+                    help="climb length 'k * n' instead of a fixed --iters")
+    ap.add_argument("--no-wp", action="store_true", help="skip the Weaire-Phelan supercells")
+    ap.add_argument("--out", default=None, help="summary file name (default exp050_random_foam_search.json)")
     ap.add_argument("--top", type=int, default=3)
     a = ap.parse_args()
-    jobs = [(n, s, "random", a.iters) for n in range(2, a.nmax + 1) for s in range(a.seeds)]
-    for kind in ("wp:1,1,1", "wp:2,1,1", "wp:2,2,1"):
+    its = (lambda n: a.iters_per_cell * n) if a.iters_per_cell else (lambda n: a.iters)
+    jobs = [(n, s, "random", its(n)) for n in range(a.nmin, a.nmax + 1) for s in range(a.seeds)]
+    for kind in () if a.no_wp else ("wp:1,1,1", "wp:2,1,1", "wp:2,2,1"):
         jobs += [(0, 100 + s, kind, a.iters) for s in range(a.seeds)]
+    if a.out:
+        global OUT
+        OUT = RESULTS_DIR / a.out
     t = time.time()
     with Pool(a.workers) as pool:
         screened = [r for r in pool.imap_unordered(job, jobs) if 'error' not in r]
@@ -195,7 +204,8 @@ def main():
                "seconds": round(time.time() - t)}
     OUT.write_text(json.dumps(summary, indent=1))
     try:
-        figure(summary)
+        if not a.out:
+            figure(summary)
     except ImportError:
         pass
     for b in summary["starts"][:12]:
