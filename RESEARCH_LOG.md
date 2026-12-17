@@ -6713,8 +6713,11 @@ Here each foam is shaken (every seed moved at random by 3% of the cell size), on
 own repeating cell and once in a cell doubled along one direction, and allowed to settle
 again with the box free. All seven come back to the symmetric cost to within 1e-5 or
 better, and none comes back lower than 2.5e-6, which is the size of the relaxer's own
-convergence error. So the costs of Result 101 are costs of local minima, at least for
-every deformation that repeats on the cell or on twice the cell. It narrows nothing about
+convergence error. Shaking harder (two larger noise amplitudes, 112 shaken runs in all)
+changes nothing: no run ends below the symmetric foam, and the runs whose starting
+topology was altered by the noise all end *higher*. So the costs of Result 101 are costs of
+local minima, at least for every deformation that repeats on the cell or on twice the cell.
+It narrows nothing about
 whether Weaire–Phelan is optimal; it removes one way in which the ranking of Result 101
 could have been wrong.
 
@@ -6763,6 +6766,27 @@ the relaxed area at equal volumes, or a saddle that the symmetric start could no
   by 0.0004, extrapolated) is 40 times the largest difference seen here, and A15 below
   the next foam in this list by 0.018 is 2000 times it.
 
+#### Shaken harder (`results/exp051_noise0.08.json`, `results/exp051_noise0.15.json`)
+
+The same test with noise 0.08 and 0.15 (rms displacement 0.14 and 0.26 cell lengths), three
+seeds per cell. At these amplitudes the Voronoi start can change topology (an edge shrinks
+and flips, which shows as a 13-faced cell where the foam had none), and the relaxer cannot
+flip it back. Each run is classified by whether its start has the faces-per-cell census of
+the unshaken foam (times 2 in the doubled cell).
+
+| noise | shaken runs | start keeps the topology | lowest cost vs the symmetric foam (topology kept) | highest (topology kept) | start changes topology | their cost above the symmetric foam |
+|---|---|---|---|---|---|---|
+| 0.03 | 28 | 28 | 2.5e-6 below | 9.0e-6 above | 0 | n/a |
+| 0.08 | 42 | 33 | 1.7e-6 below | 2.2e-5 above | 9 (A15 3, C15 1, δ 5) | 4.5e-4 to 6.0e-3 |
+| 0.15 | 42 | 12 | 1.5e-6 below | 2.0e-5 above | 30 | 5.4e-3 to 6.7e-2 |
+
+* **None of the 112 shaken runs ends below its symmetric foam by more than 2.5e-6.**
+* **Every run whose topology the noise altered ends higher**, by 4.5e-4 at least; nothing
+  better than the symmetric foam lives next door in the sense that this relaxer can reach.
+* **Kelvin keeps its topology at every amplitude** (12 of 12 runs at 0.08 and 0.15) and returns
+  to the same cost to 1e-11; Z, C14 and μ keep it at 0.08 (C15 in 5 of 6 runs); A15 and δ lose it first.
+  The last observation is a statement about how soft the Voronoi topology is, not about cost.
+
 #### What it does not say
 
 * **Only two kinds of mode were excited**: those that repeat on the primitive cell, and
@@ -6774,8 +6798,8 @@ the relaxed area at equal volumes, or a saddle that the symmetric start could no
 * **Weak instabilities could hide.** A mode with curvature so small that the descent is
   slower than the stopping tolerance leaves the cost within the 5e-6 band. The test
   excludes saddles with a descent of at least that size for the noise used.
-* **Two seeds per cell and one noise level** (a wider noise follows below if it was run).
-  It is a stability test, not a search: it does not look for other minima.
+* **Few seeds**: two per cell at noise 0.03, three at 0.08 and 0.15. It is a stability test,
+  not a search: it does not look for other minima.
 * **σ, P, χ and C36 were not tested** (24 to 58 cells in the primitive cell, so 48 to 116
   in the doubled cell, which was not worth the time at mesh level 1); their costs in
   Result 101 are untouched by this check.
@@ -6789,4 +6813,4 @@ the relaxed area at equal volumes, or a saddle that the symmetric start could no
 ranking could have been artefactual. Nothing about the open question.
 
 `experiments/exp051_foam_stability.py`, `tests/test_foam_stability.py`,
-`results/exp051_foam_stability.json`.
+`results/exp051_foam_stability.json`, `results/exp051_noise0.08.json`, `results/exp051_noise0.15.json`.
