@@ -71,3 +71,38 @@ def test_the_search_returns_a_good_structure_in_pm3n():
             best = E.optimise(sp, th, 300)
             break
     assert best is not None and best[1] < 5.32
+
+
+def test_wyckoff_tables_agree_with_spglib_settings():
+    """pyxtal's letters and the Hall settings chosen for them give the same multiplicity and free dimension."""
+    rng = np.random.default_rng(0)
+    for sg in (47, 86, 194, 201, 223, 227, 229):        # two-origin groups (86, 201, 227) and others
+        R, T = E.group_ops(sg, E.HALL_PYXTAL[sg])
+        for l in E.wyckoff_letters(sg):
+            x0 = (l["tau"] + l["N"] @ rng.random(l["f"])) % 1.0 if l["f"] else l["tau"]
+            ops, N = E.orbit_data(x0, R, T)
+            assert len(ops) == l["mult"] and N.shape[1] == l["f"], (sg, l["letter"])
+
+
+def test_orbit_combinations_use_fixed_positions_once():
+    combos = E.orbit_combos(223, 3, 16)
+    L = E.wyckoff_letters(223)
+    assert all(not any(L[i]["f"] == 0 and c.count(i) > 1 for i in c) for c in combos)
+    names = {tuple(sorted(f"{L[i]['mult']}{L[i]['letter']}" for i in c)) for c in combos}
+    assert ("2a", "6c") in names and ("2a", "6b") in names          # A15 = 2a + 6c (and its shifted copy)
+
+
+def test_census_recovers_the_known_structures(tmp_path, monkeypatch):
+    """A15 (Pm-3n 2a+6c), C15 (Fd-3m 8a+16d), the Z phase (P6/mmm 2c+2e+3g) and Kelvin (Im-3m 2a)
+    come out of the enumeration of Wyckoff-orbit combinations."""
+    monkeypatch.setattr(E, "RAWE", tmp_path)
+    targets = [(223, ["2a", "6c"], 5.296950417), (227, ["16d", "8a"], 5.327903886),
+               (191, ["2c", "2e", "3g"], 5.3123), (229, ["2a"], 5.314739700)]
+    for sg, want, cost in targets:
+        L = E.wyckoff_letters(sg)
+        hits = [(ci, c) for ci, c in enumerate(E.orbit_combos(sg, len(want), 16))
+                if sorted(f"{L[i]['mult']}{L[i]['letter']}" for i in c) == sorted(want)]
+        assert len(hits) == 1, (sg, want)
+        ci, c = hits[0]
+        r = E.census_job((sg, ci, c, 3, 5.6, 700, True))
+        assert abs(r["cost"] - cost) < 2e-4, (sg, want, r.get("cost"))

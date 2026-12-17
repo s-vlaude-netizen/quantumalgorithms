@@ -441,7 +441,7 @@ def primitive_reduce(box, frac, weights, centring):
 def structure_foam(rec):
     """The primitive-cell power-diagram foam of a screened record (unit mean cell volume)."""
     from experiments.exp042_kelvin_problem import periodic_voronoi
-    R, T = group_ops(rec["sg"])
+    R, T = group_ops(rec["sg"], rec.get("hall"))
     centring = [T[i] for i in range(len(R)) if np.allclose(R[i], np.eye(3))]
     box = np.array(rec["box"])
     xs = [np.array(x) for x in rec["positions"]]
@@ -474,7 +474,7 @@ def refine(rec, levels=(1, 2)):
 
 def refine_job(rec):
     RAW2.mkdir(parents=True, exist_ok=True)
-    f = RAW2 / f"sg{rec['sg']:03d}_s{rec['seed']}.json"
+    f = RAW2 / f"sg{rec['sg']:03d}_{'c' if rec.get('census') else 's'}{rec['seed']}.json"
     if f.exists():
         return json.loads(f.read_text())
     t0 = time.time()
@@ -503,6 +503,8 @@ def load_trials(directory=None):
     for f in sorted((directory or RAW).glob("sg*.json")):
         r = json.loads(f.read_text())
         if "cost" in r and "volume_error" in r and np.isfinite(r["cost"]):
+            if directory is not None and Path(directory) == RAWE:
+                r["census"], r["hall"] = True, HALL_PYXTAL[r["sg"]]
             rs.append(r)
     return rs
 
@@ -682,8 +684,8 @@ def census_job(job):
             got = sorted(c for c in out["restart_costs"] if c is not None)
             if adaptive and len(got) >= 2 and got[1] - got[0] < 1e-3:
                 break                                # the best minimum was found twice
-            if adaptive and len(got) >= 3 and got[0] > 5.8:
-                break                                # nothing near the interesting range
+            if adaptive and len(got) >= 3 and got[0] > prescreen:
+                break                                # three starts all abandoned above the prescreen cost
         if best is not None:
             out.update(best)
     except Exception as e:
@@ -758,6 +760,7 @@ def main():
     ap.add_argument("--refine", action="store_true", help="stage 2: curved relaxation of the distinct low-cost structures")
     ap.add_argument("--threshold", type=float, default=5.315, help="flat cost below which a structure is relaxed")
     ap.add_argument("--max-cells", type=int, default=30)
+    ap.add_argument("--source", choices=["random", "census", "both"], default="random", help="which cached sweep --refine reads")
     a = ap.parse_args()
     if a.census:
         jobs = []
@@ -795,7 +798,8 @@ def main():
             print(f"{k:6s} cells {v['cells']:3d} flat {v['flat_cost']:.5f} faces {v['faces']}")
         return
     if a.refine:
-        cands = [r for r in distinct(load_trials()) if r["cost"] < a.threshold and r["nprim"] <= a.max_cells]
+        recs = (load_trials() if a.source != "census" else []) + (load_trials(RAWE) if a.source != "random" else [])
+        cands = [r for r in distinct(recs) if r["cost"] < a.threshold and r["nprim"] <= a.max_cells]
         print(len(cands), "distinct structures below", a.threshold)
         if a.workers > 1:
             from multiprocessing import Pool
