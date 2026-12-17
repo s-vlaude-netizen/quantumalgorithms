@@ -255,6 +255,13 @@ itself — is Weaire–Phelan (5.2883) optimal among all equal-volume partitions
        Q = Σγ_b β̄_b c_b, where β̄_b is the mean weight across the cut and λ_b = r_b/|n_b|² is
        equal for all cuts at equal weights; an S₅-invariant SOS; or a smaller reduction),
        not more compute.
+       **Tried 17 Dec and closed: the matrix AM-GM reduction.** Replacing `det Q` by its
+       bound `det A (tr(A^-1 Q)/4)^4` (tight at equal weights) gives the sufficient inequality
+       `φ² ≥ κ² d⁵ (tr(A^-1 Q)/4)^4`; it is false (minimum of the log ratio −0.22 for
+       log-weights of spread 0.5, −7.3 for spread 1.5, while `f₄` itself stays ≥ 0). The loss is
+       second order, the same order as the margin, so any proof has to keep the full determinant.
+       Also noted: `t -> log det(Σ γ_b λ_b^t c_b)` is convex (Cauchy–Binet makes it a log-sum-exp),
+       which gives chord upper bounds but not the needed comparison at t = 1.
      * Routes worth trying:
        * reduce by S₅ to a fundamental domain;
        * expand around the equality point, as their all-large chart does;
