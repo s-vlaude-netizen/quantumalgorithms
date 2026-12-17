@@ -235,7 +235,7 @@ class Evaluator:
     def __init__(self, spec: Spec):
         self.spec = spec
         self.w = np.zeros(spec.k)
-        self._shifts = {}
+        self.fixed_box = None       # set to evaluate a given box (volume M) instead of a lattice family
 
     def positions(self, theta):
         sp = self.spec
@@ -287,7 +287,7 @@ class Evaluator:
     def cost(self, theta, detail=False):
         sp = self.spec
         th_lat = theta[:sp.nlat]
-        box = build_box(sp.system, th_lat, float(sp.M))
+        box = self.fixed_box if self.fixed_box is not None else build_box(sp.system, th_lat, float(sp.M))
         if box is None:
             return (np.inf, None) if detail else np.inf
         xs = self.positions(theta)
@@ -473,6 +473,28 @@ def load_trials():
             rs.append(r)
     return rs
 
+
+def baseline(names=None):
+    """Equal-volume Laguerre cost of the Frank-Kasper structures of Result 101 (every cell its own orbit)."""
+    from experiments.exp043_kelvin_search import build, point_set
+    out = {}
+    for name in names or ["A15", "sigma", "Z", "mu", "P", "delta", "C14", "C15", "C36", "chi", "bcc"]:
+        box, pts = point_set("bcc") if name == "bcc" else build(name)
+        n = len(pts)
+        scale = (n / abs(np.linalg.det(box))) ** (1 / 3)   # unit volume per cell (a no-op for build())
+        box, pts = np.asarray(box, float) * scale, np.asarray(pts, float) * scale
+        frac = pts @ np.linalg.inv(box)
+        orbits = [{"x0": f % 1.0, "ops": np.array([0]), "N": np.eye(3)} for f in frac]
+        sp = Spec(1, orbits)
+        ev = Evaluator(sp)
+        ev.fixed_box = box
+        value, det = ev.cost(np.zeros(sp.dim), detail=True)
+        faces = {}
+        for f in det["faces"] if det else []:
+            faces[str(f)] = faces.get(str(f), 0) + 1
+        out[name] = {"cells": n, "flat_cost": value, "volume_error": det["volume_error"] if det else None, "faces": faces}
+    return out
+
 # ----------------------------------------------------------------------------------------------
 # driver
 # ----------------------------------------------------------------------------------------------
@@ -524,10 +546,17 @@ def main():
     ap.add_argument("--workers", type=int, default=1)
     ap.add_argument("--maxfev", type=int, default=700)
     ap.add_argument("--out", default="exp053_symmetric_foam_search.json")
+    ap.add_argument("--baseline", action="store_true", help="flat costs of the Frank-Kasper structures of Result 101")
     ap.add_argument("--refine", action="store_true", help="stage 2: curved relaxation of the distinct low-cost structures")
-    ap.add_argument("--threshold", type=float, default=5.32, help="flat cost below which a structure is relaxed")
+    ap.add_argument("--threshold", type=float, default=5.315, help="flat cost below which a structure is relaxed")
     ap.add_argument("--max-cells", type=int, default=30)
     a = ap.parse_args()
+    if a.baseline:
+        b = baseline()
+        (RESULTS_DIR / "exp053_baseline.json").write_text(json.dumps(b, indent=1))
+        for k, v in b.items():
+            print(f"{k:6s} cells {v['cells']:3d} flat {v['flat_cost']:.5f} faces {v['faces']}")
+        return
     if a.refine:
         cands = [r for r in distinct(load_trials()) if r["cost"] < a.threshold and r["nprim"] <= a.max_cells]
         print(len(cands), "distinct structures below", a.threshold)
