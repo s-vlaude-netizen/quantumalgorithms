@@ -192,8 +192,46 @@ def point_set(name):
 
 # ------------------------------------------------------- periodic Voronoi
 
-def periodic_voronoi(points, box, decimals=7):
+class _PowerDiagram:
+    """The attributes of ``scipy.spatial.Voronoi`` that ``periodic_voronoi`` reads, for a power diagram.
+
+    The power (Laguerre) diagram of weighted points is the dual of the lower convex hull of the points
+    lifted to (x, |x|^2 - w).  A face between two sites is the polygon of the power centres of the
+    tetrahedra that contain the edge between them.
+    """
+
+    def __init__(self, sites, weights, keep_sites):
+        from scipy.spatial import ConvexHull
+
+        lifted = np.hstack([sites, (np.einsum("ij,ij->i", sites, sites) - weights)[:, None]])
+        hull = ConvexHull(lifted, qhull_options="Qt")
+        lower = hull.equations[:, 3] < -1e-12
+        tets = hull.simplices[lower]
+        # keep tetrahedra that touch a site of interest (the central image block)
+        tets = tets[np.isin(tets, keep_sites).any(axis=1)]
+        centres = np.zeros((len(tets), 3))
+        for t, tet in enumerate(tets):
+            p0 = sites[tet[0]]
+            A = 2 * (sites[tet[1:]] - p0)
+            rhs = (np.einsum("ij,ij->i", sites[tet[1:]], sites[tet[1:]]) - weights[tet[1:]]
+                   - (p0 @ p0 - weights[tet[0]]))
+            centres[t] = np.linalg.solve(A, rhs)
+        edges: dict = {}
+        for t, tet in enumerate(tets):
+            for a in range(4):
+                for b in range(a + 1, 4):
+                    i, j = sorted((int(tet[a]), int(tet[b])))
+                    edges.setdefault((i, j), []).append(t)
+        self.vertices = centres
+        self.ridge_points = [e for e in edges]
+        self.ridge_vertices = [edges[e] for e in edges]
+
+
+def periodic_voronoi(points, box, decimals=7, weights=None):
     """Periodic Voronoi foam of ``points`` in the cell spanned by ``box`` rows.
+
+    With ``weights`` (one per point) the cells are Laguerre (power-diagram) cells instead: the
+    interface between i and j is where |x - p_i|^2 - w_i = |x - p_j|^2 - w_j.
 
     Returns a dict with canonical vertices (wrapped into the cell), faces, and
     per-face data: the two cells, the image shift of the second, and the
@@ -208,7 +246,12 @@ def periodic_voronoi(points, box, decimals=7):
     shifts = np.array(list(itertools.product((-1, 0, 1), repeat=3)))
     centre = int(np.where((shifts == 0).all(axis=1))[0][0])
     replicated = (points[None, :, :] + (shifts @ box)[:, None, :]).reshape(-1, 3)
-    vor = Voronoi(replicated)
+    if weights is None:
+        vor = Voronoi(replicated)
+    else:
+        w_rep = np.tile(np.asarray(weights, float), len(shifts))
+        keep = np.arange(centre * n, (centre + 1) * n)
+        vor = _PowerDiagram(replicated, w_rep, keep)
 
     keys, vertex_positions = {}, []
 

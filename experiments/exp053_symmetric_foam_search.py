@@ -1,0 +1,559 @@
+"""Experiment 053 -- a crystal-symmetric search for equal-volume foams (the Kelvin problem).
+
+Random starts (Result 102) stop finding crystals from about 10 cells.  Crystal structure prediction
+solves this by searching *with symmetry*: pick a space group, put a few atoms on random Wyckoff
+orbits, and optimise only the free parameters.  Here an "atom" is a foam cell and the energy is the
+interface area per cell at equal cell volume.
+
+Evaluation (flat faces, so an upper bound on the curved foam of the same topology):
+
+* the cells are Laguerre (power-diagram) cells.  Cells in one orbit are congruent, so one weight per
+  orbit is enough, and the weights are solved (damped Newton, analytic Jacobian) so that every orbit
+  has exactly the mean volume;
+* only one representative cell per orbit is built (half-space intersection against its nearest
+  periodic neighbours), so an evaluation costs a few milliseconds whatever the cell count;
+* cost = mean cell surface / (mean cell volume)^(2/3), the normalisation of Results 97-102.
+
+Usage:
+  python experiments/exp053_symmetric_foam_search.py --trials 4 --workers 2     # search, 230 space groups
+  python experiments/exp053_symmetric_foam_search.py --groups 223 229 --trials 20
+"""
+from __future__ import annotations
+import argparse, itertools, json, sys, time
+from pathlib import Path
+import numpy as np
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import spglib
+from scipy.optimize import minimize
+from scipy.spatial import HalfspaceIntersection
+from qres.bench import RESULTS_DIR
+
+RAW = RESULTS_DIR / "raw" / "exp053"
+FIRST_HALL: dict[int, int] = {}
+for _h in range(1, 531):
+    FIRST_HALL.setdefault(spglib.get_spacegroup_type(_h).number, _h)
+
+# ----------------------------------------------------------------------------------------------
+# space groups and lattices
+# ----------------------------------------------------------------------------------------------
+
+
+def system_of(sg: int) -> str:
+    for top, name in ((2, "triclinic"), (15, "monoclinic"), (74, "orthorhombic"), (142, "tetragonal"),
+                      (194, "hexagonal"), (230, "cubic")):
+        if sg <= top:
+            return name
+    raise ValueError(sg)
+
+
+N_LATTICE = {"triclinic": 5, "monoclinic": 3, "orthorhombic": 2, "tetragonal": 1, "hexagonal": 1, "cubic": 0}
+
+
+def _clip(x):
+    return 1.1 * np.tanh(np.asarray(x, float) / 1.1)
+
+
+def build_box(system: str, th, volume: float):
+    """Rows are the lattice vectors; the cell is scaled to the given volume. None if degenerate."""
+    th = np.asarray(th, float)
+    if system == "cubic":
+        b = np.eye(3)
+    elif system == "tetragonal":
+        b = np.diag([1.0, 1.0, np.exp(_clip(th[0]))])
+    elif system == "hexagonal":
+        b = np.array([[1.0, 0, 0], [-0.5, np.sqrt(3) / 2, 0], [0, 0, np.exp(_clip(th[0]))]])
+    elif system == "orthorhombic":
+        b = np.diag([1.0, np.exp(_clip(th[0])), np.exp(_clip(th[1]))])
+    elif system == "monoclinic":
+        bb, cc, beta = np.exp(_clip(th[0])), np.exp(_clip(th[1])), np.deg2rad(90 + 35 * np.tanh(th[2]))
+        b = np.array([[1.0, 0, 0], [0, bb, 0], [cc * np.cos(beta), 0, cc * np.sin(beta)]])
+    else:  # triclinic
+        bb, cc = np.exp(_clip(th[0])), np.exp(_clip(th[1]))
+        al, be, ga = (np.deg2rad(90 + 35 * np.tanh(t)) for t in th[2:5])
+        cy = (np.cos(al) - np.cos(be) * np.cos(ga)) / np.sin(ga)
+        sq = 1 - np.cos(be) ** 2 - cy ** 2
+        if sq <= 1e-6:
+            return None
+        b = np.array([[1.0, 0, 0], [bb * np.cos(ga), bb * np.sin(ga), 0],
+                      [cc * np.cos(be), cc * cy, cc * np.sqrt(sq)]])
+    vol = abs(np.linalg.det(b))
+    if vol < 1e-9:
+        return None
+    return b * (volume / vol) ** (1 / 3)
+
+
+# ----------------------------------------------------------------------------------------------
+# orbits
+# ----------------------------------------------------------------------------------------------
+
+
+def group_ops(sg: int):
+    d = spglib.get_symmetry_from_database(FIRST_HALL[sg])
+    return np.array(d["rotations"], float), np.array(d["translations"], float)
+
+
+def _wrap_diff(d):
+    return d - np.round(d)
+
+
+def orbit_data(x0, R, T):
+    """Indices of the ops giving the distinct points of the orbit of x0, and the free directions N."""
+    pts = np.einsum("nij,j->ni", R, x0) + T
+    keep = []
+    for i, p in enumerate(pts):
+        if all(np.abs(_wrap_diff(p - pts[j])).max() > 1e-6 for j in keep):
+            keep.append(i)
+    stab = [i for i in range(len(R)) if np.abs(_wrap_diff(pts[i] - x0)).max() < 1e-6]
+    if len(stab) > 1:
+        Mx = np.vstack([R[i] - np.eye(3) for i in stab])
+        _, s, vt = np.linalg.svd(Mx)
+        rank = int((s > 1e-8).sum())
+        N = vt[rank:].T
+    else:
+        N = np.eye(3)
+    return np.array(keep), N
+
+
+def random_orbit(R, T, rng, p_special=0.55):
+    """A random position, general or on a symmetry element. Returns x0, op_idx, N."""
+    x0 = rng.random(3)
+    if rng.random() < p_special:
+        for _ in range(30):
+            i = int(rng.integers(len(R)))
+            if np.allclose(R[i], np.eye(3)):
+                continue
+            A = R[i] - np.eye(3)
+            k = rng.integers(-1, 2, size=3)
+            xp, *_ = np.linalg.lstsq(A, k - T[i], rcond=None)
+            if np.abs(A @ xp - (k - T[i])).max() > 1e-8:
+                continue
+            _, s, vt = np.linalg.svd(A)
+            null = vt[int((s > 1e-8).sum()):].T
+            x0 = xp + (null @ rng.random(null.shape[1]) if null.shape[1] else 0)
+            break
+    x0 = x0 % 1.0
+    keep, N = orbit_data(x0, R, T)
+    return x0, keep, N
+
+
+class Spec:
+    def __init__(self, sg, orbits):
+        self.sg = sg
+        self.system = system_of(sg)
+        self.R, self.T = group_ops(sg)
+        self.orbits = orbits            # list of dicts x0, ops, N
+        self.mult = np.array([len(o["ops"]) for o in orbits])
+        self.M = int(self.mult.sum())
+        self.k = len(orbits)
+        self.nlat = N_LATTICE[self.system]
+        self.nfree = [o["N"].shape[1] for o in orbits]
+        self.dim = self.nlat + sum(self.nfree)
+        self.centring = int(sum(np.allclose(r, np.eye(3)) for r in self.R))
+
+
+def random_spec(sg, rng, nprim_max=30, M_max=120, tries=200):
+    R, T = group_ops(sg)
+    centring = int(sum(np.allclose(r, np.eye(3)) for r in R))
+    for _ in range(tries):
+        k = int(rng.choice([1, 2, 3, 4, 5, 6], p=[0.10, 0.25, 0.25, 0.20, 0.12, 0.08]))
+        orbits, M = [], 0
+        for _ in range(k):
+            x0, ops, N = random_orbit(R, T, rng)
+            orbits.append({"x0": x0, "ops": ops, "N": N})
+            M += len(ops)
+        if M <= M_max and M / centring <= nprim_max and (M > 1 or k == 1):
+            return Spec(sg, orbits)
+    return None
+
+
+def random_theta(spec, rng):
+    th = list(rng.normal(0, 0.35, spec.nlat))
+    for f in spec.nfree:
+        th += list(rng.normal(0, 0.15, f))
+    return np.array(th)
+
+
+# ----------------------------------------------------------------------------------------------
+# Laguerre cells
+# ----------------------------------------------------------------------------------------------
+
+
+def _facet_areas(hi, hs_normals):
+    """Area of every facet of a half-space intersection."""
+    verts = hi.intersections
+    K = len(hs_normals)
+    area = np.zeros(K)
+    members: dict[int, list[int]] = {}
+    for vi, planes in enumerate(hi.dual_facets):      # ragged when a vertex has more than 3 planes
+        for h in planes:
+            members.setdefault(int(h), []).append(vi)
+    for h, idx in members.items():
+        if len(idx) < 3:
+            continue
+        idx = np.array(idx)
+        pts = verts[idx]
+        c = pts.mean(0)
+        n = hs_normals[h]
+        e1 = np.cross(n, [1.0, 0, 0])
+        if np.linalg.norm(e1) < 1e-3:
+            e1 = np.cross(n, [0, 1.0, 0])
+        e1 /= np.linalg.norm(e1)
+        e2 = np.cross(n, e1)
+        q = pts - c
+        x, y = q @ e1, q @ e2
+        o = np.argsort(np.arctan2(y, x))
+        x, y = x[o], y[o]
+        area[h] = 0.5 * abs(np.dot(x, np.roll(y, -1)) - np.dot(y, np.roll(x, -1)))
+    return area
+
+
+def laguerre_cell(d, dist, dw):
+    """Cell of the origin against neighbours at relative positions d (K,3) with weight excess dw (K,).
+
+    Returns volume, surface, facet areas, plane distances, max vertex radius, or None if the origin is
+    not inside its own cell.
+    """
+    b = dist ** 2 - dw
+    if (b <= 1e-9).any():
+        return None
+    hs = np.hstack([2 * d, -b[:, None]])
+    try:
+        hi = HalfspaceIntersection(hs, np.zeros(3))
+    except Exception:
+        return None
+    nrm = d / dist[:, None]
+    area = _facet_areas(hi, nrm)
+    h = b / (2 * dist)                                  # distance from the site to each plane
+    V = float((area * h).sum() / 3)
+    return {"V": V, "S": float(area.sum()), "area": area, "h": h,
+            "rmax": float(np.linalg.norm(hi.intersections, axis=1).max())}
+
+
+class Evaluator:
+    """Equal-volume Laguerre cost of a Spec for given parameters theta."""
+
+    def __init__(self, spec: Spec):
+        self.spec = spec
+        self.w = np.zeros(spec.k)
+        self._shifts = {}
+
+    def positions(self, theta):
+        sp = self.spec
+        xs = []
+        o = sp.nlat
+        for orb, f in zip(sp.orbits, sp.nfree):
+            u = theta[o:o + f]
+            o += f
+            x = orb["x0"] + orb["N"] @ u
+            xs.append((np.einsum("nij,j->ni", sp.R[orb["ops"]], x) + sp.T[orb["ops"]]) % 1.0)
+        return xs
+
+    def neighbours(self, box, xs, K):
+        sp = self.spec
+        frac = np.vstack(xs)
+        orb = np.concatenate([[i] * len(x) for i, x in enumerate(xs)])
+        heights = abs(np.linalg.det(box)) / np.linalg.norm(np.cross(np.roll(box, -1, 0), np.roll(box, -2, 0)), axis=1)
+        ell = (abs(np.linalg.det(box)) / sp.M) ** (1 / 3)
+        m = np.clip(np.ceil(3.2 * ell / heights).astype(int), 1, 5)
+        g = [np.arange(-mi, mi + 1) for mi in m]
+        shifts = np.array(np.meshgrid(*g, indexing="ij")).reshape(3, -1).T
+        cart = ((frac[None, :, :] + shifts[:, None, :]).reshape(-1, 3)) @ box
+        orbs = np.tile(orb, len(shifts))
+        reps = []
+        start = 0
+        for i, x in enumerate(xs):
+            reps.append(x[0] @ box)
+        out = []
+        for i, p in enumerate(reps):
+            dvec = cart - p
+            dist = np.linalg.norm(dvec, axis=1)
+            sel = np.argpartition(dist, min(K, len(dist) - 1))[:K + 1]
+            sel = sel[dist[sel] > 1e-9][:K]
+            out.append((dvec[sel], dist[sel], orbs[sel]))
+        return out
+
+    def cells(self, box, nb, W, K_extra=0):
+        res = []
+        for i, (d, dist, orb) in enumerate(nb):
+            c = laguerre_cell(d, dist, W[orb] - W[i])
+            if c is None:
+                return None
+            # completeness: no excluded neighbour can reach inside radius rmax
+            if dist.max() < 2.0 * c["rmax"] + 2 * np.abs(W).max():
+                c["incomplete"] = True
+            res.append(c)
+        return res
+
+    def cost(self, theta, detail=False):
+        sp = self.spec
+        th_lat = theta[:sp.nlat]
+        box = build_box(sp.system, th_lat, float(sp.M))
+        if box is None:
+            return (np.inf, None) if detail else np.inf
+        xs = self.positions(theta)
+        K = 90
+        for attempt in range(3):
+            nb = self.neighbours(box, xs, K)
+            if min(n[1].min() for n in nb) < 0.25:
+                return (np.inf, None) if detail else np.inf
+            W = self.w.copy()
+            W -= W[0]
+            cells = self.cells(box, nb, W)
+            if cells is None:
+                W = np.zeros(sp.k)
+                cells = self.cells(box, nb, W)
+                if cells is None:
+                    return (np.inf, None) if detail else np.inf
+            if any(c.get("incomplete") for c in cells):
+                K *= 2
+                continue
+            break
+        else:
+            return (np.inf, None) if detail else np.inf
+        Vbar = 1.0   # cell volume is M, M cells
+        for it in range(25):
+            F = np.array([c["V"] for c in cells]) - Vbar
+            err = np.abs(F).max()
+            if sp.k == 1 or err < 1e-10:
+                break
+            J = np.zeros((sp.k, sp.k))
+            for o, (c, (d, dist, orb)) in enumerate(zip(cells, nb)):
+                g = c["area"] / (2 * dist)
+                for r in range(sp.k):
+                    if r == o:
+                        J[o, o] = g[orb != o].sum()
+                    else:
+                        J[o, r] = -g[orb == r].sum()
+            try:
+                step = np.linalg.solve(J[1:, 1:], -F[1:])
+            except np.linalg.LinAlgError:
+                return (np.inf, None) if detail else np.inf
+            t = 1.0
+            for _ in range(8):
+                Wn = W.copy()
+                Wn[1:] += t * step
+                cn = self.cells(box, nb, Wn)
+                if cn is not None:
+                    Fn = np.array([c["V"] for c in cn]) - Vbar
+                    if np.abs(Fn).max() < err:
+                        W, cells = Wn, cn
+                        break
+                t *= 0.5
+            else:
+                break
+        F = np.array([c["V"] for c in cells]) - Vbar
+        err = float(np.abs(F).max())
+        self.w = W
+        S = float(np.dot(sp.mult, [c["S"] for c in cells]) / sp.M)
+        value = S + (1e3 * err if err > 1e-7 else 0.0)
+        if not detail:
+            return value
+        faces = [int((c["area"] > 1e-7).sum()) for c in cells]
+        return value, {"flat_cost": S, "volume_error": err, "faces": faces, "weights": W.tolist(),
+                       "box": box.tolist(), "positions": [x.tolist() for x in xs]}
+
+
+def optimise(spec: Spec, theta0, maxfev=700):
+    ev = Evaluator(spec)
+    f = lambda th: ev.cost(th)
+    best_th, best = np.asarray(theta0, float), f(theta0)
+    if not np.isfinite(best):
+        return None
+    if spec.dim == 0:
+        return best_th, best, ev
+    for restart in range(3):
+        r = minimize(f, best_th, method="Nelder-Mead",
+                     options={"maxfev": maxfev, "xatol": 1e-5, "fatol": 1e-9, "adaptive": True,
+                              "initial_simplex": None})
+        if r.fun < best - 1e-10:
+            best_th, best = r.x, r.fun
+        else:
+            break
+    return best_th, best, ev
+
+
+
+# ----------------------------------------------------------------------------------------------
+# stage 2: curved relaxation of a screened structure
+# ----------------------------------------------------------------------------------------------
+
+RAW2 = RESULTS_DIR / "raw" / "exp053r"
+
+
+def primitive_reduce(box, frac, weights, centring):
+    """Reduce a conventional cell with centring translations to a primitive cell."""
+    ts = [np.asarray(t) % 1.0 for t in centring]
+    if len(ts) <= 1:
+        return np.asarray(box), np.asarray(frac) % 1.0, np.asarray(weights)
+    cand = [t + np.array(n) for t in ts for n in itertools.product((-1, 0, 1), repeat=3)]
+    cand = np.array([c for c in cand if np.linalg.norm(c) > 1e-9])
+    norms = np.linalg.norm(cand @ box, axis=1)
+    cand = cand[np.argsort(norms)[:50]]
+    best = None
+    for i, j, k in itertools.combinations(range(len(cand)), 3):
+        B = cand[[i, j, k]]
+        if abs(abs(np.linalg.det(B)) - 1.0 / len(ts)) < 1e-6:
+            score = np.linalg.norm(B @ box, axis=1).max()
+            if best is None or score < best[0]:
+                best = (score, B)
+    B = best[1]
+    fp = (np.asarray(frac) @ np.linalg.inv(B)) % 1.0
+    keep = []
+    for i in range(len(fp)):
+        if all(np.abs(_wrap_diff(fp[i] - fp[j])).max() > 1e-5 for j in keep):
+            keep.append(i)
+    return B @ box, fp[keep], np.asarray(weights)[keep]
+
+
+def structure_foam(rec):
+    """The primitive-cell power-diagram foam of a screened record (unit mean cell volume)."""
+    from experiments.exp042_kelvin_problem import periodic_voronoi
+    R, T = group_ops(rec["sg"])
+    centring = [T[i] for i in range(len(R)) if np.allclose(R[i], np.eye(3))]
+    box = np.array(rec["box"])
+    xs = [np.array(x) for x in rec["positions"]]
+    orb = np.concatenate([[i] * len(x) for i, x in enumerate(xs)])
+    box_p, fp, w = primitive_reduce(box, np.vstack(xs), np.array(rec["weights"])[orb], centring)
+    scale = (abs(np.linalg.det(box_p)) / len(fp)) ** (-1 / 3)   # unit mean cell volume
+    box_p = box_p * scale
+    pts = (fp @ box_p)
+    return periodic_voronoi(pts, box_p, weights=w * scale ** 2)
+
+
+def refine(rec, levels=(1, 2)):
+    """Relax a screened structure with curved faces and the lattice free; Richardson-extrapolate."""
+    from experiments.exp042_kelvin_problem import flat_cost, relax, triangulate
+    foam = structure_foam(rec)
+    flat, measures = flat_cost(foam)
+    out = {"sg": rec["sg"], "seed": rec["seed"], "screen_cost": rec["cost"], "cells": len(foam["points"]),
+           "flat_cost_check": float(flat), "vertex_cells": {str(k): v for k, v in measures["vertex_cells"].items()},
+           "relaxed": []}
+    for lv in levels:
+        mesh = triangulate(foam, lv)
+        res = relax(mesh, free_box=True)
+        mean_v = abs(np.linalg.det(res["box"])) / mesh["cells"]
+        out["relaxed"].append({"level": lv, "cost": 2 * res["area"] / mesh["cells"] / mean_v ** (2 / 3),
+                               "volume_error": res["volume_error"]})
+    c = [o["cost"] for o in out["relaxed"]]
+    out["extrapolated"] = (4 * c[-1] - c[-2]) / 3 if len(c) > 1 else c[-1]
+    return out
+
+
+def refine_job(rec):
+    RAW2.mkdir(parents=True, exist_ok=True)
+    f = RAW2 / f"sg{rec['sg']:03d}_s{rec['seed']}.json"
+    if f.exists():
+        return json.loads(f.read_text())
+    t0 = time.time()
+    try:
+        out = refine(rec)
+    except Exception as e:
+        out = {"sg": rec["sg"], "seed": rec["seed"], "error": repr(e)}
+    out["seconds"] = round(time.time() - t0, 1)
+    f.write_text(json.dumps(out))
+    return out
+
+
+def distinct(records, tol=2e-5):
+    """One record per structure: same screen cost to tol and same face counts / multiplicities."""
+    seen, out = set(), []
+    for r in sorted(records, key=lambda r: r["cost"]):
+        key = (round(r["cost"] / tol), tuple(sorted(r["faces"])), round(r["nprim"]))
+        if key not in seen:
+            seen.add(key)
+            out.append(r)
+    return out
+
+
+def load_trials():
+    rs = []
+    for f in sorted(RAW.glob("sg*.json")):
+        r = json.loads(f.read_text())
+        if "cost" in r:
+            rs.append(r)
+    return rs
+
+# ----------------------------------------------------------------------------------------------
+# driver
+# ----------------------------------------------------------------------------------------------
+
+
+def trial(job):
+    sg, seed, maxfev = job
+    RAW.mkdir(parents=True, exist_ok=True)
+    f = RAW / f"sg{sg:03d}_s{seed}.json"
+    if f.exists():
+        return json.loads(f.read_text())
+    t0 = time.time()
+    rng = np.random.default_rng(10_000 * sg + seed)
+    out = {"sg": sg, "seed": seed}
+    try:
+        spec = random_spec(sg, rng)
+        if spec is None:
+            out["error"] = "no spec"
+        else:
+            theta = None
+            for _ in range(40):
+                th = random_theta(spec, rng)
+                if np.isfinite(Evaluator(spec).cost(th)):
+                    theta = th
+                    break
+            if theta is None:
+                out["error"] = "no valid start"
+            else:
+                res = optimise(spec, theta, maxfev)
+                if res is None:
+                    out["error"] = "optimise failed"
+                else:
+                    th, val, ev = res
+                    val, det = ev.cost(th, detail=True)
+                    out.update(det or {})
+                    out.update(cost=val, M=spec.M, k=spec.k, mult=spec.mult.tolist(), centring=spec.centring,
+                               nprim=spec.M / spec.centring, theta=th.tolist(), system=spec.system)
+    except Exception as e:  # keep the sweep going
+        out["error"] = repr(e)
+    out["seconds"] = round(time.time() - t0, 1)
+    f.write_text(json.dumps(out))
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--groups", type=int, nargs="*", default=list(range(1, 231)))
+    ap.add_argument("--trials", type=int, default=4)
+    ap.add_argument("--workers", type=int, default=1)
+    ap.add_argument("--maxfev", type=int, default=700)
+    ap.add_argument("--out", default="exp053_symmetric_foam_search.json")
+    ap.add_argument("--refine", action="store_true", help="stage 2: curved relaxation of the distinct low-cost structures")
+    ap.add_argument("--threshold", type=float, default=5.32, help="flat cost below which a structure is relaxed")
+    ap.add_argument("--max-cells", type=int, default=30)
+    a = ap.parse_args()
+    if a.refine:
+        cands = [r for r in distinct(load_trials()) if r["cost"] < a.threshold and r["nprim"] <= a.max_cells]
+        print(len(cands), "distinct structures below", a.threshold)
+        if a.workers > 1:
+            from multiprocessing import Pool
+            with Pool(a.workers) as pool:
+                res = list(pool.imap_unordered(refine_job, cands))
+        else:
+            res = [refine_job(r) for r in cands]
+        ok = sorted([r for r in res if "extrapolated" in r], key=lambda r: r["extrapolated"])
+        (RESULTS_DIR / a.out).write_text(json.dumps({"relaxed": ok, "failed": [r for r in res if "error" in r]}, indent=1))
+        for r in ok[:20]:
+            print(f"sg {r['sg']:3d} seed {r['seed']:2d} screen {r['screen_cost']:.5f} extrapolated {r['extrapolated']:.5f} cells {r['cells']} vertices {r['vertex_cells']}")
+        return
+    jobs = [(sg, s, a.maxfev) for s in range(a.trials) for sg in a.groups]
+    if a.workers > 1:
+        from multiprocessing import Pool
+        with Pool(a.workers) as pool:
+            res = list(pool.imap_unordered(trial, jobs))
+    else:
+        res = [trial(j) for j in jobs]
+    ok = sorted([r for r in res if "cost" in r], key=lambda r: r["cost"])
+    (RESULTS_DIR / a.out).write_text(json.dumps({"runs": len(res), "ok": len(ok), "best": ok[:60]}, indent=1))
+    for r in ok[:15]:
+        print(f"sg {r['sg']:3d} cost {r['cost']:.5f} M {r['M']:3d} nprim {r['nprim']:.0f} mult {r['mult']} faces {r['faces']}")
+
+
+if __name__ == "__main__":
+    main()
