@@ -1,62 +1,60 @@
 {
- "trials": 1314,
- "valid": 1199,
- "groups": 229,
+ "trials": 3501,
+ "valid": 3367,
+ "groups": 230,
  "by_system": {
-  "triclinic": 8,
-  "monoclinic": 46,
-  "orthorhombic": 162,
-  "tetragonal": 520,
-  "hexagonal": 339,
-  "cubic": 239
+  "triclinic": 12,
+  "monoclinic": 73,
+  "orthorhombic": 833,
+  "tetragonal": 1144,
+  "hexagonal": 871,
+  "cubic": 568
  },
  "known": {
   "Kelvin (bcc)": {
-   "trials": 135,
-   "groups": 83,
-   "lowest_flat_cost": 5.314739699971956,
-   "median_flat_cost": 5.314739700202927
+   "trials": 464,
+   "groups": 134,
+   "lowest_flat_cost": 5.314739699971955,
+   "median_flat_cost": 5.314739700012348
   },
   "A15 (Weaire-Phelan)": {
-   "trials": 4,
-   "groups": 4,
-   "lowest_flat_cost": 5.296950417263703,
-   "median_flat_cost": 5.29695041737812
+   "trials": 16,
+   "groups": 7,
+   "lowest_flat_cost": 5.296950417262639,
+   "median_flat_cost": 5.296950417362455
   },
   "Laves C14/C15/C36": {
-   "trials": 5,
-   "groups": 4,
-   "lowest_flat_cost": 5.327903886325392,
-   "median_flat_cost": 5.3279038863731865
+   "trials": 25,
+   "groups": 14,
+   "lowest_flat_cost": 5.327903886308982,
+   "median_flat_cost": 5.327903886349742
   }
  },
  "best": [
   {
-   "sg": 223,
-   "seed": 4,
-   "cost": 5.296950417263703,
+   "sg": 161,
+   "seed": 1,
+   "cost": 5.296950417262639,
    "nprim": 8.0,
    "mult": [
     6,
-    2
+    18
    ],
    "faces": [
-    14,
-    12
+    12,
+    14
    ],
    "known": "A15 (Weaire-Phelan)"
   },
   {
-   "sg": 34,
-   "seed": 0,
-   "cost": 5.314739699971956,
-   "nprim": 6.0,
+   "sg": 27,
+   "seed": 6,
+   "cost": 5.314739699971955,
+   "nprim": 4.0,
    "mult": [
-    2,
     4
    ],
    "faces": [
-    14,
     14
    ],
    "known": "Kelvin (bcc)"
@@ -115,16 +113,18 @@
    "known": "Kelvin (bcc)"
   },
   {
-   "sg": 184,
-   "seed": 3,
-   "cost": 5.31505193405856,
+   "sg": 159,
+   "seed": 10,
+   "cost": 5.315051933985225,
    "nprim": 14.0,
    "mult": [
     2,
-    12
+    6,
+    6
    ],
    "faces": [
     14,
+    13,
     13
    ],
    "known": null
@@ -139,6 +139,25 @@
     4,
     4,
     4
+   ],
+   "faces": [
+    14,
+    14,
+    14,
+    14
+   ],
+   "known": "Kelvin (bcc)"
+  },
+  {
+   "sg": 2,
+   "seed": 4,
+   "cost": 5.315333457047598,
+   "nprim": 7.0,
+   "mult": [
+    2,
+    2,
+    1,
+    2
    ],
    "faces": [
     14,
@@ -244,6 +263,27 @@
    "known": "Kelvin (bcc)"
   },
   {
+   "sg": 32,
+   "seed": 4,
+   "cost": 5.3208463283280665,
+   "nprim": 16.0,
+   "mult": [
+    4,
+    4,
+    2,
+    4,
+    2
+   ],
+   "faces": [
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "known": "Kelvin (bcc)"
+  },
+  {
    "sg": 9,
    "seed": 1,
    "cost": 5.322657406770506,
@@ -295,21 +335,51 @@
    "known": null
   },
   {
-   "sg": 78,
-   "seed": 2,
-   "cost": 5.327903886325392,
-   "nprim": 12.0,
+   "sg": 88,
+   "seed": 1,
+   "cost": 5.327903886308982,
+   "nprim": 6.0,
    "mult": [
-    4,
-    4,
+    8,
     4
    ],
    "faces": [
-    16,
     12,
-    12
+    16
    ],
    "known": "Laves C14/C15/C36"
+  },
+  {
+   "sg": 34,
+   "seed": 9,
+   "cost": 5.328445214332944,
+   "nprim": 6.0,
+   "mult": [
+    4,
+    2
+   ],
+   "faces": [
+    14,
+    14
+   ],
+   "known": "Kelvin (bcc)"
+  },
+  {
+   "sg": 18,
+   "seed": 0,
+   "cost": 5.328627593900367,
+   "nprim": 10.0,
+   "mult": [
+    4,
+    4,
+    2
+   ],
+   "faces": [
+    13,
+    14,
+    14
+   ],
+   "known": null
   },
   {
    "sg": 29,
@@ -325,6 +395,23 @@
     14
    ],
    "known": "Kelvin (bcc)"
+  },
+  {
+   "sg": 19,
+   "seed": 5,
+   "cost": 5.332383119309252,
+   "nprim": 12.0,
+   "mult": [
+    4,
+    4,
+    4
+   ],
+   "faces": [
+    15,
+    14,
+    13
+   ],
+   "known": null
   },
   {
    "sg": 198,
@@ -345,8 +432,8 @@
   },
   {
    "sg": 106,
-   "seed": 0,
-   "cost": 5.3332718543505955,
+   "seed": 1,
+   "cost": 5.333271854348635,
    "nprim": 8.0,
    "mult": [
     8
@@ -357,107 +444,14 @@
    "known": "Kelvin (bcc)"
   },
   {
-   "sg": 80,
-   "seed": 3,
-   "cost": 5.333962236124077,
+   "sg": 110,
+   "seed": 1,
+   "cost": 5.333962236094726,
    "nprim": 8.0,
    "mult": [
-    8,
-    8
+    16
    ],
    "faces": [
-    14,
-    14
-   ],
-   "known": "Kelvin (bcc)"
-  },
-  {
-   "sg": 9,
-   "seed": 0,
-   "cost": 5.3346456600458305,
-   "nprim": 8.0,
-   "mult": [
-    4,
-    4,
-    4,
-    4
-   ],
-   "faces": [
-    14,
-    14,
-    14,
-    14
-   ],
-   "known": "Kelvin (bcc)"
-  },
-  {
-   "sg": 172,
-   "seed": 5,
-   "cost": 5.3349433324396225,
-   "nprim": 12.0,
-   "mult": [
-    6,
-    6
-   ],
-   "faces": [
-    14,
-    14
-   ],
-   "known": "Kelvin (bcc)"
-  },
-  {
-   "sg": 18,
-   "seed": 0,
-   "cost": 5.336014621790466,
-   "nprim": 12.0,
-   "mult": [
-    4,
-    4,
-    2,
-    2
-   ],
-   "faces": [
-    15,
-    15,
-    14,
-    14
-   ],
-   "known": null
-  },
-  {
-   "sg": 76,
-   "seed": 4,
-   "cost": 5.336585683745254,
-   "nprim": 20.0,
-   "mult": [
-    4,
-    4,
-    4,
-    4,
-    4
-   ],
-   "faces": [
-    12,
-    12,
-    15,
-    14,
-    15
-   ],
-   "known": null
-  },
-  {
-   "sg": 9,
-   "seed": 2,
-   "cost": 5.338002164867317,
-   "nprim": 6.0,
-   "mult": [
-    4,
-    4,
-    4
-   ],
-   "faces": [
-    14,
-    14,
     14
    ],
    "known": "Kelvin (bcc)"
