@@ -6912,7 +6912,7 @@ group: the lattice parameters were squashed to ratios between 1/3 and 3 (the `ta
 `build_box`). Result 106 found this when calibrating the optimiser on the Frank–Kasper
 phases with more than three orbits: μ (hexagonal axes, c/a = 5.4) and the Laves phase C36
 (c/a = 3.3) were never reached, in 202 restarts; with the range widened to 1 : 20 they are
-(C36 in 19 of 32 restarts, μ in 6 of 32). In this census, 22–25% of the best structures in
+(C36 in 82 of 118 restarts, μ in 15 of 86). In this census, 22–25% of the best structures in
 the orthorhombic, tetragonal and hexagonal/trigonal groups, and 17% in the monoclinic,
 sit at the old boundary (the best record of 8,328 of the first-pass combinations), including
 costs that occur only there (5.3277, 5.3284, 5.3310, 5.3332, 5.3519). So the statements
