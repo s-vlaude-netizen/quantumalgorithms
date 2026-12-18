@@ -772,6 +772,40 @@ def census_job(job):
     return out
 
 
+
+def census_summary(kmax=3, nprim_max=16):
+    """Coverage of the cached census: combinations expected, done, infeasible; cost bands; hit rates of the
+    known structures in their home groups."""
+    import collections
+    expected = {sg: len(orbit_combos(sg, kmax, nprim_max)) for sg in range(1, 231)}
+    recs = [json.loads(f.read_text()) for f in sorted(RAWE.glob("sg*.json"))]
+    out = {"combinations_expected": sum(expected.values()), "combinations_done": len(recs),
+           "groups_expected": 230, "groups_with_results": len({r["sg"] for r in recs})}
+    ok = [r for r in recs if "cost" in r and r.get("volume_error", 1) < 1e-7]
+    out["with_a_valid_structure"] = len(ok)
+    out["no_valid_start_or_solution"] = sum(1 for r in recs if "cost" not in r and "error" not in r)
+    out["errors"] = sum(1 for r in recs if "error" in r)
+    out["by_orbits"] = {}
+    for k in (1, 2, 3):
+        rk = [r for r in recs if len(r["letters"]) == k]
+        ck = np.array([r["cost"] for r in rk if "cost" in r])
+        out["by_orbits"][str(k)] = {"combinations": len(rk), "valid": len(ck), "below_5.32": int((ck < 5.32).sum()),
+                                    "below_5.40": int((ck < 5.40).sum()), "below_5.60": int((ck < 5.60).sum())}
+    out["restarts_used"] = dict(sorted(collections.Counter(len(r["restart_costs"]) for r in recs).items()))
+    out["cpu_hours"] = round(sum(r.get("seconds", 0.0) for r in recs) / 3600, 1)
+    # hit rates of the known structures (share of restarts reaching the best cost of the combination)
+    hits = []
+    for r in ok:
+        name = match_known({**r, "faces": r["faces"], "mult": r["mult"], "M": r["M"]})
+        if name:
+            rc = [c for c in r["restart_costs"] if c is not None]
+            hits.append((name, r["sg"], r["letters"], sum(1 for c in rc if c < r["cost"] + 1e-3), len(rc)))
+    out["known_structure_combinations"] = collections.Counter(h[0] for h in hits)
+    out["known_structure_restart_hit_rate"] = {
+        name: round(sum(h[3] for h in hits if h[0] == name) / max(1, sum(h[4] for h in hits if h[0] == name)), 3)
+        for name in {h[0] for h in hits}}
+    return out
+
 # ----------------------------------------------------------------------------------------------
 # driver
 # ----------------------------------------------------------------------------------------------
@@ -855,9 +889,10 @@ def main():
         print("done", len(res))
         return
     if a.census_report:
-        rep = report(load_trials(RAWE))
-        (RESULTS_DIR / "exp053_census_report.json").write_text(json.dumps(rep, indent=1))
-        print(json.dumps({k: v for k, v in rep.items() if k != "best"}, indent=1))
+        rep = report(load_trials(RAWE), top=40)
+        rep["coverage"] = census_summary(a.kmax, a.nprim_max)
+        (RESULTS_DIR / "exp053_census_report.json").write_text(json.dumps(rep, indent=1, default=int))
+        print(json.dumps({k: v for k, v in rep.items() if k != "best"}, indent=1, default=int))
         for r in rep["best"]:
             print(f"sg {r['sg']:3d} c{r['seed']:<5d} cost {r['cost']:.5f} nprim {r['nprim']:.0f} mult {r['mult']} faces {r['faces']} {r['known'] or ''}")
         return
