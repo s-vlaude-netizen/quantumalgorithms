@@ -119,3 +119,20 @@ def test_axis_ratio_range_is_set_by_the_clip():
         assert abs(np.linalg.det(b) - 1.0) < 1e-12
     finally:
         E.use_clip(1.1)
+
+
+def test_census_job_with_best_of_starts_finds_weaire_phelan(tmp_path):
+    """Pm-3n (223), orbits 6c and 2a: Weaire-Phelan; the start selection (best of several) and the settings are recorded."""
+    import shutil
+    tag = "test_best_of"
+    folder = E.RESULTS_DIR / "raw" / f"exp053{tag}"
+    shutil.rmtree(folder, ignore_errors=True)
+    try:
+        letters = E.wyckoff_letters(223)
+        combo = tuple(sorted(i for i, t in enumerate(letters) if f"{t['mult']}{t['letter']}" in ("6c", "2a")))
+        rec = E.census_job((223, 0, combo, 2, 5.6, 700, False, {"tag": tag, "seed": 1, "tries": 40, "clip": 3.0, "best_of": 8}))
+        assert rec["clip"] == 3.0 and len(rec["restart_costs"]) == 2
+        assert abs(rec["cost"] - 5.2969504) < 1e-6
+    finally:
+        E.use_clip(1.1)
+        shutil.rmtree(folder, ignore_errors=True)

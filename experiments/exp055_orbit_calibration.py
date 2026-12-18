@@ -83,7 +83,8 @@ def adaptive_pass(costs, prescreen=PRESCREEN, limit=4):
 def job(args):
     ref, ji, restarts, seed, settings = args
     rep = {"tag": f"cal_{settings['tag']}_{ref['name']}", "seed": seed, "tries": 40, "clip": settings["clip"],
-           "prescreen_evals": settings["prescreen_evals"], "polish_above": settings["polish_above"]}
+           "prescreen_evals": settings["prescreen_evals"], "polish_above": settings["polish_above"],
+           "best_of": settings["best_of"], "redraw": settings["redraw"]}
     rec = E.census_job((ref["sg"], ji, tuple(ref["combo"]), restarts, settings["prescreen"], 700, False, rep))
     return ref["name"], rec
 
@@ -127,11 +128,13 @@ def main():
     ap.add_argument("--prescreen-evals", type=int, default=250)
     ap.add_argument("--prescreen", type=float, default=PRESCREEN)
     ap.add_argument("--polish-above", type=float, default=5.45)
+    ap.add_argument("--best-of", type=int, default=1, help="each restart starts from the cheapest of this many random starts")
+    ap.add_argument("--redraw", action="store_true")
     ap.add_argument("--tag", default=None, help="cache name of this setting (default: derived from the settings)")
     a = ap.parse_args()
     settings = {"clip": a.clip, "prescreen_evals": a.prescreen_evals, "prescreen": a.prescreen,
-                "polish_above": a.polish_above,
-                "tag": a.tag or f"c{a.clip:g}_p{a.prescreen_evals}x{a.prescreen:g}_q{a.polish_above:g}"}
+                "polish_above": a.polish_above, "best_of": a.best_of, "redraw": a.redraw,
+                "tag": a.tag or f"c{a.clip:g}_p{a.prescreen_evals}x{a.prescreen:g}_q{a.polish_above:g}_b{a.best_of}{'r' if a.redraw else ''}"}
     refs = {n: reference(n) for n in a.structures}
     for n, r in refs.items():
         print(f"{n}: sg {r['sg']} {','.join(r['letters'])} ({r['orbits']} orbits, {r['cells']} cells, "

@@ -747,6 +747,8 @@ def census_job(job):
     use_clip(clip)
     prescreen_evals = rep.get("prescreen_evals", 250) if rep else 250
     polish_above = rep.get("polish_above", 5.45) if rep else 5.45
+    redraw = bool(rep.get("redraw", False)) if rep else False     # draw the orbit positions anew at every start attempt
+    best_of = int(rep.get("best_of", 1)) if rep else 1            # start from the cheapest of this many random starts
     L = wyckoff_letters(sg)
     rng = np.random.default_rng(1_000_000 * sg + ci if rep is None else [rep["seed"], sg, ci])
     out = {"sg": sg, "seed": ci, "letters": [f"{L[i]['mult']}{L[i]['letter']}" for i in combo],
@@ -754,18 +756,37 @@ def census_job(job):
     best = None
     try:
         for r in range(restarts):
-            spec = spec_from_letters(sg, combo, rng)
-            if spec is None:
-                continue
-            theta = None
-            for _ in range(tries):
-                th = random_theta(spec, rng)
-                if Evaluator(spec).cost(th) < 20:
-                    theta = th
-                    break
-            if theta is None:
-                out["restart_costs"].append(None)
-                continue
+            if best_of > 1:
+                cands = []
+                for attempt in range(max(tries, 3 * best_of)):
+                    sp = spec_from_letters(sg, combo, rng)
+                    if sp is None:
+                        continue
+                    th = random_theta(sp, rng)
+                    c0 = Evaluator(sp).cost(th)
+                    if c0 < 20:
+                        cands.append((c0, attempt, sp, th))
+                        if len(cands) >= best_of:
+                            break
+                if not cands:
+                    out["restart_costs"].append(None)
+                    continue
+                _, _, spec, theta = min(cands, key=lambda t: t[:2])
+            else:
+                spec = spec_from_letters(sg, combo, rng)
+                if spec is None:
+                    continue
+                theta = None
+                for attempt in range(tries):
+                    if redraw and attempt:
+                        spec = spec_from_letters(sg, combo, rng) or spec
+                    th = random_theta(spec, rng)
+                    if Evaluator(spec).cost(th) < 20:
+                        theta = th
+                        break
+                if theta is None:
+                    out["restart_costs"].append(None)
+                    continue
             res = optimise(spec, theta, maxfev, prescreen=(prescreen_evals, prescreen) if prescreen_evals else None,
                            polish_above=polish_above)
             if res is None:
@@ -1014,6 +1035,10 @@ def main():
                     help="log of the largest axis ratio of the lattice (replicate): 1.1 = ratio 3, as in Result 105; 3.0 = census v2")
     ap.add_argument("--prescreen-evals", type=int, default=250,
                     help="evaluations of the short first run that abandons a start above --prescreen (0: none) (replicate)")
+    ap.add_argument("--best-of", type=int, default=1,
+                    help="each restart starts from the cheapest of this many random starts (replicate; census v2 uses 40)")
+    ap.add_argument("--redraw", action="store_true",
+                    help="draw the orbit positions anew at every start attempt, not once per restart (replicate; census v2)")
     ap.add_argument("--polish-above", type=float, default=5.45,
                     help="a start still above this cost after its first full run is not polished further (replicate)")
     ap.add_argument("--tries", type=int, default=40, help="start attempts per restart (replicate)")
@@ -1065,7 +1090,8 @@ def main():
                     if at_old_clip(r0):
                         trapped.add((r0["sg"], r0["seed"]))
         rep = ({"tag": a.replicate, "seed": a.rep_seed, "tries": a.tries, "clip": a.clip,
-                "prescreen_evals": a.prescreen_evals, "polish_above": a.polish_above} if a.replicate else None)
+                "prescreen_evals": a.prescreen_evals, "polish_above": a.polish_above,
+                "redraw": a.redraw, "best_of": a.best_of} if a.replicate else None)
         jobs = []
         for sg in a.groups:
             skip = set(orbit_combos(sg, *a.beyond)) if a.beyond else set()
