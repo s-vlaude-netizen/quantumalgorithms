@@ -724,13 +724,16 @@ def spec_from_letters(sg, combo, rng):
 def census_job(job):
     sg, ci, combo, restarts, prescreen, maxfev = job[:6]
     adaptive = job[6] if len(job) > 6 else True
-    RAWE.mkdir(parents=True, exist_ok=True)
-    f = RAWE / f"sg{sg:03d}_c{ci}.json"
+    rep = job[7] if len(job) > 7 else None        # replication: {"tag": "e2", "seed": 1, "tries": 200}
+    directory = RAWE if rep is None else RESULTS_DIR / "raw" / f"exp053{rep['tag']}"
+    tries = 40 if rep is None else rep.get("tries", 40)
+    directory.mkdir(parents=True, exist_ok=True)
+    f = directory / f"sg{sg:03d}_c{ci}.json"
     if f.exists():
         return json.loads(f.read_text())
     t0 = time.time()
     L = wyckoff_letters(sg)
-    rng = np.random.default_rng(1_000_000 * sg + ci)
+    rng = np.random.default_rng(1_000_000 * sg + ci if rep is None else [rep["seed"], sg, ci])
     out = {"sg": sg, "seed": ci, "letters": [f"{L[i]['mult']}{L[i]['letter']}" for i in combo],
            "restart_costs": []}
     best = None
@@ -740,7 +743,7 @@ def census_job(job):
             if spec is None:
                 continue
             theta = None
-            for _ in range(40):
+            for _ in range(tries):
                 th = random_theta(spec, rng)
                 if Evaluator(spec).cost(th) < 20:
                     theta = th
@@ -806,6 +809,42 @@ def census_summary(kmax=3, nprim_max=16):
         for name in {h[0] for h in hits}}
     return out
 
+def replicate_report(tag, tol=1e-3):
+    """Compare a replicated census (other random seed, more start attempts) with the first pass, combination
+    by combination: where the two agree, where one found a lower minimum, where only one found a structure."""
+    import collections
+    second = {}
+    for p in (RESULTS_DIR / "raw" / f"exp053{tag}").glob("sg*.json"):
+        r = json.loads(p.read_text())
+        second[(r["sg"], r["seed"])] = r
+
+    def cost_of(r):
+        return r["cost"] if "cost" in r and r.get("volume_error", 1) < 1e-7 else None
+    counts = collections.Counter()
+    rows = []
+    for (sg, ci), r2 in sorted(second.items()):
+        r1 = json.loads((RAWE / f"sg{sg:03d}_c{ci}.json").read_text())
+        c1, c2 = cost_of(r1), cost_of(r2)
+        if c1 is None and c2 is None:
+            kind = "neither pass found a structure"
+        elif c1 is None:
+            kind = "only the replicate found a structure"
+        elif c2 is None:
+            kind = "only the first pass found a structure"
+        elif c2 < c1 - tol:
+            kind = "replicate lower"
+        elif c1 < c2 - tol:
+            kind = "first pass lower"
+        else:
+            kind = "agree"
+        counts[kind] += 1
+        if kind in ("replicate lower", "only the replicate found a structure"):
+            rows.append({"sg": sg, "ci": ci, "letters": r2["letters"], "first": c1, "replicate": c2,
+                         "restarts_first": len(r1["restart_costs"]), "restarts_replicate": len(r2["restart_costs"])})
+    rows.sort(key=lambda r: r["replicate"])
+    return {"tag": tag, "combinations": len(second), "tolerance": tol, "outcomes": dict(counts), "replicate_better": rows[:60]}
+
+
 # ----------------------------------------------------------------------------------------------
 # driver
 # ----------------------------------------------------------------------------------------------
@@ -867,18 +906,47 @@ def main():
     ap.add_argument("--census-report", action="store_true", help="summarise the cached census")
     ap.add_argument("--restarts", type=int, default=2, help="random restarts per combination (census)")
     ap.add_argument("--no-adaptive", action="store_true", help="always run all restarts (census)")
+    ap.add_argument("--replicate", default=None, help="census again into raw/exp053<TAG> with another seed (see --only)")
+    ap.add_argument("--rep-seed", type=int, default=1)
+    ap.add_argument("--tries", type=int, default=40, help="start attempts per restart (replicate)")
+    ap.add_argument("--only", choices=["all", "infeasible", "k2", "k3sample"], default="all", help="which combinations a replicate covers")
+    ap.add_argument("--sample", type=int, default=3000, help="size of the k=3 sample (--only k3sample)")
+    ap.add_argument("--census-compare", default=None, help="compare the replicate TAG with the first census pass")
     ap.add_argument("--baseline", action="store_true", help="flat costs of the Frank-Kasper structures of Result 101")
     ap.add_argument("--refine", action="store_true", help="stage 2: curved relaxation of the distinct low-cost structures")
     ap.add_argument("--threshold", type=float, default=5.315, help="flat cost below which a structure is relaxed")
     ap.add_argument("--max-cells", type=int, default=30)
     ap.add_argument("--source", choices=["random", "census", "both"], default="random", help="which cached sweep --refine reads")
     a = ap.parse_args()
+    if a.census_compare:
+        rep = replicate_report(a.census_compare)
+        (RESULTS_DIR / f"exp053_replicate_{a.census_compare}.json").write_text(json.dumps(rep, indent=1, default=float))
+        print(json.dumps({k: v for k, v in rep.items() if k != "replicate_better"}, indent=1))
+        for r in rep["replicate_better"][:25]:
+            print(r)
+        return
     if a.census:
+        first = {}
+        if a.replicate:
+            for pth in RAWE.glob("sg*.json"):
+                r0 = json.loads(pth.read_text())
+                first[(r0["sg"], r0["seed"])] = r0
+        rep = {"tag": a.replicate, "seed": a.rep_seed, "tries": a.tries} if a.replicate else None
         jobs = []
         for sg in a.groups:
             for ci, combo in enumerate(orbit_combos(sg, a.kmax, a.nprim_max)):
-                jobs.append((sg, ci, combo, a.restarts, a.prescreen or 5.6, a.maxfev, not a.no_adaptive))
+                if rep:
+                    r0 = first.get((sg, ci))
+                    if a.only == "infeasible" and not (r0 is not None and "cost" not in r0 and "error" not in r0):
+                        continue
+                    if a.only == "k2" and len(combo) > 2:
+                        continue
+                    if a.only == "k3sample" and not (len(combo) == 3 and r0 is not None and "cost" in r0):
+                        continue
+                jobs.append((sg, ci, combo, a.restarts, a.prescreen or 5.6, a.maxfev, not a.no_adaptive) + ((rep,) if rep else ()))
         np.random.default_rng(0).shuffle(jobs)        # partial runs then cover every group alike
+        if a.replicate and a.only == "k3sample":
+            jobs = jobs[:a.sample]
         print(len(jobs), "orbit combinations", flush=True)
         if a.workers > 1:
             from multiprocessing import Pool
