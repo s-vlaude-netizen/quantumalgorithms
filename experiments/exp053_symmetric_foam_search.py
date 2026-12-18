@@ -195,8 +195,8 @@ def random_theta(spec, rng):
 # ----------------------------------------------------------------------------------------------
 
 
-def _facet_areas(hi, hs_normals):
-    """Area of every facet of a half-space intersection."""
+def _facet_areas_loop(hi, hs_normals):
+    """Area of every facet of a half-space intersection (reference implementation, one facet at a time)."""
     verts = hi.intersections
     K = len(hs_normals)
     area = np.zeros(K)
@@ -221,6 +221,53 @@ def _facet_areas(hi, hs_normals):
         o = np.argsort(np.arctan2(y, x))
         x, y = x[o], y[o]
         area[h] = 0.5 * abs(np.dot(x, np.roll(y, -1)) - np.dot(y, np.roll(x, -1)))
+    return area
+
+
+def _facet_areas(hi, hs_normals):
+    """Area of every facet of a half-space intersection, all facets at once (same result as the loop above).
+
+    The corners of each facet are gathered in a padded array, ordered by angle about the facet centre in the
+    plane of the facet, and the shoelace formula is applied row by row."""
+    verts = hi.intersections
+    K = len(hs_normals)
+    df = hi.dual_facets                                # ragged when a vertex has more than 3 planes
+    lens = np.fromiter((len(f) for f in df), dtype=np.int64, count=len(df))
+    vi = np.repeat(np.arange(len(df)), lens)
+    h = np.fromiter((int(x) for f in df for x in f), dtype=np.int64, count=int(lens.sum()))
+    count = np.bincount(h, minlength=K)
+    order = np.argsort(h, kind="stable")
+    hs, vs = h[order], vi[order]
+    pos = np.arange(len(hs)) - (np.cumsum(count) - count)[hs]
+    width = int(count.max())
+    P = np.zeros((K, width, 3))
+    live = np.zeros((K, width), dtype=bool)
+    P[hs, pos] = verts[vs]
+    live[hs, pos] = True
+    cnt = np.maximum(count, 1)
+    c = P.sum(axis=1) / cnt[:, None]
+    n = hs_normals
+    nx_, ny_, nz_ = n[:, 0], n[:, 1], n[:, 2]
+    small = np.hypot(ny_, nz_) < 1e-3                  # normal almost along x: use y as the helper axis
+    e1 = np.empty_like(n)
+    e1[:, 0] = np.where(small, -nz_, 0.0)
+    e1[:, 1] = np.where(small, 0.0, nz_)
+    e1[:, 2] = np.where(small, nx_, -ny_)
+    e1 /= np.linalg.norm(e1, axis=1)[:, None]
+    e2 = np.stack([ny_ * e1[:, 2] - nz_ * e1[:, 1], nz_ * e1[:, 0] - nx_ * e1[:, 2], nx_ * e1[:, 1] - ny_ * e1[:, 0]], axis=1)
+    q = P - c[:, None, :]
+    x = np.einsum("kwi,ki->kw", q, e1)
+    y = np.einsum("kwi,ki->kw", q, e2)
+    ang = np.where(live, np.arctan2(y, x), np.inf)
+    o = np.argsort(ang, axis=1)
+    rows = np.arange(K)[:, None]
+    x, y, lv = x[rows, o], y[rows, o], live[rows, o]
+    nxt = np.arange(width)[None, :] + 1
+    nxt = np.where(nxt >= count[:, None], 0, nxt)
+    xn, yn = x[rows, nxt], y[rows, nxt]
+    cross = np.where(lv, x * yn - y * xn, 0.0).sum(axis=1)
+    area = 0.5 * np.abs(cross)
+    area[count < 3] = 0.0
     return area
 
 
@@ -572,10 +619,19 @@ def histogram(rec):
     return h
 
 
-def match_known(rec, tol=1e-6):
+KNOWN_FLAT = {   # equal-volume Laguerre cost of the structures this search reaches with at most three orbits
+    "Kelvin (bcc)": 5.3147397, "A15 (Weaire-Phelan)": 5.2969504, "Z": 5.3122930, "Laves C14/C15/C36": 5.3279039,
+}
+
+
+def match_known(rec, tol=1e-6, cost_tol=3e-4):
+    """Name of the known structure with the same face histogram (and, where its census cost is known, the same
+    cost to ``cost_tol``: other structures with an equal histogram are different)."""
     h = histogram(rec)
     for name, ref in KNOWN.items():
         if set(h) == set(ref) and all(abs(h[k] - ref[k]) < tol for k in ref):
+            if name in KNOWN_FLAT and abs(rec["cost"] - KNOWN_FLAT[name]) > cost_tol:
+                continue
             return name
     return None
 
