@@ -1,37 +1,44 @@
 {
- "trials": 481,
- "valid": 480,
- "groups": 107,
+ "trials": 6877,
+ "valid": 6847,
+ "groups": 219,
  "by_system": {
-  "monoclinic": 16,
-  "orthorhombic": 127,
-  "tetragonal": 133,
-  "hexagonal": 90,
-  "cubic": 115
+  "triclinic": 24,
+  "monoclinic": 223,
+  "orthorhombic": 2853,
+  "tetragonal": 2241,
+  "hexagonal": 1149,
+  "cubic": 387
  },
  "known": {
   "Kelvin (bcc)": {
-   "trials": 27,
-   "groups": 22,
-   "lowest_flat_cost": 5.314739699971958,
-   "median_flat_cost": 5.314760169735116
+   "trials": 261,
+   "groups": 117,
+   "lowest_flat_cost": 5.3147396999719545,
+   "median_flat_cost": 5.314739699977715
   },
   "A15 (Weaire-Phelan)": {
-   "trials": 2,
-   "groups": 1,
+   "trials": 9,
+   "groups": 8,
    "lowest_flat_cost": 5.296950417263705,
-   "median_flat_cost": 5.296950417263705
+   "median_flat_cost": 5.296950417275551
+  },
+  "Z": {
+   "trials": 5,
+   "groups": 5,
+   "lowest_flat_cost": 5.312292978451665,
+   "median_flat_cost": 5.312292978462529
   },
   "Laves C14/C15/C36": {
-   "trials": 3,
-   "groups": 2,
-   "lowest_flat_cost": 5.327903886314574,
-   "median_flat_cost": 5.327903886321864
+   "trials": 11,
+   "groups": 10,
+   "lowest_flat_cost": 5.32790388631208,
+   "median_flat_cost": 5.327903886337469
   }
  },
  "best": [
   {
-   "sg": 223,
+   "sg": 218,
    "seed": 18,
    "cost": 5.296950417263705,
    "nprim": 8.0,
@@ -46,34 +53,117 @@
    "known": "A15 (Weaire-Phelan)"
   },
   {
-   "sg": 223,
-   "seed": 24,
-   "cost": 5.314739699971958,
-   "nprim": 16.0,
+   "sg": 192,
+   "seed": 88,
+   "cost": 5.312292978451665,
+   "nprim": 14.0,
    "mult": [
-    8,
     6,
+    4,
+    4
+   ],
+   "faces": [
+    12,
+    14,
+    15
+   ],
+   "known": "Z"
+  },
+  {
+   "sg": 31,
+   "seed": 1,
+   "cost": 5.3147396999719545,
+   "nprim": 2.0,
+   "mult": [
     2
    ],
    "faces": [
-    14,
+    14
+   ],
+   "known": "Kelvin (bcc)"
+  },
+  {
+   "sg": 10,
+   "seed": 107,
+   "cost": 5.314760169735116,
+   "nprim": 2.0,
+   "mult": [
+    1,
+    1
+   ],
+   "faces": [
     14,
     14
    ],
    "known": "Kelvin (bcc)"
   },
   {
-   "sg": 12,
-   "seed": 7,
-   "cost": 5.314760169735116,
-   "nprim": 1.0,
+   "sg": 159,
+   "seed": 10,
+   "cost": 5.31505193398535,
+   "nprim": 14.0,
    "mult": [
+    6,
+    6,
     2
    ],
    "faces": [
+    13,
+    13,
     14
    ],
-   "known": "Kelvin (bcc)"
+   "known": null
+  },
+  {
+   "sg": 148,
+   "seed": 51,
+   "cost": 5.315113235941038,
+   "nprim": 5.0,
+   "mult": [
+    6,
+    6,
+    3
+   ],
+   "faces": [
+    14,
+    14,
+    14
+   ],
+   "known": null
+  },
+  {
+   "sg": 5,
+   "seed": 10,
+   "cost": 5.327490623595379,
+   "nprim": 5.0,
+   "mult": [
+    4,
+    4,
+    2
+   ],
+   "faces": [
+    14,
+    14,
+    14
+   ],
+   "known": null
+  },
+  {
+   "sg": 63,
+   "seed": 88,
+   "cost": 5.327527483898968,
+   "nprim": 8.0,
+   "mult": [
+    8,
+    4,
+    4
+   ],
+   "faces": [
+    15,
+    12,
+    12
+   ],
+   "known": null
   },
   {
    "sg": 22,
@@ -90,12 +180,12 @@
     14,
     14
    ],
-   "known": "Kelvin (bcc)"
+   "known": null
   },
   {
-   "sg": 141,
-   "seed": 38,
-   "cost": 5.327903886314574,
+   "sg": 88,
+   "seed": 19,
+   "cost": 5.32790388631208,
    "nprim": 6.0,
    "mult": [
     8,
@@ -108,12 +198,112 @@
    "known": "Laves C14/C15/C36"
   },
   {
-   "sg": 3,
-   "seed": 40,
-   "cost": 5.334943332442965,
-   "nprim": 3.0,
+   "sg": 18,
+   "seed": 5,
+   "cost": 5.328445214332843,
+   "nprim": 6.0,
    "mult": [
-    1,
+    4,
+    2
+   ],
+   "faces": [
+    14,
+    14
+   ],
+   "known": null
+  },
+  {
+   "sg": 12,
+   "seed": 104,
+   "cost": 5.330143602541237,
+   "nprim": 6.0,
+   "mult": [
+    8,
+    2,
+    2
+   ],
+   "faces": [
+    14,
+    14,
+    14
+   ],
+   "known": null
+  },
+  {
+   "sg": 69,
+   "seed": 813,
+   "cost": 5.330952867405969,
+   "nprim": 5.0,
+   "mult": [
+    8,
+    8,
+    4
+   ],
+   "faces": [
+    14,
+    14,
+    14
+   ],
+   "known": null
+  },
+  {
+   "sg": 54,
+   "seed": 33,
+   "cost": 5.331553165383449,
+   "nprim": 16.0,
+   "mult": [
+    8,
+    4,
+    4
+   ],
+   "faces": [
+    15,
+    14,
+    14
+   ],
+   "known": null
+  },
+  {
+   "sg": 17,
+   "seed": 28,
+   "cost": 5.331561434373796,
+   "nprim": 8.0,
+   "mult": [
+    4,
+    2,
+    2
+   ],
+   "faces": [
+    13,
+    14,
+    14
+   ],
+   "known": null
+  },
+  {
+   "sg": 70,
+   "seed": 92,
+   "cost": 5.331859697828581,
+   "nprim": 10.0,
+   "mult": [
+    16,
+    16,
+    8
+   ],
+   "faces": [
+    14,
+    14,
+    14
+   ],
+   "known": null
+  },
+  {
+   "sg": 10,
+   "seed": 577,
+   "cost": 5.333240821633968,
+   "nprim": 4.0,
+   "mult": [
+    2,
     1,
     1
    ],
@@ -122,7 +312,97 @@
     14,
     14
    ],
-   "known": "Kelvin (bcc)"
+   "known": null
+  },
+  {
+   "sg": 106,
+   "seed": 0,
+   "cost": 5.333271854348643,
+   "nprim": 8.0,
+   "mult": [
+    8
+   ],
+   "faces": [
+    14
+   ],
+   "known": null
+  },
+  {
+   "sg": 181,
+   "seed": 7,
+   "cost": 5.3349433324394795,
+   "nprim": 3.0,
+   "mult": [
+    3
+   ],
+   "faces": [
+    14
+   ],
+   "known": null
+  },
+  {
+   "sg": 16,
+   "seed": 462,
+   "cost": 5.334943332503241,
+   "nprim": 6.0,
+   "mult": [
+    4,
+    1,
+    1
+   ],
+   "faces": [
+    14,
+    14,
+    14
+   ],
+   "known": null
+  },
+  {
+   "sg": 56,
+   "seed": 6,
+   "cost": 5.336013152051533,
+   "nprim": 12.0,
+   "mult": [
+    8,
+    4
+   ],
+   "faces": [
+    15,
+    14
+   ],
+   "known": null
+  },
+  {
+   "sg": 66,
+   "seed": 87,
+   "cost": 5.337980361617,
+   "nprim": 4.0,
+   "mult": [
+    4,
+    4
+   ],
+   "faces": [
+    14,
+    14
+   ],
+   "known": null
+  },
+  {
+   "sg": 10,
+   "seed": 566,
+   "cost": 5.341071658453922,
+   "nprim": 4.0,
+   "mult": [
+    2,
+    1,
+    1
+   ],
+   "faces": [
+    14,
+    14,
+    14
+   ],
+   "known": null
   },
   {
    "sg": 49,
@@ -139,12 +419,29 @@
     14,
     14
    ],
-   "known": "Kelvin (bcc)"
+   "known": null
   },
   {
-   "sg": 51,
-   "seed": 342,
-   "cost": 5.344436936099905,
+   "sg": 52,
+   "seed": 20,
+   "cost": 5.342570239344762,
+   "nprim": 16.0,
+   "mult": [
+    8,
+    4,
+    4
+   ],
+   "faces": [
+    13,
+    14,
+    14
+   ],
+   "known": null
+  },
+  {
+   "sg": 55,
+   "seed": 133,
+   "cost": 5.344429484672684,
    "nprim": 8.0,
    "mult": [
     4,
@@ -152,31 +449,197 @@
     2
    ],
    "faces": [
-    12,
+    14,
+    16,
+    12
+   ],
+   "known": null
+  },
+  {
+   "sg": 41,
+   "seed": 7,
+   "cost": 5.344434783742601,
+   "nprim": 8.0,
+   "mult": [
+    8,
+    4,
+    4
+   ],
+   "faces": [
+    14,
+    16,
+    16
+   ],
+   "known": null
+  },
+  {
+   "sg": 39,
+   "seed": 20,
+   "cost": 5.344436473503359,
+   "nprim": 8.0,
+   "mult": [
+    8,
+    4,
+    4
+   ],
+   "faces": [
+    14,
     14,
     14
    ],
    "known": null
   },
   {
-   "sg": 227,
-   "seed": 15,
-   "cost": 5.345392308842033,
-   "nprim": 8.0,
+   "sg": 13,
+   "seed": 21,
+   "cost": 5.3444369360966775,
+   "nprim": 4.0,
    "mult": [
-    16,
-    16
+    2,
+    2
    ],
    "faces": [
+    14,
+    12
+   ],
+   "known": null
+  },
+  {
+   "sg": 60,
+   "seed": 13,
+   "cost": 5.345110904388687,
+   "nprim": 16.0,
+   "mult": [
+    8,
+    4,
+    4
+   ],
+   "faces": [
+    14,
+    14,
+    14
+   ],
+   "known": null
+  },
+  {
+   "sg": 147,
+   "seed": 33,
+   "cost": 5.345172295838379,
+   "nprim": 14.0,
+   "mult": [
+    6,
+    6,
+    2
+   ],
+   "faces": [
+    14,
+    13,
+    15
+   ],
+   "known": null
+  },
+  {
+   "sg": 127,
+   "seed": 223,
+   "cost": 5.345300237981876,
+   "nprim": 8.0,
+   "mult": [
+    4,
+    2,
+    2
+   ],
+   "faces": [
+    13,
+    16,
+    12
+   ],
+   "known": null
+  },
+  {
+   "sg": 186,
+   "seed": 2,
+   "cost": 5.345392308842033,
+   "nprim": 2.0,
+   "mult": [
+    2
+   ],
+   "faces": [
+    12
+   ],
+   "known": null
+  },
+  {
+   "sg": 185,
+   "seed": 16,
+   "cost": 5.345392308861018,
+   "nprim": 12.0,
+   "mult": [
+    6,
+    4,
+    2
+   ],
+   "faces": [
+    12,
     12,
     12
    ],
    "known": null
   },
   {
-   "sg": 174,
-   "seed": 302,
-   "cost": 5.351895397075961,
+   "sg": 11,
+   "seed": 42,
+   "cost": 5.3476619389530695,
+   "nprim": 6.0,
+   "mult": [
+    2,
+    2,
+    2
+   ],
+   "faces": [
+    15,
+    13,
+    14
+   ],
+   "known": null
+  },
+  {
+   "sg": 13,
+   "seed": 35,
+   "cost": 5.3479417869882955,
+   "nprim": 10.0,
+   "mult": [
+    4,
+    4,
+    2
+   ],
+   "faces": [
+    13,
+    13,
+    14
+   ],
+   "known": null
+  },
+  {
+   "sg": 190,
+   "seed": 62,
+   "cost": 5.348241066884492,
+   "nprim": 14.0,
+   "mult": [
+    6,
+    6,
+    2
+   ],
+   "faces": [
+    13,
+    12,
+    15
+   ],
+   "known": null
+  },
+  {
+   "sg": 149,
+   "seed": 318,
+   "cost": 5.35189539707596,
    "nprim": 4.0,
    "mult": [
     2,
@@ -191,257 +654,89 @@
    "known": null
   },
   {
-   "sg": 18,
-   "seed": 16,
-   "cost": 5.365157922239992,
+   "sg": 63,
+   "seed": 21,
+   "cost": 5.354656087991008,
    "nprim": 6.0,
    "mult": [
-    2,
-    2,
-    2
-   ],
-   "faces": [
-    11,
-    13,
-    12
-   ],
-   "known": null
-  },
-  {
-   "sg": 114,
-   "seed": 10,
-   "cost": 5.366659711096718,
-   "nprim": 8.0,
-   "mult": [
-    4,
-    4
-   ],
-   "faces": [
-    14,
-    14
-   ],
-   "known": "Kelvin (bcc)"
-  },
-  {
-   "sg": 51,
-   "seed": 200,
-   "cost": 5.3729929170659805,
-   "nprim": 8.0,
-   "mult": [
-    4,
-    2,
-    2
-   ],
-   "faces": [
-    12,
-    14,
-    14
-   ],
-   "known": null
-  },
-  {
-   "sg": 187,
-   "seed": 633,
-   "cost": 5.379323785246188,
-   "nprim": 3.0,
-   "mult": [
-    1,
-    1,
-    1
-   ],
-   "faces": [
-    14,
-    11,
-    11
-   ],
-   "known": null
-  },
-  {
-   "sg": 66,
-   "seed": 429,
-   "cost": 5.383836547555864,
-   "nprim": 8.0,
-   "mult": [
     8,
-    4,
     4
    ],
    "faces": [
     13,
-    14,
     14
    ],
    "known": null
   },
   {
-   "sg": 150,
-   "seed": 67,
-   "cost": 5.38667683614303,
-   "nprim": 7.0,
-   "mult": [
-    3,
-    3,
-    1
-   ],
-   "faces": [
-    12,
-    14,
-    12
-   ],
-   "known": null
-  },
-  {
-   "sg": 113,
-   "seed": 39,
-   "cost": 5.387714713211968,
+   "sg": 151,
+   "seed": 12,
+   "cost": 5.355056904062933,
    "nprim": 12.0,
    "mult": [
-    4,
-    4,
-    4
-   ],
-   "faces": [
-    15,
-    15,
-    10
-   ],
-   "known": null
-  },
-  {
-   "sg": 54,
-   "seed": 35,
-   "cost": 5.390375364639372,
-   "nprim": 16.0,
-   "mult": [
-    8,
-    4,
-    4
-   ],
-   "faces": [
-    16,
-    14,
-    14
-   ],
-   "known": null
-  },
-  {
-   "sg": 190,
-   "seed": 59,
-   "cost": 5.395298275999611,
-   "nprim": 16.0,
-   "mult": [
     6,
-    6,
-    4
-   ],
-   "faces": [
-    14,
-    12,
-    11
-   ],
-   "known": null
-  },
-  {
-   "sg": 68,
-   "seed": 57,
-   "cost": 5.400166102532824,
-   "nprim": 14.0,
-   "mult": [
-    16,
-    8,
-    4
+    3,
+    3
    ],
    "faces": [
     14,
     14,
-    16
-   ],
-   "known": null
-  },
-  {
-   "sg": 50,
-   "seed": 192,
-   "cost": 5.405318535422901,
-   "nprim": 10.0,
-   "mult": [
-    4,
-    4,
-    2
-   ],
-   "faces": [
-    14,
-    11,
-    14
-   ],
-   "known": null
-  },
-  {
-   "sg": 71,
-   "seed": 397,
-   "cost": 5.405489412455367,
-   "nprim": 7.0,
-   "mult": [
-    8,
-    4,
-    2
-   ],
-   "faces": [
-    12,
-    12,
-    16
-   ],
-   "known": null
-  },
-  {
-   "sg": 100,
-   "seed": 22,
-   "cost": 5.4159942608731075,
-   "nprim": 10.0,
-   "mult": [
-    4,
-    4,
-    2
-   ],
-   "faces": [
-    15,
-    13,
-    14
-   ],
-   "known": null
-  },
-  {
-   "sg": 136,
-   "seed": 98,
-   "cost": 5.417568474822296,
-   "nprim": 14.0,
-   "mult": [
-    8,
-    4,
-    2
-   ],
-   "faces": [
-    13,
-    12,
-    18
-   ],
-   "known": null
-  },
-  {
-   "sg": 88,
-   "seed": 42,
-   "cost": 5.418454260011864,
-   "nprim": 10.0,
-   "mult": [
-    8,
-    8,
-    4
-   ],
-   "faces": [
-    11,
-    16,
     14
    ],
    "known": null
   }
- ]
+ ],
+ "coverage": {
+  "combinations_expected": 38246,
+  "combinations_done": 6968,
+  "groups_expected": 230,
+  "groups_with_results": 219,
+  "with_a_valid_structure": 6849,
+  "no_valid_start_or_solution": 89,
+  "errors": 0,
+  "by_orbits": {
+   "1": {
+    "combinations": 343,
+    "valid": 343,
+    "below_5.32": 54,
+    "below_5.40": 78,
+    "below_5.60": 110
+   },
+   "2": {
+    "combinations": 1476,
+    "valid": 1469,
+    "below_5.32": 123,
+    "below_5.40": 208,
+    "below_5.60": 461
+   },
+   "3": {
+    "combinations": 5149,
+    "valid": 5067,
+    "below_5.32": 104,
+    "below_5.40": 310,
+    "below_5.60": 1268
+   }
+  },
+  "restarts_used": {
+   "2": 3252,
+   "3": 2678,
+   "4": 948,
+   "5": 10,
+   "6": 32,
+   "8": 48
+  },
+  "cpu_hours": 18.6,
+  "known_structure_combinations": {
+   "Kelvin (bcc)": 261,
+   "A15 (Weaire-Phelan)": 9,
+   "Laves C14/C15/C36": 11,
+   "Z": 5
+  },
+  "known_structure_restart_hit_rate": {
+   "Kelvin (bcc)": 0.82,
+   "Laves C14/C15/C36": 0.741,
+   "A15 (Weaire-Phelan)": 0.615,
+   "Z": 0.75
+  }
+ }
 }
