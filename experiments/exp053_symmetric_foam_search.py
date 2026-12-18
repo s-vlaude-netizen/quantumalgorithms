@@ -937,6 +937,42 @@ def replicate_report(tag, tol=1e-3, first_tag=None):
             "replicate_better": rows[:60]}
 
 
+def union_report(tags, bands=(5.30, 5.32, 5.35, 5.40, 5.60)):
+    """Best cost of every combination over several passes ("first" is the first census pass, other names
+    are raw/exp053<tag>), and how often each pass alone reached the union's cost band.  Combinations are keyed by
+    space group and letters, so passes with different enumerations (the extension tiers) mix correctly."""
+    import collections
+    dirs = {t: (RAWE if t == "first" else RESULTS_DIR / "raw" / f"exp053{t}") for t in tags}
+    best: dict = {}
+    per_pass: dict = {t: {} for t in tags}
+    for t, d in dirs.items():
+        for pth in d.glob("sg*.json"):
+            r = json.loads(pth.read_text())
+            key = (r["sg"], tuple(sorted(r["letters"])))
+            c = r["cost"] if "cost" in r and r.get("volume_error", 1) < 1e-7 else None
+            if c is not None and (key not in per_pass[t] or per_pass[t][key] is None or c < per_pass[t][key]):
+                per_pass[t][key] = c
+            else:
+                per_pass[t].setdefault(key, c)
+            if c is not None and (key not in best or c < best[key][0] - 1e-9):
+                best[key] = (c, t)
+    keys = set(best) | {k for t in tags for k in per_pass[t]}
+    out = {"passes": {t: {"combinations": len(per_pass[t]), "with_structure": sum(c is not None for c in per_pass[t].values())}
+                      for t in tags},
+           "combinations": len(keys), "with_structure": len(best),
+           "best_found_by": dict(collections.Counter(v[1] for v in best.values())), "bands": {}}
+    for thr in bands:
+        union = [k for k, v in best.items() if v[0] < thr]
+        row = {"union": len(union)}
+        for t in tags:
+            covered = [k for k in union if k in per_pass[t]]
+            hit = sum(1 for k in covered if per_pass[t][k] is not None and per_pass[t][k] < thr)
+            row[t] = {"combinations_run": len(covered), "reached_band": hit,
+                      "share": round(hit / max(len(covered), 1), 3)}
+        out["bands"][f"below {thr}"] = row
+    return out
+
+
 # ----------------------------------------------------------------------------------------------
 # driver
 # ----------------------------------------------------------------------------------------------
@@ -1056,6 +1092,8 @@ def main():
                          "had an axis ratio at the edge of the v1 range)")
     ap.add_argument("--sample", type=int, default=3000, help="size of the random sample of combinations (--only k3sample, --only infeasible)")
     ap.add_argument("--census-compare", default=None, help="compare the replicate TAG with the first census pass")
+    ap.add_argument("--union", default=None, metavar="TAGS",
+                    help="best cost per combination over these passes (comma separated; first = the first census pass)")
     ap.add_argument("--compare-with", default=None,
                     help="the pass raw/exp053<TAG> instead of the first pass: for --census-compare, and for --replicate --only infeasible")
     ap.add_argument("--beyond", type=int, nargs=2, default=None, metavar=("K", "NPRIM"),
@@ -1072,6 +1110,11 @@ def main():
     a = ap.parse_args()
     if a.figure:
         make_figure(a.figure)
+        return
+    if a.union:
+        rep = union_report(a.union.split(","))
+        (RESULTS_DIR / a.out).write_text(json.dumps(rep, indent=1, default=float))
+        print(json.dumps(rep, indent=1, default=float))
         return
     if a.census_compare:
         rep = replicate_report(a.census_compare, first_tag=a.compare_with)
@@ -1154,8 +1197,8 @@ def main():
         return
     if a.refine:
         recs = (load_trials() if a.source in ("random", "both") else []) + (load_trials(RAWE) if a.source in ("census", "both") else [])
-        if a.source_tag:
-            recs += load_trials(RESULTS_DIR / "raw" / f"exp053{a.source_tag}")
+        for t in (a.source_tag.split(",") if a.source_tag else []):
+            recs += load_trials(RESULTS_DIR / "raw" / f"exp053{t}")
         cands = [r for r in distinct(recs) if r["cost"] < a.threshold and r["nprim"] <= a.max_cells]
         print(len(cands), "distinct structures below", a.threshold)
         if a.workers > 1:
