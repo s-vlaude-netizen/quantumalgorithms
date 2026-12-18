@@ -211,6 +211,20 @@ itself — is Weaire–Phelan (5.2883) optimal among all equal-volume partitions
    C15, Z, δ, C14, μ) are not saddles** — shaken in the primitive and the doubled cell they
    return to the symmetric cost within 1e-5 (largest decrease 2.5e-6). Not tested: σ, P, χ,
    C36, and modes of longer period (a Bloch-wave Hessian would settle it).
+   **Result 105 (18 Dec): the crystal-symmetric census.** Every combination of at most three
+   Wyckoff orbits with at most 16 cells per primitive cell in all 230 space groups (38,246),
+   cells made exactly equal in volume as Laguerre cells, run twice with different seeds, then
+   every distinct structure under flat cost 5.33 relaxed with curved faces. Nothing below
+   5.2883: Weaire–Phelan is first in the flat ranking too (5.29695; next Z, 5.31229). A second
+   pass finds about 6% of the cheap combinations that one pass missed (capture–recapture:
+   about 6 of 1,637 under 5.32 are missed by both). One 14-cell family (13- and 14-faced, four
+   cell shapes) relaxes to 5.3035, below Kelvin and Z; it is very probably Gabbrielli's 2009
+   counter-example (qualitative match only). Not covered: σ, μ, χ, C36, P and δ (more than
+   three orbits or more than 16 cells) and topology changes. **Next**: the same census with
+   four and five orbits and up to 30 cells, cubic groups first (9,925 new combinations, running
+   as `--census --replicate c5 --kmax 5 --nprim-max 30 --beyond 3 16 --groups 195..230`), then
+   the hexagonal and trigonal groups at four orbits (20,471) and the tetragonal groups at four
+   orbits (48,962); σ (P4₂/mnm, five orbits, 30 cells) is the calibration. Run each pass twice.
 
    A structure below 5.2883 after extrapolation would be a genuine result. The
    literature says many have tried. Report the search's coverage either way.

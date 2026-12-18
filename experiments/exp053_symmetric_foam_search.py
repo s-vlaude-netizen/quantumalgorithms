@@ -571,7 +571,7 @@ def load_trials(directory=None):
     for f in sorted((directory or RAW).glob("sg*.json")):
         r = json.loads(f.read_text())
         if "cost" in r and "volume_error" in r and np.isfinite(r["cost"]):
-            if directory is not None and Path(directory) == RAWE:
+            if directory is not None and Path(directory) != RAW:       # census caches (first pass and replicates)
                 r["census"], r["hall"] = True, HALL_PYXTAL[r["sg"]]
             rs.append(r)
     return rs
@@ -871,6 +871,44 @@ def replicate_report(tag, tol=1e-3):
 # ----------------------------------------------------------------------------------------------
 
 
+def make_figure(refined="exp053_census_refined.json"):
+    """Flat (Laguerre) cost against the curved cost after relaxation, for every relaxed census structure."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    data = json.loads((RESULTS_DIR / refined).read_text())["relaxed"]
+    ok = [r for r in data if r["extrapolated"] > 5.0]            # three invalid meshes (cost 0.85 to 4.4) are left out
+    def family(r):
+        c, x = r["screen_cost"], r["extrapolated"]
+        if c < 5.2975: return "Weaire-Phelan (A15)"
+        if abs(c - 5.31505) < 1e-4 and x < 5.3055: return "14-cell family of space group 159"
+        if abs(c - 5.31229) < 1e-4: return "Z"
+        if abs(c - 5.3279) < 1e-3 and x > 5.32: return "Laves C14/C15"
+        if x < 5.30635: return "relaxes to Kelvin"
+        return "other"
+    style = {"Weaire-Phelan (A15)": ("tab:green", "o"), "14-cell family of space group 159": ("tab:red", "D"),
+             "Z": ("tab:purple", "s"), "Laves C14/C15": ("tab:gray", "^"), "relaxes to Kelvin": ("tab:blue", "o"),
+             "other": ("tab:orange", "v")}
+    fig, ax = plt.subplots(figsize=(7.4, 4.8))
+    for name, (col, mk) in style.items():
+        pts = [(r["screen_cost"], r["extrapolated"]) for r in ok if family(r) == name]
+        if pts:
+            ax.scatter(*zip(*pts), c=col, marker=mk, s=34, alpha=.8, label=f"{name} ({len(pts)})", edgecolor="k", linewidth=.3)
+    for y, lab in ((5.28834, "Weaire-Phelan 5.28834"), (5.29420, "sigma 5.29420"), (5.30626, "Kelvin 5.30626")):
+        ax.axhline(y, color="k", lw=.6, ls=":")
+        ax.text(5.2685, y + .0004, lab, fontsize=7, va="bottom")
+    ax.set_xlabel("flat cost (equal-volume Laguerre cells)")
+    ax.set_ylabel("curved cost after relaxation (extrapolated)")
+    ax.set_xlim(5.267, 5.331)
+    ax.legend(fontsize=7, loc="lower right")
+    ax.set_title("Result 105: 60 distinct census structures below flat 5.33, relaxed with curved faces", fontsize=9)
+    fig.tight_layout()
+    out = RESULTS_DIR / "figures" / "exp053_census_flat_vs_curved.png"
+    out.parent.mkdir(exist_ok=True)
+    fig.savefig(out, dpi=160)
+    print("wrote", out)
+
+
 def trial(job):
     sg, seed, maxfev, kmax, nprim_max, prescreen = job
     RAW.mkdir(parents=True, exist_ok=True)
@@ -933,12 +971,20 @@ def main():
     ap.add_argument("--only", choices=["all", "infeasible", "k2", "k3sample"], default="all", help="which combinations a replicate covers")
     ap.add_argument("--sample", type=int, default=3000, help="size of the k=3 sample (--only k3sample)")
     ap.add_argument("--census-compare", default=None, help="compare the replicate TAG with the first census pass")
+    ap.add_argument("--beyond", type=int, nargs=2, default=None, metavar=("K", "NPRIM"),
+                    help="census only the combinations outside the finished region (at most K orbits, at most NPRIM cells)")
+    ap.add_argument("--source-tag", default=None, help="--refine reads the census cache raw/exp053<TAG> as well")
+    ap.add_argument("--figure", default=None, metavar="REFINED_JSON",
+                    help="plot flat against curved cost of the relaxed structures in results/<REFINED_JSON>")
     ap.add_argument("--baseline", action="store_true", help="flat costs of the Frank-Kasper structures of Result 101")
     ap.add_argument("--refine", action="store_true", help="stage 2: curved relaxation of the distinct low-cost structures")
     ap.add_argument("--threshold", type=float, default=5.315, help="flat cost below which a structure is relaxed")
     ap.add_argument("--max-cells", type=int, default=30)
     ap.add_argument("--source", choices=["random", "census", "both"], default="random", help="which cached sweep --refine reads")
     a = ap.parse_args()
+    if a.figure:
+        make_figure(a.figure)
+        return
     if a.census_compare:
         rep = replicate_report(a.census_compare)
         (RESULTS_DIR / f"exp053_replicate_{a.census_compare}.json").write_text(json.dumps(rep, indent=1, default=float))
@@ -955,7 +1001,10 @@ def main():
         rep = {"tag": a.replicate, "seed": a.rep_seed, "tries": a.tries} if a.replicate else None
         jobs = []
         for sg in a.groups:
+            skip = set(orbit_combos(sg, *a.beyond)) if a.beyond else set()
             for ci, combo in enumerate(orbit_combos(sg, a.kmax, a.nprim_max)):
+                if combo in skip:
+                    continue
                 if rep:
                     r0 = first.get((sg, ci))
                     if a.only == "infeasible" and not (r0 is not None and "cost" not in r0 and "error" not in r0):
@@ -1000,6 +1049,8 @@ def main():
         return
     if a.refine:
         recs = (load_trials() if a.source != "census" else []) + (load_trials(RAWE) if a.source != "random" else [])
+        if a.source_tag:
+            recs += load_trials(RESULTS_DIR / "raw" / f"exp053{a.source_tag}")
         cands = [r for r in distinct(recs) if r["cost"] < a.threshold and r["nprim"] <= a.max_cells]
         print(len(cands), "distinct structures below", a.threshold)
         if a.workers > 1:

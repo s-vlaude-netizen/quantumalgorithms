@@ -6888,3 +6888,212 @@ the curved companion to Hales and Song. The one point of substance is the diagno
 
 `experiments/exp052_single_cell_foams.py`, `results/exp052_single_cell_foams.json`,
 `results/exp052_restarted_outliers.json`.
+
+
+### Result 105 — a census of crystal-symmetric foams: every combination of up to three Wyckoff orbits (at most 16 cells) in all 230 space groups, run twice, nothing below Weaire–Phelan
+
+**In plain words.** Result 102's random starts stop finding crystals from about ten cells.
+This result searches the other way, with symmetry, as crystal-structure prediction does:
+pick a space group, put the cell centres on a few of its Wyckoff orbits (the families of
+positions the symmetry allows), choose the cell sizes so that every cell has exactly the
+same volume, and optimise only the few free numbers (lattice parameters and free
+coordinates). All 38,246 combinations of up to three orbits with at most 16 cells per
+primitive cell, in all 230 space groups, were run (45.7 CPU-hours), and then run again with
+other random numbers, to measure what one pass misses. The census finds Weaire–Phelan,
+Kelvin, Z and the Laves C14 and C15 foams without being told, ranks Weaire–Phelan first,
+and relaxes every distinct structure under flat cost 5.33 with curved faces: nothing goes
+below Weaire–Phelan's 5.2883. One family sits between Kelvin and the σ phase: 14 cells per
+period, 13- and 14-faced, curved cost about 5.3035. A literature search says it is very
+probably the foam Gabbrielli found in 2009; it is not claimed as new.
+
+**The question.** Item 1 of the Kelvin list, done with symmetry instead of random starts,
+and with the coverage stated, including how much of the census a second pass would have
+changed. Oudet (2011) and Result 102 search without symmetry; this searches the crystal-
+symmetric foams, where all the known good foams live (Kelvin, Weaire–Phelan, the Frank–Kasper
+phases).
+
+#### Built — `experiments/exp053_symmetric_foam_search.py`, `experiments/exp054_resolution_scan.py`, 8 tests
+
+* **The census.** Space-group operations from spglib (Hall settings), Wyckoff positions from
+  pyxtal, centred groups reduced to the primitive cell. For each of the 230 groups, every
+  multiset of at most three Wyckoff positions with at most 16 cells per primitive cell (a
+  position with no free coordinate at most once): 1,672 combinations of one orbit, 7,884 of
+  two, 28,690 of three, **38,246** in all. An orbit is accepted only if it has the tabulated
+  multiplicity and number of free parameters.
+* **The cells.** Laguerre (power-diagram) cells with one weight per orbit. The weights are solved
+  by a damped Newton iteration until every orbit has exactly the mean volume (volume error
+  below 1e-7, else the structure is not ranked). The cost is mean cell surface over mean volume to
+  the 2/3, the normalisation of Results 97–104. Faces are flat, so this is an upper bound for
+  the curved foam of the same topology. Only one cell per orbit is built, so an evaluation
+  takes milliseconds.
+* **The search.** Nelder–Mead over the lattice parameters and free coordinates (700
+  evaluations at most; a 250-evaluation prescreen drops starts above 5.6), random restarts
+  until the two best agree within 1e-3, at most four. Each combination has its own seed and its
+  own cache file, so a container restart only repeats the job in flight.
+* **The second pass** (`--replicate`): other seeds, same method, on all 9,556 combinations of
+  one or two orbits, all 28,215 three-orbit combinations that had a structure, and a
+  rescue run (300 start attempts, 3 restarts) for the 491 combinations that had no valid start
+  the first time. `--census-compare` compares the two passes combination by combination and
+  does the capture–recapture count below.
+* **Curved relaxation of the survivors** (`--refine`): each distinct structure under flat
+  cost 5.33 (distinct = same flat cost to 2e-5, same face counts, same cell count) is turned
+  into a foam, triangulated at mesh levels 1 and 2, relaxed with equal cell volumes and the cell
+  free (exp042's relaxer), and Richardson-extrapolated. A symmetric Laguerre optimum can have
+  vertices where six cells meet; the relaxer cannot start from those, so the sites are
+  shaken (noise 2e-3, four shakes, lowest kept).
+* **One structure looked at in detail** (`exp054_resolution_scan.py`): 200 shakes of the
+  14-cell family below, each relaxed, grouped by combinatorial type.
+
+#### Measured
+
+**Coverage and calibration** (first pass; `results/exp053_census_report.json`).
+
+| orbits | combinations | structure found | flat cost below 5.32 | below 5.40 | below 5.60 |
+|---|---|---|---|---|---|
+| 1 | 1,672 | 1,672 | 281 | 366 | 499 |
+| 2 | 7,884 | 7,868 | 627 | 1,058 | 2,431 |
+| 3 | 28,690 | 28,215 | 623 | 1,729 | 7,089 |
+| **all** | **38,246** | **37,755** | **1,531** | **3,153** | **10,019** |
+
+The 491 without a structure had no start with converged weights in 40 attempts times up to
+four restarts (63 groups; 118 of the 1,725 combinations in cubic groups). The rescue pass
+found a structure for 253, all at cost 5.683 or above; 238 (0.6%) stay without. A further
+205 have a structure with volume error above 1e-7 (all costs 6.47 or more) and are not
+ranked. No error occurred in any job.
+
+| known foam | space group, orbits, cells | flat cost | combinations (both passes) | groups | restarts that reach the best |
+|---|---|---|---|---|---|
+| Kelvin (bcc) | Im-3m, 1, 2 | 5.31474 | 1,518 | 194 | 0.80 |
+| Weaire–Phelan (A15) | Pm-3n, 2, 8 | **5.29695** | 63 | 28 | 0.76 |
+| Z | P6/mmm, 3, 7 | 5.31229 | 27 | 16 | 0.85 |
+| Laves C14, C15 | P6₃/mmc 3, 12; Fd-3m 2, 6 | 5.32790 | 63 (first pass) | 35 | 0.68 |
+
+All five foams of the Result 101 list that fit inside the census (at most three orbits, at
+most 16 cells) were found without being given. The other six do not fit: σ (P4₂/mnm, 5
+orbits, 30 cells), μ (R-3m, 5, 13), χ (I-43m, 4, 29), C36 (P6₃/mmc, 5, 24), P (Pnma, 12, 56)
+and δ (P2₁2₁2₁, 14, 56).
+
+**What a second pass changes** (`results/exp053_replicate_e2k2.json`, `_e2k3.json`; the
+same combinations run with other seeds; capture–recapture: if one pass finds n₁ of the
+combinations below a cost, the other n₂, and both m, then n₁n₂/m estimates how many there are).
+
+| combinations with minimum flat cost below | first pass | second pass | both | estimated total | found by at least one | missed by both |
+|---|---|---|---|---|---|---|
+| 5.30 (Weaire–Phelan) | 60 | 60 | 57 | 63.2 | 63 | 0.2 |
+| 5.32 | 1,531 | 1,539 | 1,439 | 1,637 | 1,631 | **6** |
+| 5.40 | 3,153 | 3,119 | 2,932 | 3,354 | 3,340 | 14 |
+| 5.60 | 10,019 | 10,041 | 9,386 | 10,718 | 10,674 | 44 |
+
+(37,771 combinations run twice.) One pass alone finds about 94% of the combinations in every
+band from 5.30 to 5.60. Across all combinations the agreement is much lower: the two
+passes give the same minimum (within 1e-3) for 81% of the combinations of one or two orbits
+and 59% of those of three, and the second pass gives a lower minimum in 9.5% and 19.8%
+respectively; the disagreement is almost all in the rugged, high-cost combinations, which
+the question does not need.
+* **The second pass found nothing new under 5.32.** It reached a cost under 5.32 in 100
+  combinations where the first pass was above or without a structure: 3 Weaire–Phelan, 94
+  Kelvin (5.3147–5.3148) and 3 at 5.3151 (the 14-cell family or sg 166 `129`, both below); and the first pass reached it
+  where the second did not in 92 (3 Weaire–Phelan, 1 Z, the rest Kelvin). No distinct
+  structure appeared that was not already in the first pass.
+* The same combination often gives different minima. A likely cause is the stopping rule: two
+  restarts that agree within 1e-3 end the search, even at a local minimum.
+
+**Which structures** (flat cost → curved after relaxation; `results/exp053_census_refined.json`,
+figure `results/figures/exp053_census_flat_vs_curved.png`). 64 distinct structures lie under
+flat cost 5.33. 60 relaxed cleanly; 3 gave an invalid mesh (extrapolated cost 0.85, 3.6, 4.4,
+vertices of valence 2, 3 or 5: sg 2 `s2`, sg 11 `s14`, sg 43 `s0`; each has flat cost equal to
+that of a Kelvin copy or sibling that relaxed correctly) and one failed (sg 59 `74`, singular
+matrix). Mesh construction failures are not results and are excluded.
+
+| structure | flat | curved | cells | structures |
+|---|---|---|---|---|
+| **Weaire–Phelan** (A15) | 5.29695 | **5.28832–5.28833** | 8, 16 | 5 |
+| the 14-cell family below | 5.31505 | 5.30461 – 5.30493 (levels 1–2, four shakes); **5.3035** after the 200-shake scan and a third level, below | 14 | 3 |
+| Z | 5.31229 | 5.30669 | 7, 14 | 2 |
+| Kelvin, and structures that relax to it | 5.31474 – 5.32774 | 5.30625 – 5.30629 | 1 – 16 | 40 |
+| new local structure types | 5.32699 – 5.32845 | 5.31434, 5.31526, 5.31598, 5.31599 | 12, 6, 16, 8 | 4 |
+| Laves C14/C15 | 5.32790 | 5.32420 – 5.32421 | 6, 12 | 6 |
+
+* **Reproduced.** Weaire–Phelan 5.28832–5.28833 against Result 101's 5.28834, Kelvin
+  5.30625–5.30629 against 5.30626, Z 5.30669 against 5.30669, Laves 5.32420 against 5.32420.
+* **Eight structures with a flat cost above Kelvin's relax to Kelvin** (flat 5.31511 to 5.32774:
+  sg 166 `129`, sg 15 `24`, sg 10 `546`, sg 2 `50` and `61`, sg 5 `10`, sg 66 `247`, sg 22
+  `232`). The flat ranking is a screen, not the answer; the relaxation decides.
+* **Nothing is below Weaire–Phelan in the flat ranking either**: the lowest flat cost over both
+  passes is Weaire–Phelan's 5.29695, 0.0153 below the next structure (Z).
+
+**The 14-cell family** (`results/exp054_scan_159_10.json`, `results/exp053_variant_sg159.json`).
+Flat cost 5.31505, found in 14 combinations of 10 space groups (158, 159, 163, 165, 175,
+177, 184, 188, 190, 192; one structure, seen through different subgroup settings), 14
+cells per primitive cell, cells of 13 and 14 faces before resolution. Its symmetric
+Laguerre optimum has four vertices where six cells meet.
+* 200 random shakes of the sites (noise 2e-3) gave 200 four-valent foams of **13
+  combinatorial types**; the up-to-81 ways to open the four six-fold vertices that exist were
+  sampled, not enumerated. Level-1 costs of the types: 5.304498 (43 of the 200 shakes),
+  5.305840 (62), 5.305895 (7), 5.306029 (22), …, up to 5.307812.
+* The best type, relaxed at levels 1, 2 and 3: 5.304498, 5.303643, 5.303516; Richardson 5.303358
+  (levels 1–2) and 5.303473 (levels 2–3). **Curved cost 5.3035 ± 0.0001**: below Kelvin
+  (5.30626) and Z (5.30669), about 5e-4 below P (5.30397, a difference of a few extrapolation
+  errors), above σ (5.29420) and Weaire–Phelan (5.28834).
+* Its cells: 82 vertices and 96 faces, 14 cells of which 4 have 13 faces and 10 have 14
+  (mean 13.71); 8 quadrilateral, 68 pentagonal and 20 hexagonal faces; **four distinct cell
+  shapes** (pentagons, hexagons, quadrilaterals per cell: 4 cells with 13 faces: 10, 2, 1; 4
+  with 14 faces: 8, 4, 2; 4 with 14: 10, 3, 1; 2 with 14: 12, 2, 0). The smallest face has
+  area 0.076 against a median of 0.38 and the shortest edge 0.23 against 0.46, so no edge is
+  about to collapse in the relaxer's fixed topology.
+* **Literature.** Gabbrielli, *A new counter-example to Kelvin's conjecture on minimal
+  surfaces*, Phil. Mag. Lett. **89** (2009) 483–491, found with a Swift–Hohenberg method
+  a periodic foam of polyhedra with 13 and 14 faces, four different shapes, with
+  quadrilateral, pentagonal and hexagonal faces, with less area than Kelvin's and not less
+  than Weaire–Phelan's. The structure above matches that description in every feature the
+  abstract states. The pages I could read give no cell count, area or space group, so the
+  identification is **qualitative**; the likely reading is that the symmetric census
+  rediscovered Gabbrielli's foam. It is a calibration success, not a discovery.
+* The quasi-crystalline foams of Cox, Graner, Mosseri and Sadoc (arXiv:1610.09286) are
+  built from dodecagonal tilings, are periodic in one direction only, and "failed to find
+  a quasicrystalline foam with a lower surface area than W-P"; their cost values (Kelvin
+  about 5.306, Weaire–Phelan 5.288) agree with ours. They give no unit cell, so approximants
+  were not tested.
+
+#### What it does not say
+
+* **The census is small in the dimensions that matter for Frank–Kasper phases.** At most three
+  orbits and 16 cells leaves out σ, μ, χ, C36, P and δ, the very structures that sit between
+  Kelvin and Weaire–Phelan in Result 101 (σ 5.2942, P 5.3040). A winner would most likely
+  be a larger Frank–Kasper-like structure, so "nothing below Weaire–Phelan" is a statement
+  about small crystal-symmetric foams.
+* **The relaxer cannot change topology.** A foam whose best cells need a T1 move from the
+  Laguerre topology, or that is not a Laguerre foam of any symmetric point set at all, is
+  not reached. Both Kelvin's foam and Weaire–Phelan are Voronoi foams; nothing says the
+  optimum must be.
+* **Two passes are not a proof of exhaustiveness.** The capture–recapture count assumes the
+  passes are independent. Combinations that are hard for one seed are probably hard for the
+  other, so the 6 missed combinations under 5.32 is a lower bound. A structure found in one
+  combination only could be missed in both passes (the known ones appear in 14 to 1,518
+  combinations each, so they would not be). 238 combinations (0.6%) never produced a start.
+* **The flat cost is only a screen.** Structures above flat 5.33 were not relaxed. The largest
+  drop from flat to curved cost among the known foams is 0.0164 (P), so a structure beating
+  5.2883 would need flat cost under about 5.305 with that drop; 5.33 leaves a margin of more
+  than twice that, but it is a margin, not a theorem.
+* **The 14-cell family:** the best type is the lowest of 200 random shakes, not the lowest of all
+  topologies; the level-3 relaxation was done for one shake of the best type; the extrapolation
+  error is read from two consecutive pairs of levels (about 1e-4).
+* Cells on the same Wyckoff orbit are congruent by construction, so structures whose cells in
+  one orbit differ (symmetry breaking in the relaxed foam) are outside the search, as is
+  everything where a cell centre is not a Wyckoff point of a space group of the foam.
+
+#### Grading
+
+**D** by the rubric: a negative search with stated and measured coverage, a calibration
+against five known foams, one rediscovery. It does not touch the open question beyond adding
+the statement that no crystal-symmetric foam with at most three Wyckoff orbits and 16 cells
+per primitive cell is below Weaire–Phelan, in either of two independent passes. The one
+concrete by-product is the coverage measure (capture–recapture by a second pass), which
+shows that a single census pass of this kind misses about 6% of the cheap combinations.
+
+`experiments/exp053_symmetric_foam_search.py`, `experiments/exp054_resolution_scan.py`,
+`tests/test_symmetric_foam_search.py`, `results/exp053_census_report.json`,
+`results/exp053_census_refined.json`, `results/exp053_replicate_e2i.json`,
+`results/exp053_replicate_e2k2.json`, `results/exp053_replicate_e2k3.json`,
+`results/exp053_variant_sg159.json`, `results/exp054_scan_159_10.json`,
+`results/figures/exp053_census_flat_vs_curved.png`.
