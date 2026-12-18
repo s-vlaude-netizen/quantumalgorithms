@@ -6906,6 +6906,24 @@ below Weaire–Phelan's 5.2883. One family sits between Kelvin and the σ phase:
 period, 13- and 14-faced, curved cost about 5.3035. A literature search says it is very
 probably the foam Gabbrielli found in 2009; it is not claimed as new.
 
+**Correction, added the same day (18 Dec, evening).** This census could not represent a
+structure whose lattice has an axis ratio beyond 3 : 1 in the conventional cell of its space
+group: the lattice parameters were squashed to ratios between 1/3 and 3 (the `tanh` clip in
+`build_box`). Result 106 found this when calibrating the optimiser on the Frank–Kasper
+phases with more than three orbits: μ (hexagonal axes, c/a = 5.4) and the Laves phase C36
+(c/a = 3.3) were never reached, in 202 restarts; with the range widened to 1 : 20 they are
+(C36 in 19 of 32 restarts, μ in 6 of 32). In this census, 22–25% of the best structures in
+the orthorhombic, tetragonal and hexagonal/trigonal groups, and 17% in the monoclinic,
+sit at the old boundary (the best record of 8,328 of the first-pass combinations), including
+costs that occur only there (5.3277, 5.3284, 5.3310, 5.3332, 5.3519). So the statements
+below that depend on coverage ("one pass finds about 94%", "about 6 of an estimated 1,637
+remain undiscovered") hold for structures inside that range only: two passes with the same
+limit miss the same structures, so capture–recapture could not see them. The cubic groups
+(no lattice parameter) are not affected. The affected combinations are being run again with
+the range widened (Result 106); nothing in this result lowers Weaire–Phelan's rank so far, but
+the claim "no structure below Weaire–Phelan in this region" is not yet shown for the
+non-cubic groups until that run is in.
+
 **The question.** Item 1 of the Kelvin list, done with symmetry instead of random starts,
 and with the coverage stated, including how much of the census a second pass would have
 changed. Oudet (2011) and Result 102 search without symmetry; this searches the crystal-
