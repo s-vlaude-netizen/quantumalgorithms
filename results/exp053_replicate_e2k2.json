@@ -10,6 +10,79 @@
   "only the replicate found a structure": 11,
   "neither pass found a structure": 17
  },
+ "capture_recapture": {
+  "below 5.3": {
+   "first_pass": 8,
+   "replicate": 8,
+   "both": 8,
+   "union": 8,
+   "hit_rate_first": 1.0,
+   "hit_rate_replicate": 1.0,
+   "lincoln_petersen": 8.0,
+   "undiscovered": 0.0
+  },
+  "below 5.32": {
+   "first_pass": 908,
+   "replicate": 907,
+   "both": 858,
+   "union": 957,
+   "hit_rate_first": 0.946,
+   "hit_rate_replicate": 0.945,
+   "lincoln_petersen": 959.9,
+   "undiscovered": 2.9
+  },
+  "below 5.35": {
+   "first_pass": 1183,
+   "replicate": 1176,
+   "both": 1143,
+   "union": 1216,
+   "hit_rate_first": 0.972,
+   "hit_rate_replicate": 0.966,
+   "lincoln_petersen": 1217.2,
+   "undiscovered": 1.2
+  },
+  "below 5.4": {
+   "first_pass": 1424,
+   "replicate": 1416,
+   "both": 1368,
+   "union": 1472,
+   "hit_rate_first": 0.966,
+   "hit_rate_replicate": 0.961,
+   "lincoln_petersen": 1474.0,
+   "undiscovered": 2.0
+  },
+  "below 5.5": {
+   "first_pass": 2078,
+   "replicate": 2056,
+   "both": 1978,
+   "union": 2156,
+   "hit_rate_first": 0.962,
+   "hit_rate_replicate": 0.952,
+   "lincoln_petersen": 2159.9,
+   "undiscovered": 3.9
+  },
+  "below 5.6": {
+   "first_pass": 2930,
+   "replicate": 2902,
+   "both": 2801,
+   "union": 3031,
+   "hit_rate_first": 0.965,
+   "hit_rate_replicate": 0.956,
+   "lincoln_petersen": 3035.7,
+   "undiscovered": 4.7
+  }
+ },
+ "replicate_costs_below_5.32": {
+  "5.297": 8,
+  "5.3147": 848,
+  "5.3148": 47,
+  "5.3151": 4
+ },
+ "reached_below_5.32_only_by_replicate": {
+  "5.3147": 39,
+  "5.3148": 9,
+  "5.3151": 1
+ },
  "replicate_better": [
   {
    "sg": 58,

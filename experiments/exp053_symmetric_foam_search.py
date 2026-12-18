@@ -822,9 +822,11 @@ def replicate_report(tag, tol=1e-3):
         return r["cost"] if "cost" in r and r.get("volume_error", 1) < 1e-7 else None
     counts = collections.Counter()
     rows = []
+    pairs = []
     for (sg, ci), r2 in sorted(second.items()):
         r1 = json.loads((RAWE / f"sg{sg:03d}_c{ci}.json").read_text())
         c1, c2 = cost_of(r1), cost_of(r2)
+        pairs.append((c1, c2))
         if c1 is None and c2 is None:
             kind = "neither pass found a structure"
         elif c1 is None:
@@ -842,7 +844,26 @@ def replicate_report(tag, tol=1e-3):
             rows.append({"sg": sg, "ci": ci, "letters": r2["letters"], "first": c1, "replicate": c2,
                          "restarts_first": len(r1["restart_costs"]), "restarts_replicate": len(r2["restart_costs"])})
     rows.sort(key=lambda r: r["replicate"])
-    return {"tag": tag, "combinations": len(second), "tolerance": tol, "outcomes": dict(counts), "replicate_better": rows[:60]}
+    # capture-recapture: of the combinations whose minimum lies below a threshold, how many did each pass find?
+    # Lincoln-Petersen N = n1 n2 / m estimates the number of such combinations, assuming the passes are independent.
+    bands = {}
+    for thr in (5.30, 5.32, 5.35, 5.40, 5.50, 5.60):
+        n1 = sum(c1 is not None and c1 < thr for c1, _ in pairs)
+        n2 = sum(c2 is not None and c2 < thr for _, c2 in pairs)
+        m = sum(c1 is not None and c2 is not None and c1 < thr and c2 < thr for c1, c2 in pairs)
+        if m:
+            est = n1 * n2 / m
+            bands[f"below {thr}"] = {"first_pass": n1, "replicate": n2, "both": m, "union": n1 + n2 - m,
+                                     "hit_rate_first": round(m / n2, 3), "hit_rate_replicate": round(m / n1, 3),
+                                     "lincoln_petersen": round(est, 1), "undiscovered": round(est - (n1 + n2 - m), 1)}
+    # distinct costs below 5.32 reached by the replicate (rounded to 1e-4) and how often the first pass missed them
+    low = collections.Counter(round(c2, 4) for _, c2 in pairs if c2 is not None and c2 < 5.32)
+    newly = collections.Counter(round(c2, 4) for c1, c2 in pairs
+                                if c2 is not None and c2 < 5.32 and (c1 is None or c1 >= 5.32))
+    return {"tag": tag, "combinations": len(second), "tolerance": tol, "outcomes": dict(counts),
+            "capture_recapture": bands, "replicate_costs_below_5.32": dict(sorted(low.items())),
+            "reached_below_5.32_only_by_replicate": dict(sorted(newly.items())),
+            "replicate_better": rows[:60]}
 
 
 # ----------------------------------------------------------------------------------------------

@@ -6,6 +6,9 @@
   "only the replicate found a structure": 253,
   "neither pass found a structure": 238
  },
+ "capture_recapture": {},
+ "replicate_costs_below_5.32": {},
+ "reached_below_5.32_only_by_replicate": {},
  "replicate_better": [
   {
    "sg": 175,
