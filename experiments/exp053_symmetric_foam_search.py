@@ -52,12 +52,16 @@ N_LATTICE = {"triclinic": 5, "monoclinic": 3, "orthorhombic": 2, "tetragonal": 1
 CLIP_LIMIT = 1.1   # log of the largest axis ratio the lattice parameters can reach: 1.1 is a ratio of 3 (the first census)
 
 
-def use_clip(limit: float) -> None:
+ANGLE_RANGE = 35.0   # degrees: monoclinic and triclinic angles lie in 90 +- ANGLE_RANGE (v1: 55 to 125 degrees)
+
+
+def use_clip(limit: float, angle: float | None = None) -> None:
     """Set the axis-ratio range of every lattice parameter to exp(+-limit).  The first census (Results 105 and
     the cubic extension) used 1.1, so no structure with an axis ratio beyond 3 : 1 (hexagonal C36 has 3.3,
     mu 5.4) could be reached; census v2 uses 3.0 (ratios 1 : 20)."""
-    global CLIP_LIMIT
+    global CLIP_LIMIT, ANGLE_RANGE
     CLIP_LIMIT = float(limit)
+    ANGLE_RANGE = 35.0 if angle is None else float(angle)
 
 
 def _clip(x):
@@ -76,11 +80,11 @@ def build_box(system: str, th, volume: float):
     elif system == "orthorhombic":
         b = np.diag([1.0, np.exp(_clip(th[0])), np.exp(_clip(th[1]))])
     elif system == "monoclinic":
-        bb, cc, beta = np.exp(_clip(th[0])), np.exp(_clip(th[1])), np.deg2rad(90 + 35 * np.tanh(th[2]))
+        bb, cc, beta = np.exp(_clip(th[0])), np.exp(_clip(th[1])), np.deg2rad(90 + ANGLE_RANGE * np.tanh(th[2]))
         b = np.array([[1.0, 0, 0], [0, bb, 0], [cc * np.cos(beta), 0, cc * np.sin(beta)]])
     else:  # triclinic
         bb, cc = np.exp(_clip(th[0])), np.exp(_clip(th[1]))
-        al, be, ga = (np.deg2rad(90 + 35 * np.tanh(t)) for t in th[2:5])
+        al, be, ga = (np.deg2rad(90 + ANGLE_RANGE * np.tanh(t)) for t in th[2:5])
         cy = (np.cos(al) - np.cos(be) * np.cos(ga)) / np.sin(ga)
         sq = 1 - np.cos(be) ** 2 - cy ** 2
         if sq <= 1e-6:
@@ -744,7 +748,8 @@ def census_job(job):
         return json.loads(f.read_text())
     t0 = time.time()
     clip = rep.get("clip", 1.1) if rep else 1.1
-    use_clip(clip)
+    angle = rep.get("angle", 35.0) if rep else 35.0
+    use_clip(clip, angle)
     prescreen_evals = rep.get("prescreen_evals", 250) if rep else 250
     polish_above = rep.get("polish_above", 5.45) if rep else 5.45
     redraw = bool(rep.get("redraw", False)) if rep else False     # draw the orbit positions anew at every start attempt
@@ -752,7 +757,9 @@ def census_job(job):
     L = wyckoff_letters(sg)
     rng = np.random.default_rng(1_000_000 * sg + ci if rep is None else [rep["seed"], sg, ci])
     out = {"sg": sg, "seed": ci, "letters": [f"{L[i]['mult']}{L[i]['letter']}" for i in combo],
-           "restart_costs": [], "clip": clip}
+           "restart_costs": [], "clip": clip,
+           "settings": {"clip": clip, "angle": angle, "prescreen_evals": prescreen_evals, "prescreen": prescreen, "polish_above": polish_above,
+                        "redraw": redraw, "best_of": best_of, "tries": tries, "maxfev": maxfev, "restarts": restarts}}
     best = None
     try:
         for r in range(restarts):
@@ -1033,6 +1040,8 @@ def main():
     ap.add_argument("--rep-seed", type=int, default=1)
     ap.add_argument("--clip", type=float, default=1.1,
                     help="log of the largest axis ratio of the lattice (replicate): 1.1 = ratio 3, as in Result 105; 3.0 = census v2")
+    ap.add_argument("--angle", type=float, default=35.0,
+                    help="monoclinic and triclinic angles lie in 90 +- ANGLE degrees (replicate; v1 35, census v2c 60)")
     ap.add_argument("--prescreen-evals", type=int, default=250,
                     help="evaluations of the short first run that abandons a start above --prescreen (0: none) (replicate)")
     ap.add_argument("--best-of", type=int, default=1,
@@ -1089,7 +1098,7 @@ def main():
                     r0 = json.loads(pth.read_text())
                     if at_old_clip(r0):
                         trapped.add((r0["sg"], r0["seed"]))
-        rep = ({"tag": a.replicate, "seed": a.rep_seed, "tries": a.tries, "clip": a.clip,
+        rep = ({"tag": a.replicate, "seed": a.rep_seed, "tries": a.tries, "clip": a.clip, "angle": a.angle,
                 "prescreen_evals": a.prescreen_evals, "polish_above": a.polish_above,
                 "redraw": a.redraw, "best_of": a.best_of} if a.replicate else None)
         jobs = []

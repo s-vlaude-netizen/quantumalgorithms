@@ -136,3 +136,17 @@ def test_census_job_with_best_of_starts_finds_weaire_phelan(tmp_path):
     finally:
         E.use_clip(1.1)
         shutil.rmtree(folder, ignore_errors=True)
+
+
+def test_angle_range_is_a_setting():
+    try:
+        E.use_clip(3.0, 60.0)
+        b = E.build_box("monoclinic", [0.0, 0.0, 6.0], 1.0)
+        beta = np.degrees(np.arccos(b[2] @ b[0] / (np.linalg.norm(b[2]) * np.linalg.norm(b[0]))))
+        assert 149 < beta < 150.01
+        E.use_clip(1.1)
+        b = E.build_box("monoclinic", [0.0, 0.0, 6.0], 1.0)
+        beta = np.degrees(np.arccos(b[2] @ b[0] / (np.linalg.norm(b[2]) * np.linalg.norm(b[0]))))
+        assert 124 < beta < 125.01
+    finally:
+        E.use_clip(1.1)
