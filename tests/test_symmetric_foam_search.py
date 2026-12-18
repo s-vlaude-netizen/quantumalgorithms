@@ -106,3 +106,16 @@ def test_census_recovers_the_known_structures(tmp_path, monkeypatch):
         ci, c = hits[0]
         r = E.census_job((sg, ci, c, 3, 5.6, 700, True))
         assert abs(r["cost"] - cost) < 2e-4, (sg, want, r.get("cost"))
+
+
+def test_axis_ratio_range_is_set_by_the_clip():
+    try:
+        E.use_clip(1.1)
+        b = E.build_box("hexagonal", [9.0], 1.0)
+        assert 2.9 < b[2, 2] / np.linalg.norm(b[0]) < 3.01         # census v1: a ratio of 3 at most
+        E.use_clip(3.0)
+        b = E.build_box("hexagonal", [9.0], 1.0)
+        assert b[2, 2] / np.linalg.norm(b[0]) > 15                  # census v2 reaches mu (5.4) and C36 (3.3) easily
+        assert abs(np.linalg.det(b) - 1.0) < 1e-12
+    finally:
+        E.use_clip(1.1)

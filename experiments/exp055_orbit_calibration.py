@@ -81,20 +81,21 @@ def adaptive_pass(costs, prescreen=PRESCREEN, limit=4):
 
 
 def job(args):
-    ref, ji, restarts, seed = args
-    rec = E.census_job((ref["sg"], ji, tuple(ref["combo"]), restarts, PRESCREEN, 700, False,
-                        {"tag": f"cal_{ref['name']}", "seed": seed, "tries": 40}))
+    ref, ji, restarts, seed, settings = args
+    rep = {"tag": f"cal_{settings['tag']}_{ref['name']}", "seed": seed, "tries": 40, "clip": settings["clip"],
+           "prescreen_evals": settings["prescreen_evals"], "polish_above": settings["polish_above"]}
+    rec = E.census_job((ref["sg"], ji, tuple(ref["combo"]), restarts, settings["prescreen"], 700, False, rep))
     return ref["name"], rec
 
 
-def analyse(ref: dict, records: list, tol: float) -> dict:
+def analyse(ref: dict, records: list, tol: float, prescreen: float = PRESCREEN) -> dict:
     target = ref["baseline_flat_cost"] + tol
     costs = [c for r in records for c in r.get("restart_costs", []) if c is not None]
     hits = [c for c in costs if c <= target]
     passes = []
     for r in records:
         rc = r.get("restart_costs", [])
-        passes += [adaptive_pass(rc[i:i + 4]) for i in range(0, len(rc) - len(rc) % 4, 4)]
+        passes += [adaptive_pass(rc[i:i + 4], prescreen) for i in range(0, len(rc) - len(rc) % 4, 4)]
     done = [p for p in passes if p is not None]
     bests = [r for r in records if "cost" in r]
     best = min(bests, key=lambda r: r["cost"]) if bests else None
@@ -103,7 +104,7 @@ def analyse(ref: dict, records: list, tol: float) -> dict:
     n_rest = sum(len(r.get("restart_costs", [])) for r in records)
     return {**ref, "target": target, "restarts": len(costs), "jobs": len(records),
             "restart_hits": len(hits), "restart_hit_rate": len(hits) / max(len(costs), 1),
-            "abandoned_above_prescreen": sum(c > PRESCREEN for c in costs),
+            "abandoned_above_prescreen": sum(c > prescreen for c in costs),
             "passes": len(passes), "pass_hits": sum(p <= target for p in done),
             "pass_recovery_rate": sum(p <= target for p in done) / max(len(passes), 1),
             "best_cost": best["cost"] if best else None,
@@ -122,21 +123,29 @@ def main():
     ap.add_argument("--tol", type=float, default=1e-4)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--out", default="exp055_calibration.json")
+    ap.add_argument("--clip", type=float, default=1.1, help="log of the largest lattice axis ratio (1.1: ratio 3, census v1)")
+    ap.add_argument("--prescreen-evals", type=int, default=250)
+    ap.add_argument("--prescreen", type=float, default=PRESCREEN)
+    ap.add_argument("--polish-above", type=float, default=5.45)
+    ap.add_argument("--tag", default=None, help="cache name of this setting (default: derived from the settings)")
     a = ap.parse_args()
+    settings = {"clip": a.clip, "prescreen_evals": a.prescreen_evals, "prescreen": a.prescreen,
+                "polish_above": a.polish_above,
+                "tag": a.tag or f"c{a.clip:g}_p{a.prescreen_evals}x{a.prescreen:g}_q{a.polish_above:g}"}
     refs = {n: reference(n) for n in a.structures}
     for n, r in refs.items():
         print(f"{n}: sg {r['sg']} {','.join(r['letters'])} ({r['orbits']} orbits, {r['cells']} cells, "
               f"baseline flat {r['baseline_flat_cost']:.5f})", flush=True)
-    jobs = [(refs[n], ji, a.restarts, a.seed) for n in a.structures for ji in range(a.jobs)]
+    jobs = [(refs[n], ji, a.restarts, a.seed, settings) for n in a.structures for ji in range(a.jobs)]
     t0 = time.time()
     got: dict[str, list] = {n: [] for n in a.structures}
     with Pool(a.workers) as pool:
         for n, rec in pool.imap_unordered(job, jobs):
             got[n].append(rec)
-    out = {"restarts_per_job": a.restarts, "jobs_per_structure": a.jobs, "tol": a.tol, "seed": a.seed,
+    out = {"settings": settings, "restarts_per_job": a.restarts, "jobs_per_structure": a.jobs, "tol": a.tol, "seed": a.seed,
            "wall_seconds": round(time.time() - t0), "structures": {}}
     for n in a.structures:
-        s = analyse(refs[n], got[n], a.tol)
+        s = analyse(refs[n], got[n], a.tol, a.prescreen)
         out["structures"][n] = s
         print(f"{n:6s} per restart {s['restart_hits']:3d}/{s['restarts']:3d} = {s['restart_hit_rate']:.2f}   "
               f"per pass {s['pass_hits']:2d}/{s['passes']:2d} = {s['pass_recovery_rate']:.2f}   "

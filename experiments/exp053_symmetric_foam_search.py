@@ -49,8 +49,19 @@ def system_of(sg: int) -> str:
 N_LATTICE = {"triclinic": 5, "monoclinic": 3, "orthorhombic": 2, "tetragonal": 1, "hexagonal": 1, "cubic": 0}
 
 
+CLIP_LIMIT = 1.1   # log of the largest axis ratio the lattice parameters can reach: 1.1 is a ratio of 3 (the first census)
+
+
+def use_clip(limit: float) -> None:
+    """Set the axis-ratio range of every lattice parameter to exp(+-limit).  The first census (Results 105 and
+    the cubic extension) used 1.1, so no structure with an axis ratio beyond 3 : 1 (hexagonal C36 has 3.3,
+    mu 5.4) could be reached; census v2 uses 3.0 (ratios 1 : 20)."""
+    global CLIP_LIMIT
+    CLIP_LIMIT = float(limit)
+
+
 def _clip(x):
-    return 1.1 * np.tanh(np.asarray(x, float) / 1.1)
+    return CLIP_LIMIT * np.tanh(np.asarray(x, float) / CLIP_LIMIT)
 
 
 def build_box(system: str, th, volume: float):
@@ -732,10 +743,14 @@ def census_job(job):
     if f.exists():
         return json.loads(f.read_text())
     t0 = time.time()
+    clip = rep.get("clip", 1.1) if rep else 1.1
+    use_clip(clip)
+    prescreen_evals = rep.get("prescreen_evals", 250) if rep else 250
+    polish_above = rep.get("polish_above", 5.45) if rep else 5.45
     L = wyckoff_letters(sg)
     rng = np.random.default_rng(1_000_000 * sg + ci if rep is None else [rep["seed"], sg, ci])
     out = {"sg": sg, "seed": ci, "letters": [f"{L[i]['mult']}{L[i]['letter']}" for i in combo],
-           "restart_costs": []}
+           "restart_costs": [], "clip": clip}
     best = None
     try:
         for r in range(restarts):
@@ -751,7 +766,8 @@ def census_job(job):
             if theta is None:
                 out["restart_costs"].append(None)
                 continue
-            res = optimise(spec, theta, maxfev, prescreen=(250, prescreen), polish_above=5.45)
+            res = optimise(spec, theta, maxfev, prescreen=(prescreen_evals, prescreen) if prescreen_evals else None,
+                           polish_above=polish_above)
             if res is None:
                 continue
             th, val, ev = res
@@ -776,21 +792,42 @@ def census_job(job):
 
 
 
-def census_summary(kmax=3, nprim_max=16):
-    """Coverage of the cached census: combinations expected, done, infeasible; cost bands; hit rates of the
-    known structures in their home groups."""
+def at_old_clip(rec, limit=1.1):
+    """True if a record's best lattice has an axis ratio at the edge of the range census v1 allowed (ratio 3 : 1 at
+    ``limit`` = 1.1): the structure may continue to improve beyond it."""
+    if rec is None or "theta" not in rec or "system" not in rec:
+        return False
+    nl = N_LATTICE[rec["system"]]
+    if nl == 0:
+        return False
+    th = np.asarray(rec["theta"][:nl], float)
+    ratios = th[:2] if rec["system"] in ("monoclinic", "triclinic") else th
+    return bool((np.abs(limit * np.tanh(ratios / limit)) > 0.9 * limit).any())
+
+
+def census_summary(kmax=3, nprim_max=16, tag=None, groups=None, beyond=None):
+    """Coverage of a cached census (the first pass, or raw/exp053<tag>): combinations expected, done,
+    infeasible; cost bands; hit rates of the known structures in their home groups.  ``groups`` and
+    ``beyond`` = (K, NPRIM) restrict the expectation to the region the pass was asked to cover."""
     import collections
-    expected = {sg: len(orbit_combos(sg, kmax, nprim_max)) for sg in range(1, 231)}
-    recs = [json.loads(f.read_text()) for f in sorted(RAWE.glob("sg*.json"))]
+    groups = list(groups) if groups else list(range(1, 231))
+    directory = RAWE if tag is None else RESULTS_DIR / "raw" / f"exp053{tag}"
+    expected = {}
+    for sg in groups:
+        skip = set(orbit_combos(sg, *beyond)) if beyond else set()
+        expected[sg] = sum(1 for c in orbit_combos(sg, kmax, nprim_max) if c not in skip)
+    recs = [json.loads(f.read_text()) for f in sorted(directory.glob("sg*.json"))]
     out = {"combinations_expected": sum(expected.values()), "combinations_done": len(recs),
-           "groups_expected": 230, "groups_with_results": len({r["sg"] for r in recs})}
+           "groups_expected": len(groups), "groups_with_results": len({r["sg"] for r in recs})}
     ok = [r for r in recs if "cost" in r and r.get("volume_error", 1) < 1e-7]
     out["with_a_valid_structure"] = len(ok)
     out["no_valid_start_or_solution"] = sum(1 for r in recs if "cost" not in r and "error" not in r)
     out["errors"] = sum(1 for r in recs if "error" in r)
     out["by_orbits"] = {}
-    for k in (1, 2, 3):
+    for k in range(1, kmax + 1):
         rk = [r for r in recs if len(r["letters"]) == k]
+        if not rk:
+            continue
         ck = np.array([r["cost"] for r in rk if "cost" in r])
         out["by_orbits"][str(k)] = {"combinations": len(rk), "valid": len(ck), "below_5.32": int((ck < 5.32).sum()),
                                     "below_5.40": int((ck < 5.40).sum()), "below_5.60": int((ck < 5.60).sum())}
@@ -809,10 +846,12 @@ def census_summary(kmax=3, nprim_max=16):
         for name in {h[0] for h in hits}}
     return out
 
-def replicate_report(tag, tol=1e-3):
-    """Compare a replicated census (other random seed, more start attempts) with the first pass, combination
-    by combination: where the two agree, where one found a lower minimum, where only one found a structure."""
+def replicate_report(tag, tol=1e-3, first_tag=None):
+    """Compare a replicated census (other random seed, more start attempts) with the first pass (or with the
+    pass raw/exp053<first_tag>), combination by combination: where the two agree, where one found a lower
+    minimum, where only one found a structure."""
     import collections
+    first_dir = RAWE if first_tag is None else RESULTS_DIR / "raw" / f"exp053{first_tag}"
     second = {}
     for p in (RESULTS_DIR / "raw" / f"exp053{tag}").glob("sg*.json"):
         r = json.loads(p.read_text())
@@ -824,7 +863,10 @@ def replicate_report(tag, tol=1e-3):
     rows = []
     pairs = []
     for (sg, ci), r2 in sorted(second.items()):
-        r1 = json.loads((RAWE / f"sg{sg:03d}_c{ci}.json").read_text())
+        f1 = first_dir / f"sg{sg:03d}_c{ci}.json"
+        if not f1.exists():
+            continue                                  # the other pass has not reached this combination
+        r1 = json.loads(f1.read_text())
         c1, c2 = cost_of(r1), cost_of(r2)
         pairs.append((c1, c2))
         if c1 is None and c2 is None:
@@ -860,7 +902,8 @@ def replicate_report(tag, tol=1e-3):
     low = collections.Counter(round(c2, 4) for _, c2 in pairs if c2 is not None and c2 < 5.32)
     newly = collections.Counter(round(c2, 4) for c1, c2 in pairs
                                 if c2 is not None and c2 < 5.32 and (c1 is None or c1 >= 5.32))
-    return {"tag": tag, "combinations": len(second), "tolerance": tol, "outcomes": dict(counts),
+    return {"tag": tag, "compared_with": first_tag or "first pass", "combinations": len(pairs), "tolerance": tol,
+            "outcomes": dict(counts),
             "capture_recapture": bands, "replicate_costs_below_5.32": dict(sorted(low.items())),
             "reached_below_5.32_only_by_replicate": dict(sorted(newly.items())),
             "replicate_better": rows[:60]}
@@ -967,10 +1010,20 @@ def main():
     ap.add_argument("--no-adaptive", action="store_true", help="always run all restarts (census)")
     ap.add_argument("--replicate", default=None, help="census again into raw/exp053<TAG> with another seed (see --only)")
     ap.add_argument("--rep-seed", type=int, default=1)
+    ap.add_argument("--clip", type=float, default=1.1,
+                    help="log of the largest axis ratio of the lattice (replicate): 1.1 = ratio 3, as in Result 105; 3.0 = census v2")
+    ap.add_argument("--prescreen-evals", type=int, default=250,
+                    help="evaluations of the short first run that abandons a start above --prescreen (0: none) (replicate)")
+    ap.add_argument("--polish-above", type=float, default=5.45,
+                    help="a start still above this cost after its first full run is not polished further (replicate)")
     ap.add_argument("--tries", type=int, default=40, help="start attempts per restart (replicate)")
-    ap.add_argument("--only", choices=["all", "infeasible", "k2", "k3sample"], default="all", help="which combinations a replicate covers")
-    ap.add_argument("--sample", type=int, default=3000, help="size of the k=3 sample (--only k3sample)")
+    ap.add_argument("--only", choices=["all", "infeasible", "k2", "k3sample", "trapped"], default="all",
+                    help="which combinations a replicate covers (trapped: the best lattice of the first pass or of a --compare-with pass "
+                         "had an axis ratio at the edge of the v1 range)")
+    ap.add_argument("--sample", type=int, default=3000, help="size of the random sample of combinations (--only k3sample, --only infeasible)")
     ap.add_argument("--census-compare", default=None, help="compare the replicate TAG with the first census pass")
+    ap.add_argument("--compare-with", default=None,
+                    help="the pass raw/exp053<TAG> instead of the first pass: for --census-compare, and for --replicate --only infeasible")
     ap.add_argument("--beyond", type=int, nargs=2, default=None, metavar=("K", "NPRIM"),
                     help="census only the combinations outside the finished region (at most K orbits, at most NPRIM cells)")
     ap.add_argument("--source-tag", default=None, help="--refine reads the census cache raw/exp053<TAG> as well")
@@ -980,13 +1033,14 @@ def main():
     ap.add_argument("--refine", action="store_true", help="stage 2: curved relaxation of the distinct low-cost structures")
     ap.add_argument("--threshold", type=float, default=5.315, help="flat cost below which a structure is relaxed")
     ap.add_argument("--max-cells", type=int, default=30)
-    ap.add_argument("--source", choices=["random", "census", "both"], default="random", help="which cached sweep --refine reads")
+    ap.add_argument("--source", choices=["random", "census", "both", "tag"], default="random",
+                    help="which cached sweep --refine reads (tag: only raw/exp053<--source-tag>, plus the tag in every other choice)")
     a = ap.parse_args()
     if a.figure:
         make_figure(a.figure)
         return
     if a.census_compare:
-        rep = replicate_report(a.census_compare)
+        rep = replicate_report(a.census_compare, first_tag=a.compare_with)
         (RESULTS_DIR / f"exp053_replicate_{a.census_compare}.json").write_text(json.dumps(rep, indent=1, default=float))
         print(json.dumps({k: v for k, v in rep.items() if k != "replicate_better"}, indent=1))
         for r in rep["replicate_better"][:25]:
@@ -994,11 +1048,24 @@ def main():
         return
     if a.census:
         first = {}
+        extra = []                                      # --only trapped: further passes whose records count too
         if a.replicate:
-            for pth in RAWE.glob("sg*.json"):
+            src = RAWE
+            if a.compare_with and a.only != "trapped":
+                src = RESULTS_DIR / "raw" / f"exp053{a.compare_with}"
+            elif a.compare_with:
+                extra = [RESULTS_DIR / "raw" / f"exp053{t}" for t in a.compare_with.split(",")]
+            for pth in src.glob("sg*.json"):
                 r0 = json.loads(pth.read_text())
                 first[(r0["sg"], r0["seed"])] = r0
-        rep = {"tag": a.replicate, "seed": a.rep_seed, "tries": a.tries} if a.replicate else None
+            trapped = {key for key, r0 in first.items() if at_old_clip(r0)}
+            for d in extra:
+                for pth in d.glob("sg*.json"):
+                    r0 = json.loads(pth.read_text())
+                    if at_old_clip(r0):
+                        trapped.add((r0["sg"], r0["seed"]))
+        rep = ({"tag": a.replicate, "seed": a.rep_seed, "tries": a.tries, "clip": a.clip,
+                "prescreen_evals": a.prescreen_evals, "polish_above": a.polish_above} if a.replicate else None)
         jobs = []
         for sg in a.groups:
             skip = set(orbit_combos(sg, *a.beyond)) if a.beyond else set()
@@ -1009,14 +1076,16 @@ def main():
                     r0 = first.get((sg, ci))
                     if a.only == "infeasible" and not (r0 is not None and "cost" not in r0 and "error" not in r0):
                         continue
+                    if a.only == "trapped" and (sg, ci) not in trapped:
+                        continue
                     if a.only == "k2" and len(combo) > 2:
                         continue
                     if a.only == "k3sample" and not (len(combo) == 3 and r0 is not None and "cost" in r0):
                         continue
                 jobs.append((sg, ci, combo, a.restarts, a.prescreen or 5.6, a.maxfev, not a.no_adaptive) + ((rep,) if rep else ()))
         np.random.default_rng(0).shuffle(jobs)        # partial runs then cover every group alike
-        if a.replicate and a.only == "k3sample":
-            jobs = jobs[:a.sample]
+        if a.replicate and a.only in ("k3sample", "infeasible"):
+            jobs = jobs[:a.sample]                    # the jobs were shuffled: a random sample
         print(len(jobs), "orbit combinations", flush=True)
         if a.workers > 1:
             from multiprocessing import Pool
@@ -1027,9 +1096,10 @@ def main():
         print("done", len(res))
         return
     if a.census_report:
-        rep = report(load_trials(RAWE), top=40)
-        rep["coverage"] = census_summary(a.kmax, a.nprim_max)
-        (RESULTS_DIR / "exp053_census_report.json").write_text(json.dumps(rep, indent=1, default=int))
+        rep = report(load_trials(RAWE if not a.source_tag else RESULTS_DIR / "raw" / f"exp053{a.source_tag}"), top=40)
+        rep["coverage"] = census_summary(a.kmax, a.nprim_max, a.source_tag, a.groups, a.beyond)
+        name = "exp053_census_report.json" if not a.source_tag else f"exp053_census_report_{a.source_tag}.json"
+        (RESULTS_DIR / name).write_text(json.dumps(rep, indent=1, default=int))
         print(json.dumps({k: v for k, v in rep.items() if k != "best"}, indent=1, default=int))
         for r in rep["best"]:
             print(f"sg {r['sg']:3d} c{r['seed']:<5d} cost {r['cost']:.5f} nprim {r['nprim']:.0f} mult {r['mult']} faces {r['faces']} {r['known'] or ''}")
@@ -1048,7 +1118,7 @@ def main():
             print(f"{k:6s} cells {v['cells']:3d} flat {v['flat_cost']:.5f} faces {v['faces']}")
         return
     if a.refine:
-        recs = (load_trials() if a.source != "census" else []) + (load_trials(RAWE) if a.source != "random" else [])
+        recs = (load_trials() if a.source in ("random", "both") else []) + (load_trials(RAWE) if a.source in ("census", "both") else [])
         if a.source_tag:
             recs += load_trials(RESULTS_DIR / "raw" / f"exp053{a.source_tag}")
         cands = [r for r in distinct(recs) if r["cost"] < a.threshold and r["nprim"] <= a.max_cells]
