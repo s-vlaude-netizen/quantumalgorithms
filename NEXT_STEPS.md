@@ -215,9 +215,9 @@ itself — is Weaire–Phelan (5.2883) optimal among all equal-volume partitions
    Wyckoff orbits with at most 16 cells per primitive cell in all 230 space groups (38,246),
    cells made exactly equal in volume as Laguerre cells, run twice with different seeds, then
    every distinct structure under flat cost 5.33 relaxed with curved faces. Nothing below
-   5.2883: Weaire–Phelan is first in the flat ranking too (5.29695; next Z, 5.31229). A second
-   pass finds about 6% of the cheap combinations that one pass missed (capture–recapture:
-   about 6 of 1,637 under 5.32 are missed by both). One 14-cell family (13- and 14-faced, four
+   5.2883: Weaire–Phelan is first in the flat ranking too (5.29695; next Z, 5.31229). One
+   pass finds about 94% of the combinations under flat cost 5.32; after two passes about 6 of
+   an estimated 1,637 remain undiscovered (capture–recapture). One 14-cell family (13- and 14-faced, four
    cell shapes) relaxes to 5.3035, below Kelvin and Z; it is very probably Gabbrielli's 2009
    counter-example (qualitative match only). Not covered: σ, μ, χ, C36, P and δ (more than
    three orbits or more than 16 cells) and topology changes. **Next**: the same census with
