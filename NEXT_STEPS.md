@@ -216,15 +216,29 @@ itself — is Weaire–Phelan (5.2883) optimal among all equal-volume partitions
    cells made exactly equal in volume as Laguerre cells, run twice with different seeds, then
    every distinct structure under flat cost 5.33 relaxed with curved faces. Nothing below
    5.2883: Weaire–Phelan is first in the flat ranking too (5.29695; next Z, 5.31229). One
-   pass finds about 94% of the combinations under flat cost 5.32; after two passes about 6 of
-   an estimated 1,637 remain undiscovered (capture–recapture). One 14-cell family (13- and 14-faced, four
-   cell shapes) relaxes to 5.3035, below Kelvin and Z; it is very probably Gabbrielli's 2009
-   counter-example (qualitative match only). Not covered: σ, μ, χ, C36, P and δ (more than
-   three orbits or more than 16 cells) and topology changes. **Next**: the same census with
-   four and five orbits and up to 30 cells, cubic groups first (9,925 new combinations, running
-   as `--census --replicate c5 --kmax 5 --nprim-max 30 --beyond 3 16 --groups 195..230`), then
-   the hexagonal and trigonal groups at four orbits (20,471) and the tetragonal groups at four
-   orbits (48,962); σ (P4₂/mnm, five orbits, 30 cells) is the calibration. Run each pass twice.
+   14-cell family (13- and 14-faced, four cell shapes) relaxes to 5.3035, below Kelvin and Z;
+   it is very probably Gabbrielli's 2009 counter-example (qualitative match only).
+   **Result 106 (19 Dec): the census had a flaw, found by calibrating it on the Frank–Kasper
+   phases.** Lattice parameters were squashed to axis ratios between 1/3 and 3, so μ (c/a 5.4)
+   and C36 (3.3) were unreachable (0 hits in 202 restarts; with ratios to 20 : 1: C36 0.69 per
+   restart, μ 0.17); 24% of the non-cubic best structures sat at that limit. Re-run (10,596
+   combinations + all 1,387 of groups 1–15, ratios to 20 : 1, angles 30°–150°): the first pass
+   had found 83%, not 94%, of the combinations under flat cost 5.32 (1,843 in the union, not
+   1,631); the re-run added 210 Kelvin and 2 Weaire–Phelan descriptions and no other
+   structure; nothing below Weaire–Phelan; the capture–recapture estimate of Result 105 is
+   withdrawn (passes with one limit share blind spots). Best-of-150 starts raise the hit rate
+   per restart but cost 2–7× more CPU per hit than plain restarts: the later tiers use plain
+   starts, up to eight restarts. **Running as Result 107** (chain in the session scratchpad;
+   relaunch the same commands after a container restart, caches resume):
+   `--census --kmax 4 --nprim-max 30 --beyond 3 16 --groups 143..194 --replicate h4b --only all
+   --rep-seed 22 --restarts 8 --clip 3.0 --workers 4` (20,471 hexagonal/trigonal combinations,
+   about 13 h), then the second cubic pass `--replicate c5b --kmax 5 ... --groups 195..230
+   --rep-seed 12 --restarts 8 --clip 3.0` (the first cubic pass, `c5`, found only Kelvin,
+   Weaire–Phelan, χ 5.32161 and the Laves phases below flat 5.33; nothing new). **After that**: tetragonal
+   groups at four orbits (48,962), orthorhombic (63,153), five orbits in the groups that host
+   Frank–Kasper phases (136, 166, 191, 194, 217, 62, 19), and the remaining non-cubic
+   three-orbit combinations with the wider range. σ is the calibration target (recall 0.41
+   per restart, 0.84 per four-restart pass); μ-like structures are found 0.17 per restart.
 
    A structure below 5.2883 after extrapolation would be a genuine result. The
    literature says many have tried. Report the search's coverage either way.
