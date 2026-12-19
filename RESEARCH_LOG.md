@@ -6919,10 +6919,12 @@ costs that occur only there (5.3277, 5.3284, 5.3310, 5.3332, 5.3519). So the sta
 below that depend on coverage ("one pass finds about 94%", "about 6 of an estimated 1,637
 remain undiscovered") hold for structures inside that range only: two passes with the same
 limit miss the same structures, so capture–recapture could not see them. The cubic groups
-(no lattice parameter) are not affected. The affected combinations are being run again with
-the range widened (Result 106); nothing in this result lowers Weaire–Phelan's rank so far, but
-the claim "no structure below Weaire–Phelan in this region" is not yet shown for the
-non-cubic groups until that run is in.
+(no lattice parameter) are not affected. The affected combinations were run again
+with the range widened (Result 106, 19 Dec): the first pass had found 83%, not 94%, of the
+combinations under flat cost 5.32 (1,843 in the union of all passes, not 1,631); the re-run
+added 210 descriptions of Kelvin and 2 of Weaire–Phelan and no other structure; nothing is
+below Weaire–Phelan. So the claim "no structure below Weaire–Phelan in this region" stands
+for the non-cubic groups within the new limits (axis ratio 20 : 1, angles 30°–150°).
 
 **The question.** Item 1 of the Kelvin list, done with symmetry instead of random starts,
 and with the coverage stated, including how much of the census a second pass would have
@@ -7107,7 +7109,8 @@ against five known foams, one rediscovery. It does not touch the open question b
 the statement that no crystal-symmetric foam with at most three Wyckoff orbits and 16 cells
 per primitive cell is below Weaire–Phelan, in either of two independent passes. The one
 concrete by-product is the coverage measure (capture–recapture by a second pass), which
-shows that a single census pass of this kind misses about 6% of the cheap combinations.
+shows that a single census pass of this kind misses some of the cheap combinations (about
+6% by this estimate; about 17% once the lattice range was widened, Result 106).
 
 `experiments/exp053_symmetric_foam_search.py`, `experiments/exp054_resolution_scan.py`,
 `tests/test_symmetric_foam_search.py`, `results/exp053_census_report.json`,
@@ -7115,3 +7118,154 @@ shows that a single census pass of this kind misses about 6% of the cheap combin
 `results/exp053_replicate_e2k2.json`, `results/exp053_replicate_e2k3.json`,
 `results/exp053_variant_sg159.json`, `results/exp054_scan_159_10.json`,
 `results/figures/exp053_census_flat_vs_curved.png`.
+
+
+### Result 106 — calibrating the census on the Frank–Kasper phases finds a flaw in it (axis ratios beyond 3 : 1 were out of reach); the corrected re-run adds 212 descriptions of Kelvin and Weaire–Phelan and nothing else
+
+**In plain words.** Result 105 could not say whether its optimiser would find a structure
+like σ, μ or the Laves phases if one were there, because those need more than three
+orbits or more than 16 cells. This result tests it directly: take each known foam, give the
+optimiser the space group and the orbit types that describe it, start from random numbers,
+and count how often it reaches the known cost. Two of the structures, μ and the Laves
+phase C36, were never reached in 202 restarts. The cause was a limit in my code, not in the
+optimiser: the lattice parameters were squashed so that no axis ratio could exceed 3 : 1, and both
+phases need a hexagonal c/a above 3 (μ 5.4, C36 3.3). With the limit lifted to 20 : 1 both
+are found. About a quarter of the best structures of Result 105 outside the cubic groups sat
+at the old limit, so those 10,596 combinations, and all 1,387 of the triclinic and monoclinic
+groups, were run again. The first pass had found 83% of the combinations whose flat cost
+is below 5.32, not the 94% that Result 105 estimated from two passes with the same limit. The
+re-run adds 212 combinations under 5.32, 210 of them Kelvin and 2 Weaire–Phelan, and **no new
+structure**: the only structures under flat cost 5.3215 anywhere in the census are still
+Weaire–Phelan, Z, Kelvin and the 14-cell family. Nothing is below Weaire–Phelan.
+
+**The question.** Does the census find what it is looking for, and how much does it miss?
+Result 105 answered with capture–recapture between two passes. That count is only as good as
+the independence of the passes, and two passes of one optimiser with one range of lattice
+parameters share their blind spots.
+
+#### Built — `experiments/exp055_orbit_calibration.py`, `experiments/exp055_restart_efficiency.py`, 13 tests
+
+* **The calibration.** For bcc (Kelvin), A15, Z, C15, C14, μ, χ, C36 and σ the space group
+  and Wyckoff orbit letters are read from the Result 101 coordinates with spglib (C14 needs
+  a tolerance of 1e-4); the census's own job function runs the combination with random
+  starts and no stopping rule. It reports the share of restarts that end within 1e-4 of the
+  structure's flat cost (the hit rate), the recovery of simulated passes of four restarts with
+  the census's stopping rule, the best cost reached, and whether the face histogram matches. P
+  (Pnma, 12 orbits, 56 cells) and δ (14 orbits, 56 cells) were not attempted.
+* **Settings as options.** The axis-ratio limit (`--clip`, default still the old 1.1 so the
+  first pass can be reproduced), the monoclinic and triclinic angle range (`--angle`), the
+  prescreen (`--prescreen-evals`, `--polish-above`), the start (`--best-of N`: the cheapest of
+  N random starts; `--redraw`), and per-record storage of the settings. `--only trapped`
+  selects the combinations whose best record sits at the old limit, `--union` takes the best
+  cost per combination over several passes, `--refine --skip-refined` relaxes only
+  structures not relaxed before.
+
+#### Measured
+
+**The calibration** (about 128 restarts per structure and setting, in four jobs; hit = within 1e-4 of the
+flat cost of the known structure; "pass" = share of simulated four-restart passes that hit).
+
+| structure (orbits, cells) | old limit 3 : 1 | limit 20 : 1 | 20 : 1, start from best of 150 |
+|---|---|---|---|
+| bcc, A15, Z, C15 (1–2 orbits, ≤ 8 cells) | 1.00 | 1.00 | 1.00 |
+| C14 (3, 12) | 0.77 (pass 0.94) | 0.77 (0.94) | 1.00 (1.00) |
+| **μ** (5, 13) | **0 of 84** | 0.17 (0.34) | 0.23 (0.59) |
+| χ (4, 29) | 0.53 (0.91) | 0.53 (0.91) | 0.95 (1.00) |
+| **C36** (5, 24) | **0 of 118** | 0.69 (0.97) | 0.96 (1.00) |
+| σ (5, 30) | 0.33 (0.75) | 0.41 (0.84) | 0.76 (0.94) |
+
+(`results/exp055_calibration_v1.json`, `_v2.json`, `_v2_best150.json`.) The calibration also
+finds structures lower than the baselines built from the published coordinates: μ at flat 5.31847
+(builder 5.32296), σ 5.30133 (5.30296), χ 5.32161 (5.32448), Z 5.31229 (5.31296), which are the
+symmetric optima of the same orbits.
+
+**The flaw's size.** Of 35,948 valid first-pass best records in the non-cubic groups, 8,510
+(23.7%) have a lattice parameter at the edge of the allowed range (axis ratio of at least
+2.7, the limit being 3): orthorhombic 24.6%, tetragonal 22.7%, hexagonal and trigonal 25.1%,
+monoclinic 17.2%, triclinic 0.7% (the cubic groups have no lattice parameter). Costs 5.3277, 5.3284, 5.3310,
+5.3332 and 5.3519 occurred only at the boundary. In the monoclinic and triclinic groups
+257 of 1,243 monoclinic and 24 of 142 triclinic best records also had an angle at the
+edge of the old 55°–125° range.
+
+**The re-run** (`results/exp053_replicate_v2b.json`, `_v2c.json`, `exp053_union_v2.json`):
+* **v2b**: all 10,596 combinations (at most three orbits, at most 16 cells, groups 1–194)
+  whose best record in the first pass or either second pass sat at the old limit; limit 20 : 1,
+  best of 150 starts, four restarts. Against the first pass: lower in 6,768, the same within
+  1e-3 in 2,863, higher in 675; a structure only the re-run found: 264 (one only the first pass: 9).
+  Below flat 5.32: 443 combinations against 260 in the first pass. At the new limit, one record
+  of 10,570 (none of the 821 under 5.40).
+* **v2c**: every combination of groups 1–15 (1,387), angle range 30°–150°, otherwise the same.
+  Lower in 579, the same in 730, higher in 76. Below 5.32: 296 against 250.
+* **v2a**: the first 2,965 of the 10,596 with plain starts (a partial pass, kept in the union).
+* **Union over all passes** (38,246 combinations; v2b and v2c cover their own part only):
+
+| flat cost below | combinations in the union | first pass alone | v2b (its part) | v2c (its part) |
+|---|---|---|---|---|
+| 5.30 | 66 | 60 (0.91) | 4 of 4 | 3 of 3 |
+| **5.32** | **1,843** (was 1,631) | **1,531 (0.83)** | 443 of 482 (0.92) | 296 of 306 (0.97) |
+| 5.35 | 2,458 | 2,095 (0.85) | 632 of 679 | 338 of 355 |
+| 5.40 | 3,547 | 3,153 (0.89) | 821 of 897 | 457 of 465 |
+| 5.60 | 11,508 | 10,019 (0.87) | 3,088 of 3,225 | 859 of 881 |
+
+* **What the 212 added combinations are**: 210 at Kelvin's 5.3147 and 2 at Weaire–Phelan's
+  5.297 (orthorhombic 92, tetragonal 84, monoclinic 32, trigonal 4; none lost). The
+  structures under flat cost 5.3215 are Weaire–Phelan (66 combinations), Z (27), Kelvin (1,734) and
+  the 14-cell family (16), as before.
+* **Curved relaxation of the new structures** (`results/exp053_census_refined_v2.json`): 60 distinct
+  structures under flat cost 5.335 in the re-runs, 30 not relaxed in Result 105 (flat 5.3148 to
+  5.3349). Two failed (singular matrix), 4 gave an invalid mesh (extrapolated cost 1.7 to
+  3.8, vertices of valence 2 or 3; excluded as in Result 105), 24 relaxed: 2 to Kelvin
+  (5.3063), 1 to 5.3143 (the "new local structure" of Result 105), 21 to 5.3165–5.3221. None is below Kelvin
+  and all are far above Weaire–Phelan.
+
+**What a restart costs.** For the re-run I chose the start as the best of 150 random
+starts, because it raises the hit rate per restart. The cost was not measured against the
+gain until now: `results/exp055_restart_efficiency.json` (24 restarts per structure and setting,
+CPU time including the 150 starts):
+
+| CPU seconds per hit | best of 1 | best of 20 | best of 150 |
+|---|---|---|---|
+| μ | 15.1 | 32.3 | 111.4 |
+| σ | 12.5 | 16.2 | 31.2 |
+| χ | 6.7 | 6.3 | 20.7 |
+| C36 | 5.2 | 6.3 | 15.2 |
+
+A good start is no longer abandoned at the prescreen, so every restart runs to the end:
+plain restarts are 2 to 7 times cheaper per hit. v2b and v2c are valid, only about
+twice as expensive as they need to have been (8.8 s per combination against 4.5 s for plain
+starts on the first 46 combinations of v2b). The four-orbit tiers use plain starts and up to eight restarts.
+
+#### What this does not say
+
+* **Coverage after the correction is not known to the percent.** The 0.92 and 0.97 shares
+  are of the union, which includes the re-runs themselves; the capture–recapture of Result 105 is
+  not valid for the first pass (its blind spot is shared by the other first-limit passes). The
+  best evidence for the optimiser's recall is the calibration: a four-restart pass recovers
+  σ with probability 0.84 (0.94 with the best-of-150 start), χ 0.91, C36 0.97, C14 0.94, μ 0.34;
+  structures of the μ kind (five orbits, 13 cells, a trigonal group) are the
+  hardest and would be missed by a single pass about two times in three. Whether
+  the census would find an unknown structure of that kind cannot be measured.
+* **The new limits are limits too**: axis ratios to 20 : 1 and angles 30°–150° are wide
+  enough for every known foam, and almost no record sits at them (1 of 10,570), but a structure
+  needing more would still be missed.
+* **Everything of Result 105's "does not say" remains**: flat cost as a screen, at most three
+  orbits and 16 cells in the non-cubic groups, congruent cells per orbit, no topology changes.
+* **The first-pass numbers of Result 105 are corrected, not replaced**: 83% where it said 94%,
+  1,843 where it said 1,631. The ranking of structures is unchanged.
+
+#### Grading
+
+**D**: a calibration with a finding about the search itself (an unreachable region of its own
+making, found by testing on structures whose answer is known), a corrected coverage claim, and
+a re-run that confirms the list of structures under flat cost 5.3215. It does not touch the open
+question. The by-products are the calibration set (nine known structures with orbit
+combinations) and the cost-per-hit measurement, which decides the settings of the later tiers.
+Four-orbit hexagonal and trigonal groups and a second cubic pass are running as Result 107.
+
+`experiments/exp055_orbit_calibration.py`, `experiments/exp055_restart_efficiency.py`,
+`experiments/exp053_symmetric_foam_search.py` (options), `tests/test_orbit_calibration.py`,
+`tests/test_symmetric_foam_search.py`, `results/exp055_calibration_v1.json`,
+`results/exp055_calibration_v2.json`, `results/exp055_calibration_v2_best150.json`,
+`results/exp055_restart_efficiency.json`, `results/exp053_replicate_v2b.json`,
+`results/exp053_replicate_v2c.json`, `results/exp053_union_v2.json`,
+`results/exp053_census_refined_v2.json`, `results/exp053_census_report_c5.json`.
