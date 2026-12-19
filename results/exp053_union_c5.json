@@ -1,0 +1,85 @@
+{
+ "passes": {
+  "c5": {
+   "combinations": 9925,
+   "with_structure": 7339
+  },
+  "c5b": {
+   "combinations": 9925,
+   "with_structure": 7542
+  }
+ },
+ "combinations": 9925,
+ "with_structure": 7686,
+ "best_found_by": {
+  "c5": 5966,
+  "c5b": 1720
+ },
+ "bands": {
+  "below 5.3": {
+   "union": 2,
+   "c5": {
+    "combinations_run": 2,
+    "reached_band": 2,
+    "share": 1.0
+   },
+   "c5b": {
+    "combinations_run": 2,
+    "reached_band": 2,
+    "share": 1.0
+   }
+  },
+  "below 5.32": {
+   "union": 16,
+   "c5": {
+    "combinations_run": 16,
+    "reached_band": 16,
+    "share": 1.0
+   },
+   "c5b": {
+    "combinations_run": 16,
+    "reached_band": 16,
+    "share": 1.0
+   }
+  },
+  "below 5.35": {
+   "union": 39,
+   "c5": {
+    "combinations_run": 39,
+    "reached_band": 32,
+    "share": 0.821
+   },
+   "c5b": {
+    "combinations_run": 39,
+    "reached_band": 38,
+    "share": 0.974
+   }
+  },
+  "below 5.4": {
+   "union": 146,
+   "c5": {
+    "combinations_run": 146,
+    "reached_band": 125,
+    "share": 0.856
+   },
+   "c5b": {
+    "combinations_run": 146,
+    "reached_band": 126,
+    "share": 0.863
+   }
+  },
+  "below 5.6": {
+   "union": 1390,
+   "c5": {
+    "combinations_run": 1390,
+    "reached_band": 1269,
+    "share": 0.913
+   },
+   "c5b": {
+    "combinations_run": 1390,
+    "reached_band": 1292,
+    "share": 0.929
+   }
+  }
+ }
+}
