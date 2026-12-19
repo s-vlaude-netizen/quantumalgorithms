@@ -1104,6 +1104,9 @@ def main():
     ap.add_argument("--baseline", action="store_true", help="flat costs of the Frank-Kasper structures of Result 101")
     ap.add_argument("--refine", action="store_true", help="stage 2: curved relaxation of the distinct low-cost structures")
     ap.add_argument("--threshold", type=float, default=5.315, help="flat cost below which a structure is relaxed")
+    ap.add_argument("--skip-refined", default=None, metavar="JSONS",
+                    help="--refine leaves out structures whose screen cost appears in these refined result files (comma separated, in results/)")
+    ap.add_argument("--list-only", action="store_true", help="--refine only lists the structures it would relax")
     ap.add_argument("--max-cells", type=int, default=30)
     ap.add_argument("--source", choices=["random", "census", "both", "tag"], default="random",
                     help="which cached sweep --refine reads (tag: only raw/exp053<--source-tag>, plus the tag in every other choice)")
@@ -1201,6 +1204,15 @@ def main():
             recs += load_trials(RESULTS_DIR / "raw" / f"exp053{t}")
         cands = [r for r in distinct(recs) if r["cost"] < a.threshold and r["nprim"] <= a.max_cells]
         print(len(cands), "distinct structures below", a.threshold)
+        if a.skip_refined:                       # leave out structures an earlier refinement already relaxed (same screen cost)
+            done = [x["screen_cost"] for f in a.skip_refined.split(",")
+                    for x in json.loads((RESULTS_DIR / f).read_text())["relaxed"]]
+            cands = [r for r in cands if not any(abs(r["cost"] - c) < 3e-5 for c in done)]
+            print(len(cands), "of them with a screen cost not in", a.skip_refined)
+        if a.list_only:
+            for r in cands:
+                print(f"sg {r['sg']:3d} seed {r['seed']:5d} cost {r['cost']:.5f} nprim {r['nprim']:.0f} faces {r['faces']}")
+            return
         if a.workers > 1:
             from multiprocessing import Pool
             with Pool(a.workers) as pool:
