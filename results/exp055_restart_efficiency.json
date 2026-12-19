@@ -1,0 +1,110 @@
+{
+ "settings": {
+  "clip": 3.0,
+  "prescreen_evals": 250,
+  "prescreen": 5.6,
+  "polish_above": 5.45,
+  "maxfev": 700,
+  "tol": 0.0001,
+  "restarts": 24
+ },
+ "note": "19 Dec, 4 workers on a machine that was also running a census (CPU time is process time). Produced by the first version of experiments/exp055_restart_efficiency.py, which set the axis-ratio limit by replacing the clip function instead of calling use_clip(3.0); the logic is the same.",
+ "rows": {
+  "mu_b1": {
+   "restarts": 24,
+   "hits": 5,
+   "cpu_s": 75.4,
+   "cpu_per_restart": 3.14,
+   "cpu_per_hit": 15.1,
+   "above_5.5": 18
+  },
+  "mu_b20": {
+   "restarts": 24,
+   "hits": 5,
+   "cpu_s": 161.7,
+   "cpu_per_restart": 6.74,
+   "cpu_per_hit": 32.3,
+   "above_5.5": 13
+  },
+  "mu_b150": {
+   "restarts": 24,
+   "hits": 7,
+   "cpu_s": 780.0,
+   "cpu_per_restart": 32.5,
+   "cpu_per_hit": 111.4,
+   "above_5.5": 12
+  },
+  "sigma_b1": {
+   "restarts": 24,
+   "hits": 12,
+   "cpu_s": 149.5,
+   "cpu_per_restart": 6.23,
+   "cpu_per_hit": 12.5,
+   "above_5.5": 9
+  },
+  "sigma_b20": {
+   "restarts": 24,
+   "hits": 14,
+   "cpu_s": 226.9,
+   "cpu_per_restart": 9.46,
+   "cpu_per_hit": 16.2,
+   "above_5.5": 3
+  },
+  "sigma_b150": {
+   "restarts": 24,
+   "hits": 16,
+   "cpu_s": 498.8,
+   "cpu_per_restart": 20.78,
+   "cpu_per_hit": 31.2,
+   "above_5.5": 1
+  },
+  "chi_b1": {
+   "restarts": 24,
+   "hits": 13,
+   "cpu_s": 87.6,
+   "cpu_per_restart": 3.65,
+   "cpu_per_hit": 6.7,
+   "above_5.5": 3
+  },
+  "chi_b20": {
+   "restarts": 24,
+   "hits": 20,
+   "cpu_s": 126.7,
+   "cpu_per_restart": 5.28,
+   "cpu_per_hit": 6.3,
+   "above_5.5": 0
+  },
+  "chi_b150": {
+   "restarts": 24,
+   "hits": 24,
+   "cpu_s": 497.0,
+   "cpu_per_restart": 20.71,
+   "cpu_per_hit": 20.7,
+   "above_5.5": 0
+  },
+  "C36_b1": {
+   "restarts": 24,
+   "hits": 21,
+   "cpu_s": 108.2,
+   "cpu_per_restart": 4.51,
+   "cpu_per_hit": 5.2,
+   "above_5.5": 3
+  },
+  "C36_b20": {
+   "restarts": 24,
+   "hits": 23,
+   "cpu_s": 145.8,
+   "cpu_per_restart": 6.07,
+   "cpu_per_hit": 6.3,
+   "above_5.5": 0
+  },
+  "C36_b150": {
+   "restarts": 24,
+   "hits": 23,
+   "cpu_s": 348.8,
+   "cpu_per_restart": 14.53,
+   "cpu_per_hit": 15.2,
+   "above_5.5": 0
+  }
+ }
+}
