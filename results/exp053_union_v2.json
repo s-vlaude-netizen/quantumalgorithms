@@ -1,0 +1,236 @@
+{
+ "passes": {
+  "first": {
+   "combinations": 38246,
+   "with_structure": 37550
+  },
+  "e2i": {
+   "combinations": 491,
+   "with_structure": 253
+  },
+  "e2k2": {
+   "combinations": 9556,
+   "with_structure": 9525
+  },
+  "e2k3": {
+   "combinations": 28215,
+   "with_structure": 27861
+  },
+  "v2a": {
+   "combinations": 2965,
+   "with_structure": 2907
+  },
+  "v2b": {
+   "combinations": 10596,
+   "with_structure": 10570
+  },
+  "v2c": {
+   "combinations": 1387,
+   "with_structure": 1387
+  }
+ },
+ "combinations": 38246,
+ "with_structure": 37947,
+ "best_found_by": {
+  "e2k3": 5912,
+  "v2b": 6230,
+  "first": 23079,
+  "v2a": 1135,
+  "v2c": 516,
+  "e2k2": 1008,
+  "e2i": 67
+ },
+ "bands": {
+  "below 5.3": {
+   "union": 66,
+   "first": {
+    "combinations_run": 66,
+    "reached_band": 60,
+    "share": 0.909
+   },
+   "e2i": {
+    "combinations_run": 0,
+    "reached_band": 0,
+    "share": 0.0
+   },
+   "e2k2": {
+    "combinations_run": 8,
+    "reached_band": 8,
+    "share": 1.0
+   },
+   "e2k3": {
+    "combinations_run": 58,
+    "reached_band": 52,
+    "share": 0.897
+   },
+   "v2a": {
+    "combinations_run": 0,
+    "reached_band": 0,
+    "share": 0.0
+   },
+   "v2b": {
+    "combinations_run": 4,
+    "reached_band": 4,
+    "share": 1.0
+   },
+   "v2c": {
+    "combinations_run": 3,
+    "reached_band": 3,
+    "share": 1.0
+   }
+  },
+  "below 5.32": {
+   "union": 1843,
+   "first": {
+    "combinations_run": 1843,
+    "reached_band": 1531,
+    "share": 0.831
+   },
+   "e2i": {
+    "combinations_run": 0,
+    "reached_band": 0,
+    "share": 0.0
+   },
+   "e2k2": {
+    "combinations_run": 982,
+    "reached_band": 907,
+    "share": 0.924
+   },
+   "e2k3": {
+    "combinations_run": 861,
+    "reached_band": 632,
+    "share": 0.734
+   },
+   "v2a": {
+    "combinations_run": 133,
+    "reached_band": 120,
+    "share": 0.902
+   },
+   "v2b": {
+    "combinations_run": 482,
+    "reached_band": 443,
+    "share": 0.919
+   },
+   "v2c": {
+    "combinations_run": 306,
+    "reached_band": 296,
+    "share": 0.967
+   }
+  },
+  "below 5.35": {
+   "union": 2458,
+   "first": {
+    "combinations_run": 2458,
+    "reached_band": 2095,
+    "share": 0.852
+   },
+   "e2i": {
+    "combinations_run": 0,
+    "reached_band": 0,
+    "share": 0.0
+   },
+   "e2k2": {
+    "combinations_run": 1271,
+    "reached_band": 1176,
+    "share": 0.925
+   },
+   "e2k3": {
+    "combinations_run": 1187,
+    "reached_band": 912,
+    "share": 0.768
+   },
+   "v2a": {
+    "combinations_run": 189,
+    "reached_band": 163,
+    "share": 0.862
+   },
+   "v2b": {
+    "combinations_run": 679,
+    "reached_band": 632,
+    "share": 0.931
+   },
+   "v2c": {
+    "combinations_run": 355,
+    "reached_band": 338,
+    "share": 0.952
+   }
+  },
+  "below 5.4": {
+   "union": 3547,
+   "first": {
+    "combinations_run": 3547,
+    "reached_band": 3153,
+    "share": 0.889
+   },
+   "e2i": {
+    "combinations_run": 0,
+    "reached_band": 0,
+    "share": 0.0
+   },
+   "e2k2": {
+    "combinations_run": 1507,
+    "reached_band": 1416,
+    "share": 0.94
+   },
+   "e2k3": {
+    "combinations_run": 2040,
+    "reached_band": 1703,
+    "share": 0.835
+   },
+   "v2a": {
+    "combinations_run": 245,
+    "reached_band": 206,
+    "share": 0.841
+   },
+   "v2b": {
+    "combinations_run": 897,
+    "reached_band": 821,
+    "share": 0.915
+   },
+   "v2c": {
+    "combinations_run": 465,
+    "reached_band": 457,
+    "share": 0.983
+   }
+  },
+  "below 5.6": {
+   "union": 11508,
+   "first": {
+    "combinations_run": 11508,
+    "reached_band": 10019,
+    "share": 0.871
+   },
+   "e2i": {
+    "combinations_run": 13,
+    "reached_band": 0,
+    "share": 0.0
+   },
+   "e2k2": {
+    "combinations_run": 3154,
+    "reached_band": 2902,
+    "share": 0.92
+   },
+   "e2k3": {
+    "combinations_run": 8341,
+    "reached_band": 7139,
+    "share": 0.856
+   },
+   "v2a": {
+    "combinations_run": 890,
+    "reached_band": 724,
+    "share": 0.813
+   },
+   "v2b": {
+    "combinations_run": 3225,
+    "reached_band": 3088,
+    "share": 0.958
+   },
+   "v2c": {
+    "combinations_run": 881,
+    "reached_band": 859,
+    "share": 0.975
+   }
+  }
+ },
+ "passes_note": "first = exp053e (first census pass); e2i, e2k2, e2k3 = second passes of Result 105 (clip 1.1); v2a (partial), v2b, v2c = re-runs with axis ratios to 20:1 and best-of-150 starts (v2c: angles 60 deg)"
+}
