@@ -228,17 +228,22 @@ itself — is Weaire–Phelan (5.2883) optimal among all equal-volume partitions
    structure; nothing below Weaire–Phelan; the capture–recapture estimate of Result 105 is
    withdrawn (passes with one limit share blind spots). Best-of-150 starts raise the hit rate
    per restart but cost 2–7× more CPU per hit than plain restarts: the later tiers use plain
-   starts, up to eight restarts. **Running as Result 107** (chain in the session scratchpad;
-   relaunch the same commands after a container restart, caches resume):
-   `--census --kmax 4 --nprim-max 30 --beyond 3 16 --groups 143..194 --replicate h4b --only all
-   --rep-seed 22 --restarts 8 --clip 3.0 --workers 4` (20,471 hexagonal/trigonal combinations,
-   about 13 h), then the second cubic pass `--replicate c5b --kmax 5 ... --groups 195..230
-   --rep-seed 12 --restarts 8 --clip 3.0` (the first cubic pass, `c5`, found only Kelvin,
-   Weaire–Phelan, χ 5.32161 and the Laves phases below flat 5.33; nothing new). **After that**: tetragonal
-   groups at four orbits (48,962), orthorhombic (63,153), five orbits in the groups that host
-   Frank–Kasper phases (136, 166, 191, 194, 217, 62, 19), and the remaining non-cubic
-   three-orbit combinations with the wider range. σ is the calibration target (recall 0.41
-   per restart, 0.84 per four-restart pass); μ-like structures are found 0.17 per restart.
+   starts, up to eight restarts.
+   **Result 107 (20 Dec): four orbits in the trigonal and hexagonal groups, second cubic pass.**
+   20,471 combinations (groups 143–194, at most four orbits, 30 cells, ratios to 20 : 1, plain
+   starts, ≤ 8 restarts, 49 CPU hours) and the 9,925 cubic combinations again. Below flat 5.32 the
+   hexagonal/trigonal region holds 79 combinations, all known: Weaire–Phelan 2, Z 33, Kelvin 37,
+   14-cell family 7. The cubic pass agrees with the first on all 16 combinations below 5.32.
+   New structures (flat 5.3256–5.3330) relax to 5.3132–5.3216, above Kelvin. Nothing below
+   Weaire–Phelan. **Running as Result 108** (chain `chain5.sh` in the session scratchpad; relaunch
+   the same commands after a container restart, caches resume): tetragonal groups 75–142,
+   `--census --kmax 4 --nprim-max 30 --beyond 3 16 --groups 75..142 --replicate t4 --only all
+   --rep-seed 32 --restarts 8 --tries 40 --clip 3.0 --workers 4` (48,962 combinations, about
+   35 h at 23 per minute), then orthorhombic groups 16–74 (`--replicate o4 --rep-seed 42`,
+   63,153 combinations). **After that**: five orbits in the groups that host Frank–Kasper phases
+   (136, 166, 191, 194, 217, 62, 19), and the remaining non-cubic three-orbit combinations with
+   the wider range. σ is the calibration target (recall 0.41 per restart, 0.84 per four-restart
+   pass); μ-like structures are found 0.17 per restart.
 
    A structure below 5.2883 after extrapolation would be a genuine result. The
    literature says many have tried. Report the search's coverage either way.

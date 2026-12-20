@@ -7260,7 +7260,7 @@ making, found by testing on structures whose answer is known), a corrected cover
 a re-run that confirms the list of structures under flat cost 5.3215. It does not touch the open
 question. The by-products are the calibration set (nine known structures with orbit
 combinations) and the cost-per-hit measurement, which decides the settings of the later tiers.
-Four-orbit hexagonal and trigonal groups and a second cubic pass are running as Result 107.
+Four-orbit hexagonal and trigonal groups and a second cubic pass follow in Result 107.
 
 `experiments/exp055_orbit_calibration.py`, `experiments/exp055_restart_efficiency.py`,
 `experiments/exp053_symmetric_foam_search.py` (options), `tests/test_orbit_calibration.py`,
@@ -7269,3 +7269,144 @@ Four-orbit hexagonal and trigonal groups and a second cubic pass are running as 
 `results/exp055_restart_efficiency.json`, `results/exp053_replicate_v2b.json`,
 `results/exp053_replicate_v2c.json`, `results/exp053_union_v2.json`,
 `results/exp053_census_refined_v2.json`, `results/exp053_census_report_c5.json`.
+
+### Result 107 — four Wyckoff orbits in the trigonal and hexagonal groups, and a second cubic pass: 30,396 more combinations, the same structures below flat cost 5.32, nothing below Weaire–Phelan
+
+**In plain words.** Results 105 and 106 stopped at three orbits and 16 cells outside the cubic
+groups. This result goes further where the Frank–Kasper-type phases of the hexagonal and
+trigonal families would sit: every combination of up to four Wyckoff orbits and up to 30
+cells per primitive cell in the space groups 143–194 that the earlier passes had not run
+(20,471 combinations, 49 CPU hours), and the cubic groups a second time with the corrected
+optimiser (9,925 combinations, 16 CPU hours). In the hexagonal and trigonal region 79
+combinations come out below flat cost 5.32, and all 79 are structures already known: Weaire–Phelan (2
+combinations, flat 5.29695), Z (33, 5.31229), Kelvin (37, 5.31474) and the 14-cell family (7,
+5.31505). The second cubic pass finds the same 16 combinations below 5.32 as the first
+(Weaire–Phelan 2, Kelvin 14) and agrees with it on every one of them. One structure that I had
+not met appears just above, at flat 5.32561 (cells with 14 faces only, 12 cells, group 164); relaxed with
+curved faces it ends at 5.3132, above Kelvin's 5.3063. The seven structures not relaxed before (eight relaxations,
+one structure appears in two groups) end between 5.3132 and 5.3216, none below Kelvin and none near
+Weaire–Phelan's 5.2883. **Nothing below
+Weaire–Phelan.**
+
+**The question.** Do the trigonal and hexagonal groups hide a structure with four orbits
+that the three-orbit passes could not describe, and does a second cubic pass, with the
+Result 106 optimiser, another seed and more restarts, change the cubic list?
+
+#### Built — nothing new in the code
+
+The census of Result 106 with its corrected settings (lattice axis ratios to 20 : 1, plain
+starts, at most eight restarts, stopped early once the two best costs agree within 1e-3):
+
+```
+exp053_symmetric_foam_search.py --census --kmax 4 --nprim-max 30 --beyond 3 16 --groups 143..194
+    --replicate h4b --only all --rep-seed 22 --restarts 8 --tries 40 --clip 3.0 --workers 4
+exp053_symmetric_foam_search.py --census --kmax 5 --nprim-max 30 --beyond 3 16 --groups 195..230
+    --replicate c5b --only all --rep-seed 12 --restarts 8 --tries 40 --clip 3.0 --workers 4
+```
+
+`--beyond 3 16` runs only the combinations outside "at most three orbits and 16 cells", which the
+first pass had done. The hexagonal and trigonal region is therefore new coverage, not a replicate; the cubic pass
+runs the same 9,925 combinations as the first cubic pass `c5` (at most five orbits, 30 cells).
+
+#### Measured
+
+**Hexagonal and trigonal groups 143–194** (`results/exp053_census_report_h4b.json`; 20,471
+combinations, 12 hours on four cores; 8.6 CPU seconds per combination):
+
+| orbits | combinations | with a cost | below 5.32 | below 5.40 | below 5.60 |
+|---|---|---|---|---|---|
+| 1 | 4 | 4 | 0 | 0 | 0 |
+| 2 | 194 | 194 | 0 | 7 | 39 |
+| 3 | 2,024 | 1,981 | 3 | 86 | 457 |
+| 4 | 18,249 | 17,213 | 76 | 717 | 4,056 |
+| all | 20,471 | 19,392 | **79** | 810 | 4,552 |
+
+1,079 combinations had no valid start or solution (the cells cannot be made equal in volume, or
+no start was admissible); 304 more reached a cost but not equal volume and are not counted as
+structures (19,088 structures). Restarts used: 2 in 4,139 combinations, 3 in 6,874, 4 in 2,456,
+5 to 7 in 2,930, all 8 in 4,072.
+
+The distinct flat costs below 5.335, with the number of combinations that reach them:
+
+| flat cost | combinations | what it is |
+|---|---|---|
+| 5.29695 | 2 | Weaire–Phelan (groups 146 and 165, 8 and 24 cells) |
+| 5.31229 | 33 | Z |
+| 5.31474 | 37 | Kelvin |
+| 5.31505 | 7 | the 14-cell family of Result 105 |
+| **5.32561** | 4 | 14-faced cells only, 12 cells in group 164 (24 in the supercell description of group 165) |
+| 5.32669 | 1 | 27 cells, faces 15, 15, 12, 12 |
+| 5.32790 | 5 | Laves C14 |
+| 5.33089 | 3 | 26 cells |
+| 5.33111, 5.33494 | 6, 31 | flat costs of structures relaxed in Results 105 and 106 |
+
+Of the 41 distinct structures below 5.335 in this pass, 36 had the flat cost of a structure relaxed
+earlier (matched to 3e-5) and 5 were new. Known structures were found at these rates per
+restart: Z 0.77, A15 0.67, Laves 0.56, Kelvin 0.53 (a Kelvin description with four orbits and many
+cells is a harder target than the one-orbit bcc). Of the 79 combinations under 5.32, 71 were reached by two or more
+restarts and 8 by one (all Z or Kelvin).
+
+**The second cubic pass against the first** (`results/exp053_replicate_c5b.json`,
+`exp053_census_report_c5b.json`, `exp053_union_c5.json`): 9,925 combinations, first pass `c5`
+five restarts with the Result 105 optimiser, second pass `c5b` eight restarts, another seed. Cubic
+groups have no free axis ratio, so the lattice limit of Result 106 does not touch them.
+
+| flat cost below | first pass | second pass | both | union | Lincoln–Petersen estimate |
+|---|---|---|---|---|---|
+| 5.30 | 2 | 2 | 2 | 2 | 2.0 |
+| **5.32** | 16 | 16 | 16 | **16** | 16.0 |
+| 5.35 | 32 | 38 | 31 | 39 | 39.2 |
+| 5.40 | 125 | 126 | 105 | 146 | 150 |
+| 5.60 | 1,269 | 1,292 | 1,171 | 1,390 | 1,400 |
+
+Combination by combination: the same within 1e-3 in 5,537; the second pass lower in 926; the first
+lower in 732; a structure only the second pass found in 347 (only the first: 144); none in either pass
+in 2,239 (22.6%, the cubic orbits often cannot be made equal in volume at all). The structures below flat 5.335 are
+Weaire–Phelan (2 combinations), Kelvin (14), χ (5.32161, 2), the Laves phases (5.32790, 8), and two
+two structures not met before: 5.33253 (3 combinations, 20 cells) and 5.33302 (1, 26 cells). The second pass
+finds Kelvin at 0.97 of its restarts, A15 at 1.00, χ at 0.67 and Laves at 0.52.
+The capture–recapture estimate is only as independent as the two passes, which share a model
+(Laguerre cells, one weight per orbit) and an optimiser family; read it as a repeatability check.
+
+**Curved relaxation of the structures not relaxed before** (eight relaxations) (`results/exp053_census_refined_v3.json`, mesh levels
+extrapolated as in Result 105; the ninth candidate, χ itself with 29 cells, was left out):
+
+| group, cells | flat cost | extrapolated curved cost | drop |
+|---|---|---|---|
+| 164 (12), 165 (24): the same structure | 5.32561 | 5.31324 | 0.0124 |
+| 198 (20) | 5.33253 | 5.31854 | 0.0140 |
+| 184 (26) | 5.33089 | 5.31931 | 0.0116 |
+| 177 (26) | 5.33089 | 5.31961 | 0.0113 |
+| 213 (20) | 5.33253 | 5.32083 | 0.0117 |
+| 197 (26) | 5.33302 | 5.32108 | 0.0119 |
+| 181 (27) | 5.32669 | 5.32164 | 0.0050 |
+
+None failed. The drops (0.005 to 0.014) are inside the range seen before (largest 0.0164, for P).
+
+#### What this does not say
+
+* **Four orbits only, in the trigonal and hexagonal groups.** C36 and μ need five orbits and sit in
+  groups 194 and 166; they are the target of a later tier, and σ (five orbits, tetragonal) of another. A
+  four-orbit structure as hard to reach as μ (0.17 of the restarts in the calibration of Result 106) would
+  have been missed in more than half of the passes; the known phases the pass can reach (Z, C14) were found.
+* **Combinations without an accepted structure** are 6.8% of the hexagonal and trigonal region
+  (1,383) and 24% of the cubic one (2,383 in the second pass, 2,239 in both passes); they were not
+  examined (most probably cells that cannot be made equal in volume with the free parameters of that
+  combination).
+* **The cubic pass repeats a method.** Its agreement with the first pass shows that the result does
+  not depend on seed, restart count or optimiser version; it cannot show that a structure
+  invisible to the method (one weight per orbit, congruent cells per orbit, no topology changes, flat
+  cost as the screen) does not exist.
+* **The 30-cell cap** excludes the larger Frank–Kasper phases (P and δ have 56 cells).
+* **Everything of Result 105's and 106's "does not say" remains.**
+
+#### Grading
+
+**D**: a negative search, 30,396 combinations in the groups where the known phases live, with every structure under
+flat cost 5.32 already known and the lowest structure not met before (flat 5.32561) ending
+above Kelvin after relaxation. It does not touch the open question. The tetragonal groups at four
+orbits (48,962 combinations) are running as Result 108, then the orthorhombic ones (63,153).
+
+`results/exp053_census_report_h4b.json`, `results/exp053_census_report_c5b.json`,
+`results/exp053_replicate_c5b.json`, `results/exp053_union_c5.json`,
+`results/exp053_census_refined_v3.json`, `experiments/exp053_symmetric_foam_search.py`.
