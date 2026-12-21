@@ -7558,10 +7558,15 @@ level 1; 13 types): best type 5.304498 at level 1, against 5.301843 here. That t
 (8 quadrilaterals, 68 pentagons, 20 hexagons) and four classes of cells: 4 × [4²5⁸6⁴], 4 × [4¹5¹⁰6²],
 4 × [4¹5¹⁰6³] and 2 × [5¹²6²], where [4²5⁸6⁴] is a cell with two quadrilateral, eight pentagonal and
 four hexagonal faces. The three classes of the 24-cell foam are [4²5⁸6⁴], [4¹5¹⁰6²] and [5¹²6²]:
-**three of the four cell classes of the 14-cell family**, with the same flat costs to 0.0004 (5.31505 against
-5.31545). Face-count signatures are a coarse invariant (the adjacency of the cells was not compared),
-but the coincidence of three unusual classes makes it likely that the two structures belong to one
-family built from the same few cell shapes, as the Frank–Kasper phases do.
+**three of the four cell classes of the 14-cell family**, and the flat costs differ by 0.0004 (5.31505
+against 5.31545). The neighbourhoods of the classes are alike but not equal
+(`experiments/exp057_family_comparison.py`, `results/exp057_family_comparison.json`). In both foams a
+[4²5⁸6⁴] cell touches three cells of its own class through hexagons. A [5¹²6²] cell (the 14-faced cell of
+Weaire–Phelan) touches cells of its own class through both of its hexagons in the 14-cell family and through one
+in the 24-cell foam, where the other hexagon faces a [4¹5¹⁰6²] cell. The 14-cell family has a class
+[4¹5¹⁰6³] that is a [4¹5¹⁰6²] cell with one more hexagon, and the 24-cell foam has none. So the two are
+structures built of related cells, not one structure; nothing here says whether more structures of
+this kind exist.
 
 | structure (same pipeline) | extrapolated curved cost |
 |---|---|
@@ -7595,7 +7600,8 @@ family built from the same few cell shapes, as the Frank–Kasper phases do.
 * **Four orbits, tetragonal groups only; 5.8% of the combinations without a valid start;**
   σ itself needs five orbits and sits in this region (group 136), so the census at four orbits cannot
   reach it. Everything of Result 105's, 106's and 107's "does not say" remains.
-* **The face-count coincidence with the 14-cell family** is a coarse invariant (see above).
+* **The relation to the 14-cell family** is a likeness of face counts and of some neighbourhoods
+  (see above); it does not show a common family or a way to build other members.
 
 #### Grading
 
@@ -7607,4 +7613,5 @@ above Weaire–Phelan. The orthorhombic groups at four orbits (63,153 combinatio
 `results/exp053_census_report_t4.json`, `results/exp053_census_refined_v4.json`,
 `results/exp054_scan_t4_94_110.json`, `results/exp054_finer_t4_94_110.json`,
 `results/exp056_p42mbc_24cell_record.json`, `results/exp056_vertex_resolutions.json`,
-`experiments/exp053_symmetric_foam_search.py`, `experiments/exp054_resolution_scan.py`.
+`results/exp057_family_comparison.json`, `experiments/exp053_symmetric_foam_search.py`,
+`experiments/exp054_resolution_scan.py`, `experiments/exp057_family_comparison.py`.

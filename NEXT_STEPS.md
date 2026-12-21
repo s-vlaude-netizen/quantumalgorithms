@@ -243,8 +243,8 @@ itself — is Weaire–Phelan (5.2883) optimal among all equal-volume partitions
    vertices into 7 combinatorial types; the lowest relaxes to 5.3009 ± 0.0001 (mesh levels 1–3:
    5.301843, 5.301077, 5.300962), below Kelvin (5.30626) and the 14-cell family (5.3035; same
    protocol, level 1: 5.301843 against 5.304498), above σ (5.29420) and Weaire–Phelan (5.28834).
-   Three of its cell classes by face-count signature are three of the four of the 14-cell family:
-   probably one family of foams. Five other new structures (flat 5.3312–5.3343) relax to
+   Three of its cell classes by face-count signature are three of the four of the 14-cell family,
+   with similar but not equal neighbourhoods (`exp057_family_comparison.py`). Five other new structures (flat 5.3312–5.3343) relax to
    5.3163–5.3211. Nothing below Weaire–Phelan. Novelty of the 24-cell structure not established
    (Gabbrielli 2009: numbers not available). **Running as Result 109** (chain `chain5.sh` in the
    session scratchpad; relaunch the same command after a container restart, caches resume):
@@ -257,9 +257,9 @@ itself — is Weaire–Phelan (5.2883) optimal among all equal-volume partitions
    **After that**: five orbits in the groups that host Frank–Kasper phases (136, 166, 191, 194,
    217, 62, 19) and the remaining non-cubic three-orbit combinations with the wider range. σ is
    the calibration target (recall 0.41 per restart, 0.84 per four-restart pass); μ-like
-   structures are found 0.17 per restart. **Open from Result 108**: (a) compare the cell adjacency
-   of the 24-cell structure and the 14-cell family (are they polytypes of one family? then build
-   the other stackings of the classes [4²5⁸6⁴], [4¹5¹⁰6²], [4¹5¹⁰6³], [5¹²6²]); (b) a relaxer that
+   structures are found 0.17 per restart. **Open from Result 108**: (a) the 24-cell structure and the
+   14-cell family have related cells (face counts of three classes equal, neighbourhoods alike
+   but not equal); whether they are members of one family with more members is open; (b) a relaxer that
    changes topology (T1) to see whether the resolved foam is a local minimum beyond the 7 types;
    (c) shake the 24-cell structure in a doubled cell (stability); (d) Gabbrielli's numbers (cells
    per period, area) from the paper to settle the novelty.
