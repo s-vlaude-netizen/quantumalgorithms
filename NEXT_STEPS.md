@@ -235,15 +235,34 @@ itself — is Weaire–Phelan (5.2883) optimal among all equal-volume partitions
    hexagonal/trigonal region holds 79 combinations, all known: Weaire–Phelan 2, Z 33, Kelvin 37,
    14-cell family 7. The cubic pass agrees with the first on all 16 combinations below 5.32.
    New structures (flat 5.3256–5.3330) relax to 5.3132–5.3216, above Kelvin. Nothing below
-   Weaire–Phelan. **Running as Result 108** (chain `chain5.sh` in the session scratchpad; relaunch
-   the same commands after a container restart, caches resume): tetragonal groups 75–142,
-   `--census --kmax 4 --nprim-max 30 --beyond 3 16 --groups 75..142 --replicate t4 --only all
-   --rep-seed 32 --restarts 8 --tries 40 --clip 3.0 --workers 4` (48,962 combinations, about
-   35 h at 23 per minute), then orthorhombic groups 16–74 (`--replicate o4 --rep-seed 42`,
-   63,153 combinations). **After that**: five orbits in the groups that host Frank–Kasper phases
-   (136, 166, 191, 194, 217, 62, 19), and the remaining non-cubic three-orbit combinations with
-   the wider range. σ is the calibration target (recall 0.41 per restart, 0.84 per four-restart
-   pass); μ-like structures are found 0.17 per restart.
+   Weaire–Phelan.
+   **Result 108 (21 Dec): the tetragonal groups at four orbits** (groups 75–142, 48,962 combinations,
+   106 CPU hours). Below flat 5.32: Weaire–Phelan 36 combinations, Kelvin 289, and one new 24-cell
+   structure (groups 94, 117, 135; flat 5.31545; 13- and 14-faced cells, 12 quadrilateral, 120
+   pentagonal and 32 hexagonal faces per 24 cells; eight five-cell vertices). 200 shakes open those
+   vertices into 7 combinatorial types; the lowest relaxes to 5.3009 ± 0.0001 (mesh levels 1–3:
+   5.301843, 5.301077, 5.300962), below Kelvin (5.30626) and the 14-cell family (5.3035; same
+   protocol, level 1: 5.301843 against 5.304498), above σ (5.29420) and Weaire–Phelan (5.28834).
+   Three of its cell classes by face-count signature are three of the four of the 14-cell family:
+   probably one family of foams. Five other new structures (flat 5.3312–5.3343) relax to
+   5.3163–5.3211. Nothing below Weaire–Phelan. Novelty of the 24-cell structure not established
+   (Gabbrielli 2009: numbers not available). **Running as Result 109** (chain `chain5.sh` in the
+   session scratchpad; relaunch the same command after a container restart, caches resume):
+   orthorhombic groups 16–74, `--census --kmax 4 --nprim-max 30 --beyond 3 16 --groups 16..74
+   --replicate o4 --only all --rep-seed 42 --restarts 8 --tries 40 --clip 3.0 --workers 4`
+   (63,153 combinations, roughly 60 h at 17 per minute); analyse it with `--census-report
+   --source-tag o4 ...`, `--refine --source tag --source-tag o4 --threshold 5.335 --max-cells 30
+   --skip-refined` the four earlier refined files `--out exp053_census_refined_v5.json`, then
+   `exp054_resolution_scan.py` on any new structure with five-cell vertices.
+   **After that**: five orbits in the groups that host Frank–Kasper phases (136, 166, 191, 194,
+   217, 62, 19) and the remaining non-cubic three-orbit combinations with the wider range. σ is
+   the calibration target (recall 0.41 per restart, 0.84 per four-restart pass); μ-like
+   structures are found 0.17 per restart. **Open from Result 108**: (a) compare the cell adjacency
+   of the 24-cell structure and the 14-cell family (are they polytypes of one family? then build
+   the other stackings of the classes [4²5⁸6⁴], [4¹5¹⁰6²], [4¹5¹⁰6³], [5¹²6²]); (b) a relaxer that
+   changes topology (T1) to see whether the resolved foam is a local minimum beyond the 7 types;
+   (c) shake the 24-cell structure in a doubled cell (stability); (d) Gabbrielli's numbers (cells
+   per period, area) from the paper to settle the novelty.
 
    A structure below 5.2883 after extrapolation would be a genuine result. The
    literature says many have tried. Report the search's coverage either way.

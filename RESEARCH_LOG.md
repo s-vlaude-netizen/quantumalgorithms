@@ -7410,3 +7410,201 @@ orbits (48,962 combinations) are running as Result 108, then the orthorhombic on
 `results/exp053_census_report_h4b.json`, `results/exp053_census_report_c5b.json`,
 `results/exp053_replicate_c5b.json`, `results/exp053_union_c5.json`,
 `results/exp053_census_refined_v3.json`, `experiments/exp053_symmetric_foam_search.py`.
+
+### Result 108 — the tetragonal groups at four orbits (48,962 combinations): nothing below Weaire–Phelan, and one new 24-cell structure that relaxes to 5.3009, below Kelvin and the 14-cell family
+
+**In plain words.** Results 105 to 107 left the tetragonal groups 75–142 at three orbits and 16
+cells. This result runs every combination of up to four Wyckoff orbits and up to 30 cells per
+primitive cell in those 68 groups that the earlier passes had not run (48,962 combinations,
+106 CPU hours, 26.5 hours on four cores). Below flat cost 5.32 it finds 328 combinations, and 325
+of them are known: Weaire–Phelan (36 combinations in 16 groups, flat 5.29695) and Kelvin (289 in
+62 groups, 5.31474). The other three are one structure I had not met: 24 cells, found in the
+groups 94, 117 and 135 as the same Laguerre diagram (box 3.4255 × 3.4255 × 2.0453), flat cost
+5.31545. It has cells with 13 and 14 faces only, faces with 4, 5 and 6 sides (12 quadrilaterals,
+120 pentagons and 32 hexagons per 24 cells) and eight vertices where five cells meet. Opening
+those vertices in the ways that 200 random shakes find gives 7 combinatorial types; the lowest
+relaxes with curved faces to **5.3009** (±0.0001; mesh levels 1 to 3: 5.301843, 5.301077,
+5.300962). That is 0.0054 below Kelvin (5.30626), 0.0026 below the 14-cell family of Result 105
+(5.3035, scanned with the same 200-shake protocol), 0.0067 above σ (5.29420) and 0.0126 above
+Weaire–Phelan (5.28834). The five other new structures (flat 5.3312–5.3343, 16 to 22 cells)
+relax to 5.3163–5.3211. **Nothing below Weaire–Phelan.**
+
+**The question.** Do the tetragonal groups hide a structure with up to four orbits that the
+three-orbit passes could not describe, and where do the lowest new ones end after relaxation?
+
+#### Built — a change to one script
+
+The census of Result 106 with its corrected settings, as in Result 107:
+
+```
+exp053_symmetric_foam_search.py --census --kmax 4 --nprim-max 30 --beyond 3 16 --groups 75..142
+    --replicate t4 --only all --rep-seed 32 --restarts 8 --tries 40 --clip 3.0 --workers 4
+exp053_symmetric_foam_search.py --refine --source tag --source-tag t4 --threshold 5.335 --max-cells 30
+    --skip-refined exp053_census_refined.json,exp053_census_refined_v2.json,exp053_census_refined_v3.json
+    --workers 2 --out exp053_census_refined_v4.json
+exp054_resolution_scan.py --record t4/94:110 --first 0 --last 200 --workers 2
+exp054_resolution_scan.py --record t4/94:110 --finer 5 --levels 1 2 --workers 2
+```
+
+`exp054_resolution_scan.py` (Result 105) now reads a census record of any pass, `--record t4/94:110`
+(raw/exp053t4/sg094_c110.json), or a record kept in `results/`, `--record
+results/exp056_p42mbc_24cell_record.json` (a copy of that file). It shakes the sites of the
+foam by Gaussian noise of 0.002 (cell volume 1) and builds the Laguerre diagram of each copy; that
+diagram is generic, so all its vertices are four-valent, and the noise decides how each vertex
+where five cells met is opened. It relaxes each copy at mesh level 1 and groups the copies by
+combinatorial type. The 24 first shaken copies (three amplitudes) and the
+level-3 run were made earlier with a first version of this scan, `exp056_vertex_resolutions.py`
+(commit eee5908, removed once `exp054_resolution_scan.py` could do the same);
+`results/exp056_vertex_resolutions.json` holds them.
+
+#### Measured
+
+**Tetragonal groups 75–142** (`results/exp053_census_report_t4.json`; 48,962 combinations in 26.5
+hours, 7.8 CPU seconds per combination):
+
+| orbits | combinations | with a cost | below 5.32 | below 5.40 | below 5.60 |
+|---|---|---|---|---|---|
+| 2 | 220 | 220 | 4 | 5 | 40 |
+| 3 | 3,470 | 3,443 | 26 | 74 | 682 |
+| 4 | 45,272 | 42,435 | 298 | 817 | 7,929 |
+| all | 48,962 | 46,098 | **328** | 896 | 8,651 |
+
+2,864 combinations had no valid start or solution (5.8%); 565 more reached a cost but not equal
+volume and are not counted (45,533 structures). Restarts used: 2 in 10,968 combinations, 3 in
+17,758, 4 in 5,684, 5 in 2,960, 6 in 1,898, 7 in 1,303, all 8 in 8,391. Of the 328 combinations
+below 5.32, 307 were reached by two or more restarts and 21 by one (all Kelvin). Per restart,
+the share reaching the best cost of the combination was 0.79 for Weaire–Phelan, 0.60 for Kelvin and
+0.35 for the new structure (6 of 17 restarts in its three descriptions).
+
+The distinct flat costs below 5.335, with the number of combinations that reach them:
+
+| flat cost | combinations | what it is |
+|---|---|---|
+| 5.29695 | 36 | Weaire–Phelan (16 groups) |
+| 5.31474, 5.31477 | 288, 1 | Kelvin (61 and 1 groups) |
+| **5.31545** | 3 | the 24-cell structure (groups 94, 117, 135; 24 cells; faces 13, 13, 13, 14) |
+| 5.32790 | 2 | Laves C14 (groups 96, 122) |
+| 5.33121 | 1 | 18 cells (group 88) |
+| 5.33200 | 6 | 18 cells (groups 94, 102, 113, 136) |
+| 5.33244 | 2 | 20 cells, relaxed in an earlier result |
+| 5.33249 | 6 | 18 cells (groups 86, 94, 114, 137) |
+| 5.33327 | 3 | 16 cells (groups 77, 82, 84) |
+| 5.33434 | 1 | 22 cells (group 114) |
+
+There are 32 distinct descriptions under 5.335 (same flat cost to 2e-5, face counts and cell
+count); seven had a flat cost not relaxed in Results 105 to 107: the 24-cell structure twice (groups
+94 and 135) and five others.
+
+**Curved relaxation of the seven** (`results/exp053_census_refined_v4.json`, mesh levels 1 and 2
+extrapolated as in Result 105; the structure of group 94 is the best of four shakes):
+
+| group, cells | flat cost | extrapolated curved cost | drop |
+|---|---|---|---|
+| 94 (24), also 117 and 135 | 5.31545 | 5.30172 (four shakes) | 0.0137 |
+| 86 (18) | 5.33249 | 5.31625 | 0.0162 |
+| 88 (18) | 5.33121 | 5.31655 | 0.0147 |
+| 77 (16) | 5.33327 | 5.31893 | 0.0143 |
+| 102 (18) | 5.33200 | 5.31995 | 0.0121 |
+| 114 (22) | 5.33434 | 5.32108 | 0.0133 |
+
+The relaxation of the second description of the 24-cell structure (group 135) stopped with a
+singular matrix; its first description (group 94) relaxed. None of the others is near Kelvin's
+5.30626 or below it; the drops (0.012 to 0.016) are inside the range of earlier results (largest
+0.0164, for P).
+
+**The 24-cell structure** (`results/exp056_p42mbc_24cell_record.json`, flat cost 5.31545).
+The three descriptions have the same box and the same cost. In group 94 (P4₂2₁2) the orbits are
+8g, 8g, 4f, 4e; in group 117 (P-4b2) 8i, 8i, 4h, 4g; in group 135 (P4₂/mbc) 8h, 8h, 8g. The weights
+of the 4f and 4e orbits agree to 3e-7, so the structure has three orbits of eight cells, with the
+symmetry of group 135. The Laguerre diagram has 132 vertices: 124 where four cells meet and 8
+where five cells meet. The five-cell vertices make the foam non-Plateau; each can be opened
+in more than one way, and every way is a different foam with its own cost.
+
+*200 shakes* (`results/exp054_scan_t4_94_110.json`, noise 0.002, mesh level 1; 198 of the 200
+copies had only four-valent vertices): seven combinatorial types.
+
+| type (seed of lowest copy) | copies | vertices | cells by face-count signature | level 1 | level 2 | extrapolated (1–2) |
+|---|---|---|---|---|---|---|
+| 1 (33) | 33 | 140 | 8 + 8 + 8 | 5.301843 | 5.301078 | **5.300823** |
+| 2 (113) | 87 | 140 | 8, 8, 4, 2, 2 | 5.302750 | 5.301977 | 5.301720 |
+| 3 (117) | 11 | 141 | 8, 8, 4, 1, 1, 1, 1 | 5.303281 | 5.302631 | 5.302415 |
+| 4 (23) | 43 | 140 | 8, 8, 4, 4 | 5.303672 | 5.302881 | 5.302618 |
+| 5 (156) | 19 | 141 | 8, 8, 2, 2, 1, 1, 1, 1 | 5.304144 | 5.303323 | 5.303049 |
+| 6 (171) | 3 | 142 | | 5.304523 | | |
+| 7 (18) | 2 | 142 | | 5.304883 | | |
+
+The order of the types at level 1 is the order at level 2 (types 6 and 7 were not relaxed further).
+Type 1 is the only one that keeps the three classes of eight cells; its cells are 8 with 14 faces
+(two quadrilaterals, eight pentagons, four hexagons), 8 with 13 faces (one quadrilateral, ten
+pentagons, two hexagons) and 8 with 14 faces (twelve pentagons, two hexagons). The 24 earlier
+shaken copies (amplitudes 0.001, 0.002, 0.005, seeds 4 to 11, levels 1 and 2) gave three of these
+types, with extrapolated values 5.3008 (3 copies), 5.3017 (9) and 5.3026 (12), set by the seed and
+not by the amplitude.
+
+*Three mesh levels of type 1* (amplitude 0.001, seed 7; one relaxation of 1,969 s at level 3):
+5.301843, 5.301077, 5.300962 (volume errors 1e-6 to 7e-6). The differences fall by 6.7 from one
+level to the next, not by 4, so the h² extrapolation of the pipeline overshoots a little: levels
+1 and 2 give 5.30082, levels 2 and 3 with h² give 5.30092, and levels 2 and 3 with the observed
+ratio 6.7 give 5.30094. I quote **5.3009 ± 0.0001**. The 14-cell family has the same behaviour
+(levels 5.304498, 5.303643, 5.303516; ratio 6.7; 5.3035 with the observed ratio). The relaxed box
+is 3.434 × 3.435 × 2.035 (c/a 0.59, flat 0.60).
+
+*The resolved foam* (type 1): 140 vertices, 280 edges, 164 faces, 24 cells (Euler characteristic
+140 − 280 + 164 − 24 = 0); faces: 12 quadrilaterals, 120 pentagons, 32 hexagons (mean 5.12 sides);
+cells: 8 with 13 faces and 16 with 14. It is not Frank–Kasper (no 12-faced cells, quadrilateral faces).
+
+*The same protocol on the 14-cell family* (record 159:10 of Result 105, 200 shakes, noise 0.002,
+level 1; 13 types): best type 5.304498 at level 1, against 5.301843 here. That type has 96 faces
+(8 quadrilaterals, 68 pentagons, 20 hexagons) and four classes of cells: 4 × [4²5⁸6⁴], 4 × [4¹5¹⁰6²],
+4 × [4¹5¹⁰6³] and 2 × [5¹²6²], where [4²5⁸6⁴] is a cell with two quadrilateral, eight pentagonal and
+four hexagonal faces. The three classes of the 24-cell foam are [4²5⁸6⁴], [4¹5¹⁰6²] and [5¹²6²]:
+**three of the four cell classes of the 14-cell family**, with the same flat costs to 0.0004 (5.31505 against
+5.31545). Face-count signatures are a coarse invariant (the adjacency of the cells was not compared),
+but the coincidence of three unusual classes makes it likely that the two structures belong to one
+family built from the same few cell shapes, as the Frank–Kasper phases do.
+
+| structure (same pipeline) | extrapolated curved cost |
+|---|---|
+| Weaire–Phelan | 5.28834 |
+| σ | 5.29420 |
+| **24-cell structure** | **5.3009** |
+| 14-cell family | 5.3035 |
+| P | 5.30397 |
+| Kelvin | 5.30626 |
+| Z | 5.30669 |
+
+#### What this does not say
+
+* **Novelty.** Gabbrielli's counter-example to Kelvin's conjecture (Philosophical Magazine Letters
+  89, 2009, 483) is described, in the abstract and press coverage that I could read through a search
+  engine (not the paper), as a foam with quadrilateral, pentagonal and hexagonal faces, with cells
+  of 13 and 14 faces, "four different shapes", lower area than Kelvin's and above Weaire–Phelan's.
+  The number of cells per period and the area were not available to me. The 14-cell family
+  fits (four classes of cells); so does the 24-cell structure except for the count of shapes (three in
+  its lowest resolution, up to eight in the others). Result 105's identification of the 14-cell
+  family with Gabbrielli's foam rested on the qualitative description alone and is no stronger than
+  that; the 24-cell structure is not excluded from the literature either.
+* **A local minimum among resolutions found by shaking.** The relaxer cannot change topology (no T1
+  moves). The 7 types are the ways of opening the eight five-cell vertices that 198 random shakes
+  reach; other topologies, and foams that are not a resolution of this Laguerre diagram, can lie
+  lower. The type found most often is not the lowest in general (type 2 has 87 copies, type 1 has 33).
+* **Extrapolation from three levels** with a convergence that is not h² (ratio 6.7): the quoted
+  ±0.0001 is the spread between three estimates, not a bound.
+* **Stability was not tested.** The shaken copies were in the primitive cell only; modes of
+  longer period (a doubled cell, as in Result 103) were not tried for this structure.
+* **Four orbits, tetragonal groups only; 5.8% of the combinations without a valid start;**
+  σ itself needs five orbits and sits in this region (group 136), so the census at four orbits cannot
+  reach it. Everything of Result 105's, 106's and 107's "does not say" remains.
+* **The face-count coincidence with the 14-cell family** is a coarse invariant (see above).
+
+#### Grading
+
+**D**: a negative search over 48,962 combinations, with the numerical by-product of a foam at
+5.3009 whose novelty I could not establish; among the structures I have computed it is the third
+lowest, after Weaire–Phelan and σ. It does not touch the open question, because it is 0.0126
+above Weaire–Phelan. The orthorhombic groups at four orbits (63,153 combinations) run as Result 109.
+
+`results/exp053_census_report_t4.json`, `results/exp053_census_refined_v4.json`,
+`results/exp054_scan_t4_94_110.json`, `results/exp054_finer_t4_94_110.json`,
+`results/exp056_p42mbc_24cell_record.json`, `results/exp056_vertex_resolutions.json`,
+`experiments/exp053_symmetric_foam_search.py`, `experiments/exp054_resolution_scan.py`.
