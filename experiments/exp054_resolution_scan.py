@@ -10,6 +10,9 @@ with --finer.
 
     python3 experiments/exp054_resolution_scan.py --record 159:10 --first 0 --last 200 --workers 4
     python3 experiments/exp054_resolution_scan.py --record 159:10 --finer 5 --levels 1 2 3
+
+A record of another census pass is named with its tag: ``--record t4/94:110`` reads raw/exp053t4/sg094_c110.json.
+A record kept in results/ is named by its path: ``--record results/exp056_p42mbc_24cell_record.json``.
 """
 import argparse
 import json
@@ -39,8 +42,25 @@ def signature(foam):
     return tuple(sorted(tuple(sorted(c)) for c in per_cell))
 
 
+def parse_spec(spec):
+    """``sg:index`` (the first census pass) or ``tag/sg:index`` (raw/exp053<tag>)."""
+    if spec.endswith(".json"):
+        rec = json.loads((ROOT / spec).read_text())
+        return "file", rec["sg"], rec["seed"]
+    tag, _, rest = spec.rpartition("/")
+    sg, ci = map(int, rest.split(":"))
+    return tag or None, sg, ci
+
+
 def load_record(spec):
-    sg, ci = map(int, spec.split(":"))
+    tag, sg, ci = parse_spec(spec)
+    if tag == "file":
+        return json.loads((ROOT / spec).read_text())
+    if tag:
+        f = ROOT / "results" / "raw" / f"exp053{tag}" / f"sg{sg:03d}_c{ci}.json"
+        if not f.exists():
+            raise SystemExit(f"census record {spec} not found")
+        return json.loads(f.read_text())
     for r in m.load_trials(m.RAWE):
         if r["sg"] == sg and r["seed"] == ci:
             return r
@@ -49,8 +69,8 @@ def load_record(spec):
 
 def shake_job(job):
     spec, seed, noise, levels = job
-    sg, ci = spec.split(":")
-    path = RAW / f"sg{int(sg):03d}_c{ci}_s{seed}_n{noise:g}_L{''.join(map(str, levels))}.json"
+    tag, sg, ci = parse_spec(spec)
+    path = RAW / f"{tag + '_' if tag else ''}sg{sg:03d}_c{ci}_s{seed}_n{noise:g}_L{''.join(map(str, levels))}.json"
     if path.exists():
         return json.loads(path.read_text())
     rec = load_record(spec)
@@ -97,7 +117,7 @@ def main():
     ap.add_argument("--finer", type=int, default=0, help="relax the best N types of an earlier scan at --levels")
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
-    tag = a.record.replace(":", "_")
+    tag = Path(a.record).stem if a.record.endswith(".json") else a.record.replace(":", "_").replace("/", "_")
     if a.finer:
         prev = json.loads((ROOT / "results" / f"exp054_scan_{tag}.json").read_text())
         seeds = [t["best_seed"] for t in prev["types"][:a.finer]]
