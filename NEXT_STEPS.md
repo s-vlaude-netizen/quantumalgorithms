@@ -262,7 +262,10 @@ itself — is Weaire–Phelan (5.2883) optimal among all equal-volume partitions
    but not equal); whether they are members of one family with more members is open; (b) a relaxer that
    changes topology (T1) to see whether the resolved foam is a local minimum beyond the 7 types;
    (c) shake the 24-cell structure in a doubled cell (stability); (d) Gabbrielli's numbers (cells
-   per period, area) from the paper to settle the novelty.
+   per period, area) from the paper to settle the novelty. Tried on 21 Dec: the Taylor & Francis,
+   Bath and Semantic Scholar pages answer 403 to the fetch tool, and the one press article that
+   loads (phys.org, 2 Sep 2009) says "four different shapes" and gives no numbers, so this needs a
+   person with access to the paper.
 
    A structure below 5.2883 after extrapolation would be a genuine result. The
    literature says many have tried. Report the search's coverage either way.
