@@ -1,0 +1,235 @@
+{
+ "relaxed": [
+  {
+   "sg": 94,
+   "seed": 110,
+   "screen_cost": 5.315450124664133,
+   "cells": 24,
+   "flat_cost_check": 5.315450124664133,
+   "vertex_cells": {
+    "4": 124,
+    "5": 8
+   },
+   "relaxed": [
+    {
+     "level": 1,
+     "cost": 5.302752932736654,
+     "volume_error": 4.925338634720333e-06
+    },
+    {
+     "level": 2,
+     "cost": 5.3019778145958,
+     "volume_error": 0.0001613703315007653
+    }
+   ],
+   "variants": [
+    {
+     "seed": 0,
+     "vertex_cells": {
+      "4": 140
+     },
+     "extrapolated": 5.301719441882182,
+     "relaxed": [
+      {
+       "level": 1,
+       "cost": 5.302752932736654,
+       "volume_error": 4.925338634720333e-06
+      },
+      {
+       "level": 2,
+       "cost": 5.3019778145958,
+       "volume_error": 0.0001613703315007653
+      }
+     ]
+    },
+    {
+     "seed": 1,
+     "vertex_cells": {
+      "4": 142
+     },
+     "extrapolated": 5.303888118684061,
+     "relaxed": [
+      {
+       "level": 1,
+       "cost": 5.3048925439709365,
+       "volume_error": 2.589451007040111e-05
+      },
+      {
+       "level": 2,
+       "cost": 5.30413922500578,
+       "volume_error": 0.00016267060768282438
+      }
+     ]
+    },
+    {
+     "seed": 2,
+     "vertex_cells": {
+      "4": 140
+     },
+     "extrapolated": 5.302617477458245,
+     "relaxed": [
+      {
+       "level": 1,
+       "cost": 5.303671961157779,
+       "volume_error": 6.343450330570377e-07
+      },
+      {
+       "level": 2,
+       "cost": 5.3028810983831285,
+       "volume_error": 4.8540476349501205e-06
+      }
+     ]
+    },
+    {
+     "seed": 3,
+     "vertex_cells": {
+      "4": 140
+     },
+     "extrapolated": 5.301777512117092,
+     "relaxed": [
+      {
+       "level": 1,
+       "cost": 5.3028142935361595,
+       "volume_error": 1.0636420608056696e-05
+      },
+      {
+       "level": 2,
+       "cost": 5.302036707471859,
+       "volume_error": 7.759069440393951e-06
+      }
+     ]
+    }
+   ],
+   "extrapolated": 5.301719441882182,
+   "seconds": 894.8
+  },
+  {
+   "sg": 86,
+   "seed": 120,
+   "screen_cost": 5.332490792502214,
+   "cells": 18,
+   "flat_cost_check": 5.332490792502213,
+   "vertex_cells": {
+    "4": 106
+   },
+   "relaxed": [
+    {
+     "level": 1,
+     "cost": 5.317760043177467,
+     "volume_error": 7.260035065170811e-05
+    },
+    {
+     "level": 2,
+     "cost": 5.316627358074098,
+     "volume_error": 1.2001077863699194e-06
+    }
+   ],
+   "extrapolated": 5.316249796372975,
+   "seconds": 159.2
+  },
+  {
+   "sg": 88,
+   "seed": 27,
+   "screen_cost": 5.331212833422023,
+   "cells": 18,
+   "flat_cost_check": 5.331212833422022,
+   "vertex_cells": {
+    "4": 106
+   },
+   "relaxed": [
+    {
+     "level": 1,
+     "cost": 5.318136796120778,
+     "volume_error": 5.106444246449904e-06
+    },
+    {
+     "level": 2,
+     "cost": 5.316943198478642,
+     "volume_error": 3.7686812746073883e-06
+    }
+   ],
+   "extrapolated": 5.316545332597929,
+   "seconds": 159.2
+  },
+  {
+   "sg": 77,
+   "seed": 34,
+   "screen_cost": 5.333271854390176,
+   "cells": 16,
+   "flat_cost_check": 5.333271854390179,
+   "vertex_cells": {
+    "4": 96
+   },
+   "relaxed": [
+    {
+     "level": 1,
+     "cost": 5.32122419135308,
+     "volume_error": 7.878276320205657e-08
+    },
+    {
+     "level": 2,
+     "cost": 5.319501425748292,
+     "volume_error": 6.402283503348372e-07
+    }
+   ],
+   "extrapolated": 5.318927170546696,
+   "seconds": 195.9
+  },
+  {
+   "sg": 102,
+   "seed": 45,
+   "screen_cost": 5.331999266489419,
+   "cells": 18,
+   "flat_cost_check": 5.3319992664894205,
+   "vertex_cells": {
+    "4": 108
+   },
+   "relaxed": [
+    {
+     "level": 1,
+     "cost": 5.322299647759843,
+     "volume_error": 1.4935031122931264e-06
+    },
+    {
+     "level": 2,
+     "cost": 5.3205395980886365,
+     "volume_error": 2.0470850805587304e-06
+    }
+   ],
+   "extrapolated": 5.319952914864901,
+   "seconds": 238.4
+  },
+  {
+   "sg": 114,
+   "seed": 50,
+   "screen_cost": 5.33434376084769,
+   "cells": 22,
+   "flat_cost_check": 5.334343760847691,
+   "vertex_cells": {
+    "4": 130
+   },
+   "relaxed": [
+    {
+     "level": 1,
+     "cost": 5.322781613260136,
+     "volume_error": 3.424664179352277e-06
+    },
+    {
+     "level": 2,
+     "cost": 5.3215063857978935,
+     "volume_error": 3.2250293290347898e-06
+    }
+   ],
+   "extrapolated": 5.321081309977146,
+   "seconds": 271.7
+  }
+ ],
+ "failed": [
+  {
+   "sg": 135,
+   "seed": 72,
+   "error": "LinAlgError('Singular matrix')",
+   "seconds": 0.0
+  }
+ ]
+}
