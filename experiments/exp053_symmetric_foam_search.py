@@ -559,12 +559,18 @@ def refine_job(rec):
     RAW2.mkdir(parents=True, exist_ok=True)
     f = RAW2 / f"sg{rec['sg']:03d}_{'c' if rec.get('census') else 's'}{rec['seed']}.json"
     if f.exists():
-        return json.loads(f.read_text())
+        old = json.loads(f.read_text())
+        # the name holds the group and the seed only, and census passes with other tags reuse the seeds
+        # (the index of the orbit combination): a stored result is used only if it was made for a
+        # structure with this screen cost; otherwise it is kept under another name
+        if "screen_cost" in old and abs(old["screen_cost"] - rec["cost"]) < 1e-9:
+            return old
+        f.rename(f.with_name(f"{f.stem}_screen{old.get('screen_cost', 0.0):.5f}.json"))
     t0 = time.time()
     try:
         out = refine(rec)
     except Exception as e:
-        out = {"sg": rec["sg"], "seed": rec["seed"], "error": repr(e)}
+        out = {"sg": rec["sg"], "seed": rec["seed"], "screen_cost": rec["cost"], "error": repr(e)}
     out["seconds"] = round(time.time() - t0, 1)
     f.write_text(json.dumps(out))
     return out

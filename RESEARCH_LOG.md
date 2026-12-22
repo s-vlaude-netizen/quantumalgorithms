@@ -7615,3 +7615,173 @@ above Weaire–Phelan. The orthorhombic groups at four orbits (63,153 combinatio
 `results/exp056_p42mbc_24cell_record.json`, `results/exp056_vertex_resolutions.json`,
 `results/exp057_family_comparison.json`, `experiments/exp053_symmetric_foam_search.py`,
 `experiments/exp054_resolution_scan.py`, `experiments/exp057_family_comparison.py`.
+
+
+### Result 109 — the orthorhombic groups at four orbits (63,153 combinations): nothing below Weaire–Phelan and nothing new below Kelvin; one 16-cell structure at flat cost 5.3112 is Weaire–Phelan in a distorted cell
+
+**In plain words.** The orthorhombic groups 16–74 were still at three orbits and 16 cells. This
+result runs every combination of up to four Wyckoff orbits and up to 30 cells per primitive cell
+in the 59 groups that the earlier passes had not run (63,153 combinations; 135 CPU hours, about
+34 hours on four cores). Below flat cost 5.32 it finds 564 combinations: Weaire–Phelan (16
+combinations in 3 groups, flat 5.29695), Z (52 in 12 groups, 5.31229), Kelvin (485 in 52 groups,
+5.31474 to 5.31492, and 6 more in doubled or distorted cells at 5.31495–5.31808), the 14-cell
+family of Result 105 (2, flat 5.31505), one 14-cell structure that relaxes to 5.3127 (2, flat
+5.31985), and one flat cost I had not met, **5.31120 (16 cells, group 33), which lies below Z and
+Kelvin** and relaxes with curved faces to **5.28833, the Weaire–Phelan value**: its cells are four
+[5¹²] and twelve [5¹²6²], with the same neighbours as Weaire–Phelan's own 16-cell description, so
+it is Weaire–Phelan in a distorted cell, not a new foam. Of the other 32 new structures below flat
+5.335, 30 relax (two could not be started): seven to Kelvin's 5.30625 (every cell has the face
+counts of a truncated octahedron), the rest higher; the lowest that is not Kelvin is a 14-cell
+structure with four five-cell vertices at 5.3077, above Kelvin. Relaxing everything between flat cost 5.335 and 5.36 as well (the
+orthorhombic and the tetragonal groups, 155 structures, 100 relaxed and 55 that the relaxer could
+not start) finds nothing below 5.3176. **Nothing below Weaire–Phelan, nothing new below Kelvin.**
+
+**The question.** Do the orthorhombic groups hide a structure with up to four orbits that the
+three-orbit passes could not describe, and where do the lowest new ones end after relaxation?
+
+#### Built — one fix to a script
+
+The census of Results 106 to 108 with the same settings:
+
+```
+exp053_symmetric_foam_search.py --census --kmax 4 --nprim-max 30 --beyond 3 16 --groups 16..74
+    --replicate o4 --only all --rep-seed 42 --restarts 8 --tries 40 --clip 3.0 --workers 4
+exp053_symmetric_foam_search.py --refine --source tag --source-tag o4 --threshold 5.335 --max-cells 30
+    --skip-refined exp053_census_refined.json,..._v2.json,..._v3.json,..._v4.json
+    --workers 4 --out exp053_census_refined_v5.json
+exp053_symmetric_foam_search.py --refine --source tag --source-tag o4 --threshold 5.36 ...
+    --out exp053_census_refined_v6_o4.json            (the same with --source-tag t4: ..._v6_t4.json)
+exp054_resolution_scan.py --record o4/66:896 --first 0 --last 200 --workers 4
+exp054_resolution_scan.py --record o4/66:896 --finer 5 --levels 1 2 --workers 4
+```
+
+**A fix, found while doing this.** The relaxation of a screened structure is stored under a name
+that holds the group and the seed only (`raw/exp053r/sg060_c14.json`), and every census pass
+numbers its combinations the same way, so a pass with another tag can find a stored result for a
+different structure of the same combination and use it. Four such files were present here (groups
+56 (two), 60 and 62: stored results of other structures with flat costs 5.3319, 5.29695 (the
+Weaire–Phelan structure) and 5.3275, and one stored error); they were moved aside and the
+structures relaxed afresh. `refine_job` now keeps a stored
+result only if its screen cost equals that of the structure in hand and otherwise renames it
+(`..._screen<cost>.json`), and an error record carries its screen cost; one test
+(`test_refine_cache_is_used_only_for_the_same_structure`) was added, the 14 tests of the two test
+files pass. The refined files of Results 105 to 108 (v1 to v4) and this result's v5 and v6 were
+checked: every record's screen cost equals the cost of the census record with the same group and
+seed (v4, v5 and v6 in the tag they were drawn from; v1 to v3 in some tag), and no group and seed
+pair carries two different structures. Two pairs occur twice with identical numbers (a structure
+refined in both v1 and v2) and three are the collisions above, now recomputed.
+
+#### Measured
+
+**Orthorhombic groups 16–74** (`results/exp053_census_report_o4.json`; 63,153 combinations, 135.3
+CPU hours, 7.7 CPU seconds per combination, one container restart that cost 14 minutes):
+
+| orbits | combinations | with a cost | below 5.32 | below 5.40 | below 5.60 |
+|---|---|---|---|---|---|
+| 3 (more than 16 cells) | 284 | 284 | 12 | 43 | 103 |
+| 4 | 62,869 | 61,780 | 552 | 2,092 | 12,538 |
+| all | 63,153 | 62,064 | **564** | 2,135 | 12,641 |
+
+1,089 combinations had no valid start or solution (1.7%); 171 more reached a cost but not equal
+volume and are not counted (61,893 structures). Restarts used: 2 in 8,749 combinations, 3 in
+30,292, 4 in 8,249, 5 in 4,095, 6 in 2,434, 7 in 1,596, all 8 in 7,738. Per restart, the share
+reaching the best cost of the combination was 0.68 for Weaire–Phelan, 0.59 for Z, 0.50 for Kelvin
+and 0.31 for Laves C14 (the report's own figures).
+
+86 distinct structures lie below flat cost 5.335 (one per screen cost to 2·10⁻⁵, face counts and
+number of cells); 33 had not been relaxed before. Their relaxation (mesh levels 1 and 2, lattice
+free, Richardson extrapolation; `results/exp053_census_refined_v5.json`; 31 relaxed, 2 not started):
+
+| relaxed cost | structures | cells | flat cost | what it is |
+|---|---|---|---|---|
+| **5.28833** | 1 | 16 | 5.3112 | Weaire–Phelan (group 33; see below) |
+| 5.30625 – 5.30635 | 7 | 12–24 | 5.31495 – 5.32928 | Kelvin: every cell has 6 four-sided and 8 six-sided faces (groups 20, 22, 61, 63, 63, 64, 72) |
+| 5.30765 | 1 | 14 | 5.32482 | new, four five-cell vertices (group 66); scanned below |
+| 5.31135 | 1 | 12 | 5.32012 | cells of 12, 13, 14 and 15 faces (group 74) |
+| 5.31274 | 2 | 14, 28 | 5.31985, 5.32282 | cells [5¹²] ×6, [5¹²6²] ×4, [5¹²6³] ×4 per 14 (groups 64, 61) |
+| 5.31286 | 2 | 14, 28 | 5.32481 | (groups 37, 56) |
+| 5.3138 – 5.3164 | 7 | 7–18 | 5.3247 – 5.3302 | |
+| 5.3181 – 5.3207 | 10 | 7–20 | 5.3255 – 5.3348 | |
+
+**The structure at flat 5.3112.** Group 33 (Pna2₁), four orbits of four cells in the general
+position, 16 cells, 92 four-valent vertices. Its cells have the face-size signatures [5¹²] (4 cells)
+and [5¹²6²] (12 cells), and in both foams the same neighbours: a [5¹²] cell touches twelve [5¹²6²]
+cells through pentagons, and a [5¹²6²] cell touches four [5¹²] and eight [5¹²6²] cells through
+pentagons and two [5¹²6²] cells through its hexagons. This is identical, class for class, to the
+16-cell description of Weaire–Phelan in group 48 (flat 5.29695). The curved cost agrees: levels 1
+and 2 give 5.288846 and 5.288458, extrapolated 5.288329, against 5.288326 and 5.288330 for the two
+16-cell descriptions of Weaire–Phelan in Result 105 (5.288319 for the 8-cell one). The census
+optimum of this combination is a distorted realisation of the same foam, 0.0143 above the flat
+cost of its best realisation (5.29695), and relaxing it drops 0.0229, against 0.0086 for
+Weaire–Phelan itself. A second case: group 63 seed 298, 14 cells, flat 5.32928, relaxes to Kelvin's
+5.30626 (drop 0.0230; Kelvin itself drops 0.0085). The flat-to-curved drops I had seen before
+(Results 101 to 108) ranged from 0.0056 to 0.0164; this is a distortion of a known foam, not a
+new foam, but it shows that the flat cost of a combination's optimum can sit 0.023 above the
+curved cost of its topology.
+
+**Flat cost 5.335 to 5.36** (`results/exp053_census_refined_v6_o4.json`, `..._v6_t4.json`; 125
+orthorhombic and 30 tetragonal structures not relaxed before): 100 relaxed (75 and 25) and 55 gave
+a singular matrix in the relaxer's Newton step (50 and 5; 40% of the orthorhombic ones). The
+lowest relaxed costs are 5.3176 (group 81, 8 cells) and 5.3178 (group 54, 24 cells, with a
+degenerate start); four of the 100 were rebuilt with unequal volumes (their rebuilt flat cost
+differs from the census cost by more than 0.003), and their relaxed values are not used. Nothing
+is below 5.3176, 0.011 above Kelvin.
+
+**The 14-cell structure at 5.3077** (record `o4/66:896`: flat 5.32482, 14 cells, four five-cell
+vertices; cell classes [4³5⁶6⁵] ×4, [4²5⁸6⁴] ×4, [5¹²6²] ×4 and [5¹²] ×2). 200 shakes of its sites
+(noise 0.002, as in Result 108) all gave four-valent diagrams, in 4 combinatorial types
+(`results/exp054_scan_o4_66_896.json`, `results/exp054_finer_o4_66_896.json`):
+
+| copies | level 1 | level 2 | extrapolated |
+|---|---|---|---|
+| 68 | 5.308914 | 5.307968 | **5.307653** |
+| 26 | 5.311891 | 5.309304 | 5.308442 |
+| 104 | 5.311322 | 5.310349 | 5.310025 |
+| 2 | 5.314175 | 5.312947 | 5.312537 |
+
+(the second and third types change places between level 1 and the extrapolation). The best is
+0.0014 above Kelvin.
+
+| structure (same pipeline) | extrapolated curved cost |
+|---|---|
+| Weaire–Phelan | 5.28834 |
+| σ | 5.29420 |
+| 24-cell structure (Result 108) | 5.3009 |
+| 14-cell family (Result 105) | 5.3035 |
+| P | 5.30397 |
+| Kelvin | 5.30626 |
+| Z | 5.30669 |
+| **14-cell structure, group 66 (this result)** | **5.3077** |
+| δ | 5.30847 |
+
+#### What this does not say
+
+* **Identity of the 5.3112 structure.** It is Weaire–Phelan by cell classes, neighbour counts,
+  vertex count (92 = 2 · 46) and a cost equal to 10⁻⁵; I did not test that the two periodic
+  cell-adjacency graphs are isomorphic.
+* **Fifty-five structures between flat 5.335 and 5.36 were not relaxed** (singular Newton matrix on
+  a degenerate start; a larger shake or another amplitude may start them). With the largest drop
+  seen so far (0.0230) none of them can be expected below 5.312, but that is an observed range, not a
+  bound: above 5.36, and the structures that never reach a cost, are not covered.
+* **Four orbits, orthorhombic groups only; 1.7% of the combinations without a valid start.** The
+  monoclinic and triclinic groups (1–15) are still at three orbits and 16 cells. σ and μ need five
+  orbits and are not reachable here. Everything of Results 105 to 108's "does not say" remains.
+* **The relaxer cannot change topology.** The 4 types of the group-66 structure are what 200 shakes
+  reach; other resolutions and other topologies can lie lower.
+* **Gabbrielli.** The Taylor & Francis, Bath and Semantic Scholar pages of his paper answered 403 to
+  the fetch tool; the one press article that loaded (phys.org, 2 September 2009) says "four
+  different shapes" and gives no numbers. The novelty of the 24-cell structure of Result 108 and the
+  identification of the 14-cell family are as unestablished as before.
+
+#### Grading
+
+**D**: a negative search over 63,153 combinations, with two by-products: Weaire–Phelan and Kelvin
+reappear in cells of 12 to 24 cells and in distorted realisations whose flat cost lies up to 0.023
+above their best realisation, and one 14-cell structure at 5.3077 sits between P/Kelvin and δ. It
+does not touch the open question: nothing is below Weaire–Phelan, and the fix to the refinement
+cache removes a way for stale records to enter later passes.
+
+`results/exp053_census_report_o4.json`, `results/exp053_census_refined_v5.json`,
+`results/exp053_census_refined_v6_o4.json`, `results/exp053_census_refined_v6_t4.json`,
+`results/exp054_scan_o4_66_896.json`, `results/exp054_finer_o4_66_896.json`,
+`experiments/exp053_symmetric_foam_search.py`, `tests/test_symmetric_foam_search.py`.

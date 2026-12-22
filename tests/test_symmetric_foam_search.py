@@ -150,3 +150,22 @@ def test_angle_range_is_a_setting():
         assert 124 < beta < 125.01
     finally:
         E.use_clip(1.1)
+
+
+def test_refine_cache_is_used_only_for_the_same_structure(tmp_path, monkeypatch):
+    """The cache file is named by group and seed; another census pass may reuse the seed for another structure."""
+    monkeypatch.setattr(E, "RAW2", tmp_path / "raw")
+    calls = []
+
+    def fake_refine(rec):
+        calls.append(rec["cost"])
+        return {"sg": rec["sg"], "seed": rec["seed"], "screen_cost": rec["cost"], "extrapolated": rec["cost"] - 1}
+
+    monkeypatch.setattr(E, "refine", fake_refine)
+    a = {"sg": 60, "seed": 14, "census": True, "cost": 5.32753}
+    b = {"sg": 60, "seed": 14, "census": True, "cost": 5.33263}
+    assert E.refine_job(a)["extrapolated"] == 5.32753 - 1
+    assert E.refine_job(a)["extrapolated"] == 5.32753 - 1 and calls == [5.32753]      # cached
+    out = E.refine_job(b)                                                           # same name, other structure
+    assert out["screen_cost"] == 5.33263 and calls == [5.32753, 5.33263]
+    assert (tmp_path / "raw" / "sg060_c14_screen5.32753.json").exists()             # the old result is kept

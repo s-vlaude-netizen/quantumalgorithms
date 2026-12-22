@@ -246,16 +246,25 @@ itself — is Weaire–Phelan (5.2883) optimal among all equal-volume partitions
    Three of its cell classes by face-count signature are three of the four of the 14-cell family,
    with similar but not equal neighbourhoods (`exp057_family_comparison.py`). Five other new structures (flat 5.3312–5.3343) relax to
    5.3163–5.3211. Nothing below Weaire–Phelan. Novelty of the 24-cell structure not established
-   (Gabbrielli 2009: numbers not available). **Running as Result 109** (chain `chain5.sh` in the
-   session scratchpad; relaunch the same command after a container restart, caches resume):
-   orthorhombic groups 16–74, `--census --kmax 4 --nprim-max 30 --beyond 3 16 --groups 16..74
-   --replicate o4 --only all --rep-seed 42 --restarts 8 --tries 40 --clip 3.0 --workers 4`
-   (63,153 combinations, roughly 60 h at 17 per minute); analyse it with `--census-report
-   --source-tag o4 ...`, `--refine --source tag --source-tag o4 --threshold 5.335 --max-cells 30
-   --skip-refined` the four earlier refined files `--out exp053_census_refined_v5.json`, then
-   `exp054_resolution_scan.py` on any new structure with five-cell vertices.
+   (Gabbrielli 2009: numbers not available).
+   **Result 109 (22 Dec): the orthorhombic groups at four orbits** (groups 16–74, 63,153
+   combinations, 135 CPU hours). Below flat 5.32: Weaire–Phelan 16 combinations, Z 52, Kelvin 485 (+6
+   in doubled or distorted cells), the 14-cell family 2, one 14-cell structure that relaxes to
+   5.3127, and one 16-cell structure at flat **5.31120** (group 33) that relaxes to 5.28833 and has
+   Weaire–Phelan's cell classes and neighbours: Weaire–Phelan in a distorted cell (flat-to-curved
+   drops of 0.0229 here and 0.0230 for a distorted Kelvin, against at most 0.0164 before). Of the other
+   32 new structures below flat 5.335, 30 relax (2 could not be started): to Kelvin's 5.30625 (seven)
+   or above 5.3077 (a new 14-cell structure with four five-cell vertices, 200 shakes, 4 types,
+   best 5.30765). Extending the relaxation to flat 5.36
+   (orthorhombic and tetragonal; 155 structures, 100 relaxed, 55 singular in the relaxer): nothing below
+   5.3176. Nothing below Weaire–Phelan. Also fixed: the refinement cache was keyed by group and seed
+   only and four stale records of other structures were found (and moved aside); `refine_job` now
+   checks the screen cost, and the earlier refined files were checked (no stale record in them).
+   Command to relaunch a census after a container restart: see Result 109 (Built).
    **After that**: five orbits in the groups that host Frank–Kasper phases (136, 166, 191, 194,
-   217, 62, 19) and the remaining non-cubic three-orbit combinations with the wider range. σ is
+   217, 62, 19), the remaining three-orbit combinations of the monoclinic and triclinic groups
+   (1–15) with the wider range, and a way to start the 55 relaxations that gave a singular matrix
+   (larger shake). σ is
    the calibration target (recall 0.41 per restart, 0.84 per four-restart pass); μ-like
    structures are found 0.17 per restart. **Open from Result 108**: (a) the 24-cell structure and the
    14-cell family have related cells (face counts of three classes equal, neighbourhoods alike
