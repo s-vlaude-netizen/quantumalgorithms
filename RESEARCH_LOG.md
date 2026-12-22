@@ -7723,9 +7723,12 @@ curved cost of its topology.
 orthorhombic and 30 tetragonal structures not relaxed before): 100 relaxed (75 and 25) and 55 gave
 a singular matrix in the relaxer's Newton step (50 and 5; 40% of the orthorhombic ones). The
 lowest relaxed costs are 5.3176 (group 81, 8 cells) and 5.3178 (group 54, 24 cells, with a
-degenerate start); four of the 100 were rebuilt with unequal volumes (their rebuilt flat cost
-differs from the census cost by more than 0.003), and their relaxed values are not used. Nothing
-is below 5.3176, 0.011 above Kelvin.
+degenerate start); for four of the 100 the flat cost of the rebuilt, unshaken foam differs from the
+census cost by more than 0.003, because the unshaken foam has vertices of more than four cells and
+the flat-cost routine is not reliable there (checked in Result 110: with a shake of 1e-4 the flat
+costs reproduce the census costs to 5e-5 and the volumes are equal), so their relaxed values
+(5.33498, 5.31799, 5.32296, 5.32702) are valid and are among the 100. Nothing is below 5.3176,
+0.011 above Kelvin.
 
 **The 14-cell structure at 5.3077** (record `o4/66:896`: flat 5.32482, 14 cells, four five-cell
 vertices; cell classes [4³5⁶6⁵] ×4, [4²5⁸6⁴] ×4, [5¹²6²] ×4 and [5¹²] ×2). 200 shakes of its sites
@@ -7785,3 +7788,131 @@ cache removes a way for stale records to enter later passes.
 `results/exp053_census_refined_v6_o4.json`, `results/exp053_census_refined_v6_t4.json`,
 `results/exp054_scan_o4_66_896.json`, `results/exp054_finer_o4_66_896.json`,
 `experiments/exp053_symmetric_foam_search.py`, `tests/test_symmetric_foam_search.py`.
+
+
+### Result 110 — five orbits in the seven groups that host σ, μ, Z, C36 and χ (9,816 combinations): σ, Z, Kelvin and Laves reappear, μ is missed, nothing below Weaire–Phelan
+
+**In plain words.** The passes of Results 105 to 109 stop at four orbits, so they cannot describe σ,
+μ and C36, which need five. This result runs every combination of exactly five Wyckoff orbits and
+at most 30 cells per primitive cell in seven groups: 136 (P4₂/mnm, where σ lives), 166 (R-3m, μ),
+191 (P6/mmm, Z), 194 (P6₃/mmc, C14 and C36), 217 (I-43m, χ), 62 (Pnma) and 19 (P2₁2₁2₁): 9,816
+combinations, 28.7 CPU hours, about 7 hours on four cores. Below flat cost 5.32 it finds 12
+combinations, all known: **σ** (3, flat 5.30133), Z (4, 5.31229) and Kelvin (5, 5.31474); Laves
+comes at 5.3279. Between 5.32 and 5.335 there are three further structures: two in group 166 that I
+cannot place (20 and 23 cells; they relax to 5.31526 and 5.31717, between μ and the Laves phases)
+and a Z in a doubled cell (group 62, 28 cells, flat 5.32888, relaxes to Z's 5.30669). σ relaxes to
+5.29419, the value of Result 101 (5.29420). **Nothing below Weaire–Phelan; nothing below Kelvin that
+is not σ or Z. The μ phase, whose combination is in the run, was missed.**
+
+**The question.** Does a structure with five orbits, which the earlier passes could not describe,
+come out below Weaire–Phelan or below the Frank–Kasper phases already known, in the groups that
+host those phases?
+
+#### Built — nothing new
+
+The census of Results 106 to 109 with the same settings (`results/raw/exp053k5/`, one file per
+combination; `--beyond 4 30` leaves out what the four-orbit passes did):
+
+```
+exp053_symmetric_foam_search.py --census --kmax 5 --nprim-max 30 --beyond 4 30
+    --groups 136 166 191 194 217 62 19 --replicate k5 --only all --rep-seed 52
+    --restarts 8 --tries 40 --clip 3.0 --workers 4
+exp053_symmetric_foam_search.py --census-report --source-tag k5 --kmax 5 --nprim-max 30 --beyond 4 30
+    --groups 136 166 191 194 217 62 19 --out exp053_census_report_k5.json
+exp053_symmetric_foam_search.py --refine --source tag --source-tag k5 --threshold 5.335 --max-cells 30
+    --skip-refined exp053_census_refined.json,..._v2.json,..._v3.json,..._v4.json,..._v5.json,
+    ..._v6_o4.json,..._v6_t4.json --workers 4 --out exp053_census_refined_v7.json
+```
+
+The container restarted once (at 8,142 of 9,816 combinations); every cache file was readable and the
+run resumed from them.
+
+**A correction to Result 109.** There I wrote that four of the 100 structures between flat 5.335
+and 5.36 were "rebuilt with unequal volumes" and that their relaxed values were not used. That was
+wrong. For those four, and for one structure of this result (group 166, seed 661: 6.416 against
+5.32382), the flat cost of the *unshaken* rebuilt foam differs from the census cost, because the
+unshaken foam has vertices of more than four cells and the flat-cost routine is not reliable there.
+I checked all five: with the sites shaken by 10⁻⁴ of the cell size the flat cost equals the census
+cost to 5·10⁻⁵ (for example 5.32382 for 166/661), the census records have volume errors of 10⁻¹⁰ or
+less, and the foams shaken by 0.002 as `refine` does (seeds 0 and 1 checked) have the same flat cost
+to 3·10⁻⁴. The relaxed values
+of the four (5.33498, 5.31799, 5.32296, 5.32702) are therefore valid and are among the 100; none is
+below 5.3176, so no statement of Result 109 changes. Its text is corrected.
+
+#### Measured
+
+**The census** (`results/exp053_census_report_k5.json`; 10.5 CPU seconds per combination, no
+errors):
+
+| group | combinations | equal-volume structures | cost, volumes unequal | no valid start |
+|---|---|---|---|---|
+| 136 | 989 | 947 | 6 | 36 |
+| 166 | 497 | 476 | 0 | 21 |
+| 191 | 7,533 | 5,601 | 143 | 1,789 |
+| 194 | 716 | 583 | 12 | 121 |
+| 217 | 68 | 46 | 5 | 17 |
+| 62 | 12 | 12 | 0 | 0 |
+| 19 | 1 | 1 | 0 | 0 |
+| all | 9,816 | 7,666 | 166 | 1,984 (20.2%) |
+
+Below flat cost 5.32 there are 12 combinations, below 5.40 123 and below 5.60 1,142. Restarts used: 2
+in 851 combinations, 3 in 1,712, 4 in 1,029, 5 in 741, 6 in 556, 7 in 418, all 8 in 4,509. Per
+restart, the share reaching the best cost of the combination was 0.667 for Kelvin (5 combinations),
+0.462 for σ (3), 0.8 for Z (4) and 0.8 for the Laves phases (2). 13 distinct structures lie below
+flat 5.335 (one per screen cost to 2·10⁻⁵, face counts and number of cells): σ (30 cells), Z in four
+descriptions (14, 14, 21 cells in group 191 and the doubled one in group 62), Kelvin in four
+(8, 18, 24 and 27 cells in groups 166, 136, 136 and 217), Laves in two (C36 with 24 cells in group
+194, a 12-cell one in group 166) and the two in group 166 that I cannot place. Four had not been
+relaxed before.
+
+**Relaxation** (mesh levels 1 and 2, lattice free, Richardson extrapolation;
+`results/exp053_census_refined_v7.json`; 2,040 CPU seconds, none failed):
+
+| structure | cells | flat | level 1 | level 2 | extrapolated | what it is |
+|---|---|---|---|---|---|---|
+| 136 / 1026 | 30 | 5.30133 | 5.294646 | 5.294302 | **5.294187** | σ (Result 101: 5.29420); drop 0.0071 |
+| 62 / 40 | 28 | 5.32888 | 5.307080 | 5.306791 | 5.306694 | Z in a doubled cell (5.30669); drop 0.0222 |
+| 166 / 661 | 20 | 5.32382 | 5.316700 | 5.315619 | 5.315258 | not placed; drop 0.0086 |
+| 166 / 652 | 23 | 5.32673 | 5.317806 | 5.317330 | 5.317171 | not placed; drop 0.0096 |
+
+The first two are known structures: σ matches to 1.3·10⁻⁵ and the cell classes of the group-62 one
+are [5¹²] ×12, [5¹²6²] ×8 and [5¹²6³] ×8 (the Frank–Kasper cells of Z). The other two have vertices
+of more than four cells in the census structure (12 five-cell vertices in 166/661, one six-cell
+vertex in 166/652); four shakes of the sites (noise 0.002) all gave four-valent diagrams (118 and
+132 vertices) and the extrapolated costs 5.315258, 5.315457, 5.315258, 5.315507 and 5.317171 to
+5.317178. 166/661 has nine cell classes with 12 to 16 faces and many four-sided faces ([5¹²] ×1,
+[4²5⁸6²] ×1, [4¹5¹⁰6²] ×6, [4³5⁶6⁴] ×1, [4³5⁶6⁵] ×4, [4⁴5⁴6⁶] ×1, [4³5⁶6⁶] ×4, [4⁴5⁴6⁷] ×1,
+[4³5⁶6⁷] ×1), so it is not a Frank–Kasper foam; 166/652 has [5¹²] ×9, [4¹5¹⁰6²] ×4, [4¹5¹⁰6³] ×2,
+[5¹²6³] ×6 and [5¹²6⁴] ×2. Both lie between μ (5.31394) and the Laves phases (5.32420), 0.027 and
+0.029 above Weaire–Phelan. The largest flat-to-curved drop of this result (0.0222) is inside the
+range seen before (0.0056 to 0.0230).
+
+#### What this does not say
+
+* **μ was missed.** Its combination (3a, three 6c, 18h) is in the run in both labelings (3a and 3b
+  differ by an origin shift), and the best costs found were 5.6028 and 5.4705 against μ's flat cost
+  5.3185 (Result 106). That agrees with the calibration of Result 106: the per-pass recovery rate was
+  0.34 for μ (per restart 0.17, most restarts abandoned above the prescreen), 0.84 for σ, 0.91 for χ
+  and 0.97 for C36. A structure with a basin as narrow as μ's is missed about two times in three per
+  pass, so "nothing below Weaire–Phelan" here means nothing that the optimiser reaches, not nothing.
+* **Seven groups, five orbits, 30 cells.** The ten other groups with five-orbit combinations
+  (139: 5,697; 141: 236; 221: 273; 225: 100; 229: 59; 148: 64; 152: 21; 154: 21; 227: 15; 223: 1)
+  were not run, nor six orbits anywhere, nor more than 30 cells (P and δ need 56, R 53).
+* **20% of the combinations (1,984) have no valid start or solution**, 24% in group 191 (1,789 of
+  7,533) against 1.7% in the orthorhombic groups. I did not look into why; combinations made of
+  orbits with fixed positions, which leave almost nothing to adjust, are the likely cause.
+* **One pass.** There is no replicate of this tier.
+* **The two group-166 structures** were shaken four times, not scanned with 200 shakes as in Result
+  109, and are not identified; I did not compare them with the literature. The two structures of
+  Result 109's relaxation that could not be started (groups 66 and 62; flat 5.32547 and 5.33425)
+  are still not relaxed.
+* **The range of the flat-to-curved drop is observed, not bounded.** Everything of the "does not
+  say" lists of Results 105 to 109 remains, including that the relaxer cannot change topology.
+
+#### Grading
+
+**D**: a negative search over 9,816 combinations in the seven groups of the Frank–Kasper phases,
+with σ, Z, Kelvin and Laves recovered, μ missed and two unplaced structures at 5.3153 and 5.3172,
+above Kelvin. It does not touch the open question; the correction to Result 109 changes no result.
+
+`results/exp053_census_report_k5.json`, `results/exp053_census_refined_v7.json`.

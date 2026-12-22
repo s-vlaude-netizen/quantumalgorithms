@@ -261,10 +261,20 @@ itself — is Weaire–Phelan (5.2883) optimal among all equal-volume partitions
    only and four stale records of other structures were found (and moved aside); `refine_job` now
    checks the screen cost, and the earlier refined files were checked (no stale record in them).
    Command to relaunch a census after a container restart: see Result 109 (Built).
-   **After that**: five orbits in the groups that host Frank–Kasper phases (136, 166, 191, 194,
-   217, 62, 19), the remaining three-orbit combinations of the monoclinic and triclinic groups
-   (1–15) with the wider range, and a way to start the 55 relaxations that gave a singular matrix
-   (larger shake). σ is
+   **Result 110 (22 Dec): five orbits in the groups that host Frank–Kasper phases** (groups 136,
+   166, 191, 194, 217, 62, 19; 9,816 combinations, 28.7 CPU hours, 7 hours on four cores). Below flat
+   5.32: σ 3 combinations (flat 5.30133, relaxes to 5.29419 = Result 101's σ), Z 4, Kelvin 5; Laves at
+   5.3279; the μ phase is **missed** (5.47 and 5.60 against 5.3185; the calibration's per-pass
+   recovery for μ is 0.34). Two structures I cannot place in group 166 (flat 5.32382, 20 cells, and
+   5.32673, 23 cells) relax to 5.31526 and 5.31717, between μ and Laves; a Z in a doubled cell (group
+   62, 28 cells) relaxes to 5.30669. Nothing below Weaire–Phelan. 20% of the combinations had no valid
+   start (24% in group 191). Also: a correction to Result 109 (four relaxed values flagged "unequal
+   volumes" were valid; the flat check of an unshaken degenerate foam is unreliable).
+   **After that**: five orbits in the ten other groups (139: 5,697 combinations; 141, 148, 152, 154,
+   221, 223, 225, 227, 229: 790), a replicate of the five-orbit pass in the seven groups (μ is missed
+   one time in two), the remaining three-orbit combinations of the monoclinic and triclinic groups
+   (1–15) with the wider range, six orbits, and a way to start the 55 relaxations that gave a singular
+   matrix (larger shake). σ is
    the calibration target (recall 0.41 per restart, 0.84 per four-restart pass); μ-like
    structures are found 0.17 per restart. **Open from Result 108**: (a) the 24-cell structure and the
    14-cell family have related cells (face counts of three classes equal, neighbourhoods alike
