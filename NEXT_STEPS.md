@@ -272,8 +272,9 @@ itself — is Weaire–Phelan (5.2883) optimal among all equal-volume partitions
    volumes" were valid; the flat check of an unshaken degenerate foam is unreliable).
    **After that**: five orbits in the ten other groups (139: 5,697 combinations; 141, 148, 152, 154,
    221, 223, 225, 227, 229: 790), a replicate of the five-orbit pass in the seven groups (μ is missed
-   one time in two), the remaining three-orbit combinations of the monoclinic and triclinic groups
-   (1–15) with the wider range, six orbits, and a way to start the 55 relaxations that gave a singular
+   two times in three per pass), four orbits in the monoclinic and triclinic groups (1–15: 3,016
+   combinations; running as Result 111; their three-orbit combinations were all run in Result 106
+   with the wider angle range), six orbits, and a way to start the 55 relaxations that gave a singular
    matrix (larger shake). σ is
    the calibration target (recall 0.41 per restart, 0.84 per four-restart pass); μ-like
    structures are found 0.17 per restart. **Open from Result 108**: (a) the 24-cell structure and the
