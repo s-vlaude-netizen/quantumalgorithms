@@ -34,7 +34,12 @@ FILES = ["exp053_census_refined.json", "exp053_census_refined_v2.json", "exp053_
 
 
 def find_record(sg, seed, cost):
-    """The census record with this group, seed and screen cost, from any cache directory."""
+    """The record with this group, seed and screen cost: a census record from any cache directory, or a random-start
+    trial of the first searches (results/raw/exp053, files ``sg###_s<seed>.json``, ``sg###_k3n16_s<seed>.json``...)."""
+    for trial in sorted((RESULTS_DIR / "raw" / "exp053").glob(f"sg{sg:03d}_*s{seed}.json")):
+        r = json.loads(trial.read_text())
+        if r.get("seed") == seed and abs(r.get("cost", 0.0) - cost) < 1e-9 and "positions" in r:
+            return r, "exp053/" + trial.name
     for d in sorted((RESULTS_DIR / "raw").glob("exp053*")):
         if d.name == "exp053r" or "cal" in d.name or d.name == "exp053":
             continue
