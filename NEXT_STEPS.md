@@ -257,7 +257,7 @@ itself — is Weaire–Phelan (5.2883) optimal among all equal-volume partitions
    or above 5.3077 (a new 14-cell structure with four five-cell vertices, 200 shakes, 4 types,
    best 5.30765). Extending the relaxation to flat 5.36
    (orthorhombic and tetragonal; 155 structures, 100 relaxed, 55 singular in the first step, relaxed in
-   Result 111 to 5.31379–5.33903): nothing below 5.3176 among the first 100. Nothing below Weaire–Phelan. Also fixed: the refinement cache was keyed by group and seed
+   Result 111 to 5.31379–5.33903, 19 of 60 by flat cost only: Result 112): nothing below 5.3176 among the first 100. Nothing below Weaire–Phelan. Also fixed: the refinement cache was keyed by group and seed
    only and four stale records of other structures were found (and moved aside); `refine_job` now
    checks the screen cost, and the earlier refined files were checked (no stale record in them).
    Command to relaunch a census after a container restart: see Result 109 (Built).
@@ -281,18 +281,38 @@ itself — is Weaire–Phelan (5.2883) optimal among all equal-volume partitions
    matrix" in the first step (cospherical unshaken sites; `refine` goes on with shaken foams). 13
    invalid meshes (0.85 to 5.10, all but one below the ball's 4.836) and 60 failed records are
    redone: six invalid ones are Kelvin, the 60 failures relax to 5.30172 (the 24-cell structure of
-   Result 108) and 5.30625–5.33903, the lowest of the 55 of Result 109 being 5.31379. **Every distinct
-   structure below flat 5.335 that any census pass found (327, at most 30 cells) is relaxed**, and so
-   is every orthorhombic and tetragonal one below 5.36 (253); 200 structures of other passes between
-   5.335 and 5.36 are not. Drop flat → curved over 306 relaxed records: 0.0037 to 0.0390 (median
-   0.0140; Weaire–Phelan 0.0086).
-   **After that** (Result 112 is running): five orbits in the ten other groups (139: 5,697
-   combinations; 141, 148, 152, 154, 221, 223, 225, 227, 229: 790; 6,487 in all, about 5 hours on four
-   cores), a replicate of the five-orbit pass in the seven groups of Result 110 (μ is missed two times
-   in three per pass), five orbits in groups 1–15 (8,149 combinations), six orbits, the 24 structures
-   between flat 5.335 and 5.34 and the 200 below 5.36 of the other passes that are not relaxed. σ is
-   the calibration target (recall 0.41 per restart, 0.84 per four-restart pass); μ-like
-   structures are found 0.17 per restart. **Open from Result 108**: (a) the 24-cell structure and the
+   Result 108) and 5.30625–5.33903, the lowest of the 55 of Result 109 being 5.31379. Every distinct
+   structure below flat 5.335 that any census pass had found (327) has a relaxed structure of the
+   same flat cost, and so has every orthorhombic and tetragonal one below 5.36 (253). **That is
+   weaker than "is relaxed"** (Result 112). Drop flat → curved over 306 relaxed records: 0.0037 to
+   0.0390 (median 0.0140; Weaire–Phelan 0.0086).
+   **Result 112 (23 Dec): five orbits in ten more groups** (139, 141, 148, 152, 154, 221, 223, 225,
+   227, 229; 6,487 combinations, 18.7 CPU hours, 4 h 41 min on four cores). Below flat 5.32 only
+   Kelvin; lowest others are three group-148 structures at flat 5.3238. **No relaxation was run:
+   work stopped with the census.** Two corrections: five-orbit combinations exist in 220 groups
+   (458,647 with at most 30 cells), of which 19,607 in 39 groups have been run; and the closure of
+   Result 111 compared flat costs only (12 of the 327 and 23 of the 253 have other face counts than
+   the structure they were matched with).
+   **If the work is resumed**, in this order: (1) relax 148/117, /118 and /119, which would need a
+   drop of 0.0354 to reach Weaire–Phelan, inside the measured range (a few minutes to half an hour
+   each on one core):
+   ```
+   OMP_NUM_THREADS=1 python3 -c "
+   import json, sys; sys.path.insert(0, '.')
+   from experiments import exp053_symmetric_foam_search as E
+   for r in json.load(open('results/exp053_unrelaxed_below_5p36.json'))['records']:
+       if r['file'] in ['exp053k5b/sg148_c%d.json' % c for c in (117, 118, 119)]:
+           print(E.refine_job(r))
+   "
+   ```
+   (2) the rest of that file (308 records below flat 5.36: 207 not relaxed, 101 matched by cost only;
+   `refine_job` takes each as it is; `--skip-refined` would skip the 101 again, so make it compare
+   face counts too); (3) a replicate of the five-orbit pass in the seven groups of Result 110 (μ is
+   missed two times in three per pass) and five orbits in groups 1–15 (8,149 combinations); the
+   other unrun five-orbit combinations (439,040 in all, about 1,300 CPU hours at this pass's 10 s
+   each) and six orbits are far larger. σ is the calibration target (recall 0.41 per restart, 0.84
+   per four-restart pass); μ-like structures are found 0.17 per restart.
+   **Open from Result 108**: (a) the 24-cell structure and the
    14-cell family have related cells (face counts of three classes equal, neighbourhoods alike
    but not equal); whether they are members of one family with more members is open; (b) a relaxer that
    changes topology (T1) to see whether the resolved foam is a local minimum beyond the 7 types;

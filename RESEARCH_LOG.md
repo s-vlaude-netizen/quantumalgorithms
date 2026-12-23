@@ -7768,7 +7768,7 @@ vertices; cell classes [4³5⁶6⁵] ×4, [4²5⁸6⁴] ×4, [5¹²6²] ×4 and 
   vertex count (92 = 2 · 46) and a cost equal to 10⁻⁵; I did not test that the two periodic
   cell-adjacency graphs are isomorphic.
 * **Fifty-five structures between flat 5.335 and 5.36 were not relaxed** (singular Newton matrix on
-  a degenerate start; a larger shake or another amplitude may start them; **Result 111: relaxed, 5.31379 to 5.33903**). With the largest drop
+  a degenerate start; a larger shake or another amplitude may start them; **Result 111: relaxed, 5.31379 to 5.33903** (19 of the 60 by flat cost only: Result 112)). With the largest drop
   seen so far (0.0230) none of them can be expected below 5.312, but that is an observed range, not a
   bound: above 5.36, and the structures that never reach a cost, are not covered.
 * **Four orbits, orthorhombic groups only; 1.7% of the combinations without a valid start.** The
@@ -7903,6 +7903,8 @@ range seen before (0.0056 to 0.0230).
 * **Seven groups, five orbits, 30 cells.** The ten other groups with five-orbit combinations
   (139: 5,697; 141: 236; 221: 273; 225: 100; 229: 59; 148: 64; 152: 21; 154: 21; 227: 15; 223: 1)
   were not run, nor six orbits anywhere, nor more than 30 cells (P and δ need 56, R 53).
+  **Corrected in Result 112:** 220 groups have five-orbit combinations, not 17, and the cubic ones
+  among these ten had already been run.
 * **20% of the combinations (1,984) have no valid start or solution**, 24% in group 191 (1,789 of
   7,533) against 1.7% in the orthorhombic groups. I did not look into why; combinations made of
   orbits with fixed positions, which leave almost nothing to adjust, are the likely cause.
@@ -7923,7 +7925,7 @@ above Kelvin. It does not touch the open question; the correction to Result 109 
 `results/exp053_census_report_k5.json`, `results/exp053_census_refined_v7.json`.
 
 
-### Result 111 — four orbits in the monoclinic and triclinic groups (3,016 combinations): nothing below Weaire–Phelan; three faults in the relaxation step found and corrected, and every structure below flat cost 5.335 is now relaxed
+### Result 111 — four orbits in the monoclinic and triclinic groups (3,016 combinations): nothing below Weaire–Phelan; three faults in the relaxation step found and corrected, and every structure below flat cost 5.335 is now relaxed (matched by flat cost only: Result 112)
 
 **In plain words.** The four-orbit passes of Results 107 to 109 left out the fifteen monoclinic and
 triclinic groups (1 to 15); their combinations of up to three orbits were run in Result 106. This
@@ -7944,7 +7946,8 @@ relaxation now has a valid value (a foam with four cells at every vertex), and n
 conclusions of Results 105 to 110 changes. With the
 redone ones, **every distinct structure with flat cost below 5.335 that any census pass found (327,
 at most 30 cells) has a relaxed value, and so has every orthorhombic and tetragonal structure
-below 5.36 (253 in these groups)**; the lowest of this result's 68 new relaxations that is not
+below 5.36 (253 in these groups)** (**corrected in Result 112**: the check compared flat costs only; for 12 of the 327 and
+23 of the 253 the relaxed structure has other face counts, so these are not shown to be relaxed); the lowest of this result's 68 new relaxations that is not
 Kelvin is 5.31143.
 
 **The question.** Does a structure with four orbits in the monoclinic and triclinic groups come
@@ -8036,7 +8039,7 @@ above it (5.3157 to 5.3302). **All 60 failed records are covered**: for the 55 o
 distinct values), for the other five 5.30625 (5/11, Kelvin), 5.30172 (135/72, the 24-cell structure of
 Result 108, from its second description), 5.31143 (59/74), 5.31557 (66/603) and 5.32209 (11/32).
 (The match is by screen cost to 3·10⁻⁵, which is how the skip lists work; 34 of the 60 have a
-relaxed record of their own group and seed.) The statement of Result 109 that "none of them can be
+relaxed record of their own group and seed.) Result 112: for 19 of the 60 only the cost matches. The statement of Result 109 that "none of them can be
 expected below 5.312" is replaced by the measured lowest, 5.31379.
 
 #### Measured
@@ -8097,7 +8100,7 @@ flat 5.35262). Nothing is below Kelvin's 5.30626 among the 68 relaxations of v8 
 redone ones.
 
 After this, a run of `--refine --list-only` over all census tags and the trials gives: 0 distinct
-structures below flat 5.335 not relaxed (327 relaxed), 24 between 5.335 and 5.34, and 200 below 5.36
+structures below flat 5.335 not relaxed (327 relaxed, matched by flat cost: Result 112), 24 between 5.335 and 5.34, and 200 below 5.36
 (of 769), none of them from the orthorhombic and tetragonal passes.
 
 **The flat-to-curved drop.** Over the 306 relaxed records (distinct by group, seed and flat cost; with the
@@ -8117,7 +8120,7 @@ reach Weaire–Phelan's 5.28834, 20% more than the largest seen; one at flat cos
   missed; "nothing below Weaire–Phelan" means nothing that the optimiser reaches.
 * **8 combinations without a valid start and 2 without equal volumes** (group 10) were not
   looked at further.
-* **The closure is on flat cost.** Below 5.335 every distinct structure of at most 30 cells found by
+* **The closure is on flat cost** (too weak a test of "same structure": Result 112). Below 5.335 every distinct structure of at most 30 cells found by
   any pass is relaxed; between 5.335 and 5.36 only the orthorhombic and tetragonal ones; 200
   structures of the other passes between 5.335 and 5.36 are not (24 below 5.34), nor anything above
   5.36, nor structures of more than 30 cells per primitive cell (P and δ need 56, R 53). The drop
@@ -8137,17 +8140,144 @@ reach Weaire–Phelan's 5.28834, 20% more than the largest seen; one at flat cos
 * **What is still not run**: five orbits in the ten other groups (139 and nine more, 6,487
   combinations; running as Result 112), a replicate of the five-orbit pass of Result 110 (μ is
   missed two times in three per pass), five orbits in groups 1 to 15 (8,149 combinations), six
-  orbits anywhere. Everything of the "does not say" lists of Results 105 to 110 remains.
+  orbits anywhere. Everything of the "does not say" lists of Results 105 to 110 remains. (The
+  "ten other groups" statement is corrected in Result 112.)
 
 #### Grading
 
 **D**: a negative search over 3,016 combinations in the monoclinic and triclinic groups (Kelvin,
 Z and a Laves phase recovered, nothing below flat 5.3123), plus a correction of my own pipeline
 (three faults, 13 invalid and 61 failed relaxations redone, no earlier conclusion changed) that
-completes the relaxation of every structure below flat 5.335. It does not touch the open question.
+completes the relaxation of every structure below flat 5.335 (by flat cost: Result 112). It does
+not touch the open question.
 
 `results/exp053_census_report_m4.json`, `results/exp053_census_refined_v8.json`,
 `results/exp053_census_refined_v9.json`, `results/exp053_census_refined_v10.json`,
 `results/exp058_rerun_invalid_meshes.json`, `results/exp058b_rerun_thin_lattices.json`,
 `experiments/exp053_symmetric_foam_search.py`, `experiments/exp042_kelvin_problem.py`,
 `experiments/exp058_rerun_invalid_meshes.py`, `tests/test_symmetric_foam_search.py`.
+
+
+### Result 112 — five orbits in ten more groups (6,487 combinations): no flat cost below Kelvin's, the relaxation not run; two coverage statements of Results 110 and 111 were wrong
+
+**In plain words.** Result 110 ran every combination of exactly five Wyckoff orbits and at most 30
+cells per primitive cell in seven groups. This is the same census for the ten groups that Result 110
+listed as not run (139, 141, 148, 152, 154, 221, 223, 225, 227, 229): 6,487 combinations, 18.7 CPU
+hours, 4 h 41 min on four cores, no errors. Below flat cost 5.32 it finds only Kelvin (10
+combinations). The lowest other structures are three in group 148 (R-3) at flat cost 5.3238. **No
+curved relaxation was run**: work stopped with the census, so the values here are flat-face costs,
+and whether any of these structures relaxes below Weaire–Phelan is not tested.
+
+While checking coverage for this entry I found that two statements of Results 110 and 111 were
+wrong (below, "Two corrections").
+
+**The question.** Does a structure with five orbits in these groups come out below the
+Frank–Kasper phases already known?
+
+#### Built — nothing new
+
+The census of Result 110 with another seed (`results/raw/exp053k5b/`, one file per combination):
+
+```
+exp053_symmetric_foam_search.py --census --kmax 5 --nprim-max 30 --beyond 4 30
+    --groups 139 141 148 152 154 221 223 225 227 229 --replicate k5b --only all --rep-seed 82
+    --restarts 8 --tries 40 --clip 3.0 --workers 4
+exp053_symmetric_foam_search.py --census-report --source-tag k5b --kmax 5 --nprim-max 30 --beyond 4 30
+    --groups 139 141 148 152 154 221 223 225 227 229
+```
+
+#### Measured
+
+`results/exp053_census_report_k5b.json`; 10.4 CPU seconds per combination:
+
+| group | combinations | equal-volume structures | cost, volumes unequal | no valid start | lowest flat cost |
+|---|---|---|---|---|---|
+| 139 | 5,697 | 5,141 | 45 | 511 | 5.31474 |
+| 141 | 236 | 236 | 0 | 0 | 5.31474 |
+| 148 | 64 | 64 | 0 | 0 | 5.31474 |
+| 152 | 21 | 21 | 0 | 0 | 5.34113 |
+| 154 | 21 | 21 | 0 | 0 | 5.33835 |
+| 221 | 273 | 140 | 10 | 123 | 5.31474 |
+| 223 | 1 | 1 | 0 | 0 | 5.76802 |
+| 225 | 100 | 68 | 5 | 27 | 5.36975 |
+| 227 | 15 | 15 | 0 | 0 | 5.35546 |
+| 229 | 59 | 37 | 5 | 17 | 5.45781 |
+| all | 6,487 | 5,744 | 65 | 678 (10.5%) | |
+
+Below flat cost 5.32 there are 10 combinations (all Kelvin), below 5.40 96 and below 5.60 962.
+Restarts used: 2 in 712 combinations, 3 in 1,713, 4 in 1,015, 5 in 595, 6 in 383, 7 in 258, all 8 in
+1,811. Known structures: Kelvin (10 combinations in 4 groups; 0.571 of restarts reach the best cost)
+and a Laves phase (1, group 148, flat 5.32790). 13 distinct structures lie below flat 5.335. The
+lowest:
+
+| structure (group / combination) | cells | flat | relaxed counterpart |
+|---|---|---|---|
+| 221/761, 139/8504 | 16, 12 | 5.31474 | Kelvin |
+| 148/117 | 21 | 5.32377 | **none** |
+| 148/119 | 20 | 5.32380 | flat cost only (166/661, which relaxes to 5.315258) |
+| 148/118 | 21 | 5.32382 | flat cost only (166/661) |
+| 148/113, 148/110 | 23 | 5.32673, 5.32676 | 166/652, which relaxes to 5.317171 |
+| 148/151 | 12 | 5.32790 | Laves |
+
+148/117 (Wyckoff 18f ×3, 6c, 3b), rebuilt with its sites shaken by 0.002 (flat 5.32381, four cells
+at every vertex), has the cells [4¹5¹⁰6²] ×6, [4¹5¹⁰6³] ×6, [4⁴5⁵6⁴7¹] ×6, [4⁶5³6⁴7³] ×2 and
+[5¹²] ×1; 148/118 has the same face count per orbit.
+
+#### Two corrections
+
+**1. Which five-orbit combinations have not been run.** Results 110 and 111 (and `NEXT_STEPS.md`)
+speak of "the ten other groups with five-orbit combinations". That is wrong by a wide margin. With
+at most 30 cells, **220 of the 230 groups have five-orbit combinations, 458,647 in all** (group 47
+alone has 141,387). All passes together have run **19,607 of them (4.3%), in 39 groups**: the 28
+cubic groups that have any (the passes c5 and c5b) and 11 others (19, 62, 136, 139, 141, 148, 152,
+154, 166, 191, 194). So 221, 223, 225, 227 and 229 had already been run twice, and of this
+result's 6,487 combinations 6,039 are new and 448 are a third pass. What holds: every combination of
+at most four orbits and 30 cells, in all 230 groups, is in at least one census cache (checked by
+the Wyckoff letters).
+
+**2. "Every structure below flat 5.335 is relaxed."** Result 111 says so (327 structures), and
+that every orthorhombic and tetragonal one below 5.36 is (253). The check behind it, which is also
+how `--skip-refined` works, compared flat costs only (to 3·10⁻⁵), and two different structures can
+have the same flat cost. Asking in addition for the same fraction of cells with each number of
+faces:
+
+| | distinct | same cost and face counts | cost only | neither |
+|---|---|---|---|---|
+| all passes before this one, below 5.335 | 327 | 315 | **12** | 0 |
+| orthorhombic and tetragonal, below 5.36 | 253 | 230 | **23** | 0 |
+| all passes including this one, below 5.335 | 335 | 320 | 14 | 1 |
+| all passes including this one, below 5.36 | 787 | 479 | 101 | 207 |
+
+An example of "cost only": group 10, 6 cells all with 14 faces, flat 5.33014, was counted as relaxed because
+the 7-cell structure 44/93 with 13- and 14-faced cells has that flat cost. Face counts of a flat
+diagram can differ between two descriptions of one foam when the diagram is degenerate, so some of
+these may be relaxed after all; none was checked by relaxing. The same applies to the 60 failed
+records of Result 111: 34 were relaxed themselves, 7 are covered by a structure with the same cost
+and face counts, and **19 only by cost** (flat 5.3316 to 5.3585). Their values in "5.31379 to
+5.33903" are not established; the lowest, 5.31379, is a record's own (35/142).
+
+What the correction does to the conclusions: the 12 structures below 5.335 that are cost only lie
+at flat 5.3301 to 5.3350, and the 19 failed ones at 5.3316 and above. Each would need a drop of at
+least 0.0418 to reach Weaire–Phelan, more than the largest drop measured (0.0390). That is an
+observed range, not a bound.
+
+#### What this does not say
+
+* **Nothing is known about the relaxed costs of the new structures.** 148/117 is not relaxed, and
+  148/118 and /119 are cost-only matches. From flat 5.3238 a drop of 0.0354 would reach
+  Weaire–Phelan, which is inside the measured range (0.0037 to 0.0390), so this result does not
+  exclude them. Relaxed structures of nearly the same flat cost came out at 5.306 to 5.316.
+* **678 combinations have no valid start** (511 in group 139, 123 of the 273 in group 221, 27 in
+  225, 17 in 229). Not looked into.
+* **One pass**, and structures with narrow basins are missed (μ was, in Result 110).
+* **Five orbits are 4.3% run**, six orbits and more than 30 cells not at all.
+* Everything of the "does not say" lists of Results 105 to 111 remains.
+
+#### Grading
+
+**D**: a negative search on flat cost over 6,487 combinations, not followed by relaxation, and a
+correction of two of my own coverage statements. It does not touch the open question.
+
+`results/exp053_census_report_k5b.json`, `results/exp053_unrelaxed_below_5p36.json` (the 308
+distinct structures below flat 5.36, from all passes, that are not relaxed or matched by cost only,
+with their full census records: the caches under `results/raw/` are not in git).
