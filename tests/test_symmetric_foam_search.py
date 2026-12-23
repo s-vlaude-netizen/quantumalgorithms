@@ -233,3 +233,36 @@ def test_refine_goes_on_with_shaken_foams_when_the_exact_diagram_is_singular(mon
         assert "no shake" in str(e)
     else:
         raise AssertionError("a structure that cannot be built at all must be an error")
+
+
+# Imma (74), orbits 16h, 16j... (four orbits, 12 cells per primitive cell): a thin lattice, 1.1 x 3.4 x 3.7 in the primitive
+# basis, with an equal-volume Laguerre cost of 5.34434 (census record, Result 111)
+THIN_LATTICE_RECORD = dict(
+    sg=74, hall=343, seed=602, cost=5.3443401532115224, nprim=12.0,
+    box=[[3.363123739354, 0.0, 0.0], [0.0, 6.449477629056, 0.0], [0.0, 0.0, 1.106480728961]],
+    weights=[0.0, 0.049411347909, -0.023679294707, 0.073394143526],
+    positions=[
+        [[0.0, 0.158867336232, 0.782220537191], [0.0, 0.841132663768, 0.217779462809], [0.0, 0.341132663768, 0.782220537191], [0.0, 0.658867336232, 0.217779462809], [0.5, 0.658867336232, 0.282220537191], [0.5, 0.341132663768, 0.717779462809], [0.5, 0.841132663768, 0.282220537191], [0.5, 0.158867336232, 0.717779462809]],
+        [[0.25, 0.075695405124, 0.25], [0.75, 0.924304594876, 0.75], [0.75, 0.424304594876, 0.25], [0.25, 0.575695405124, 0.75], [0.25, 0.924304594876, 0.75], [0.75, 0.075695405124, 0.25], [0.75, 0.575695405124, 0.75], [0.25, 0.424304594876, 0.25]],
+        [[0.25, 0.25, 0.25], [0.75, 0.75, 0.75], [0.75, 0.25, 0.25], [0.25, 0.75, 0.75]],
+        [[0.0, 0.0, 0.5], [0.0, 0.5, 0.5], [0.5, 0.5, 0.0], [0.5, 0.0, 0.0]],
+    ])
+
+
+def test_a_thin_lattice_needs_more_than_one_step_of_images_and_gets_four_cells_at_every_vertex(monkeypatch):
+    """With the images of one lattice step only, the diagram of this structure has vertices of three cells
+    although its flat cost is right to 1e-4 (the missing faces are tiny); relaxing that mesh gave costs below the
+    sphere's (Result 111).  ``structure_foam`` must raise the reach instead of accepting it."""
+    rec = dict(THIN_LATTICE_RECORD)
+    foam = E.structure_foam(rec, noise=2e-3, seed=0)
+    value, measures = flat_cost(foam)
+    assert set(measures["vertex_cells"]) == {4} and abs(value - rec["cost"]) < 1e-3
+    import experiments.exp042_kelvin_problem as K
+    real = K.periodic_voronoi
+    monkeypatch.setattr(K, "periodic_voronoi", lambda points, box, **kw: real(points, box, **{**kw, "reach": 1}))
+    try:
+        E.structure_foam(rec, noise=2e-3, seed=0)
+    except ValueError as e:
+        assert "vertices of [3, 4] cells" in str(e)
+    else:
+        raise AssertionError("a diagram with vertices of two or three cells must not be returned")

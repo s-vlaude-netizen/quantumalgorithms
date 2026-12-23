@@ -533,8 +533,11 @@ def structure_foam(rec, noise=0.0, seed=0):
     enough for compact cells in a reduced basis; a needle-like or skewed lattice (monoclinic and triclinic
     groups with an axis ratio of 10:1 or angles of 30 degrees) needs two or three, and with too few the
     diagram lacks faces (vertices of two or three cells) and a relaxation gives costs below the sphere's.
-    The reach is therefore raised until the flat cost of the record's foam, sites shaken by 1e-4 so that no
-    vertex is degenerate, equals the cost the record was screened with to 1e-3; if it never does, this raises."""
+    The reach is therefore raised until the foam of the record, sites shaken by 1e-4 so that no vertex is
+    degenerate, has only vertices of four cells and a flat cost equal to the cost the record was screened with
+    to 1e-3; if it never does, this raises.  (The cost alone is not enough: the missing faces of a thin lattice
+    can be so small that the flat cost is right to 1e-5 while the diagram still has vertices of two or three
+    cells, and a relaxation of that mesh gives costs below the sphere's; Result 111.)"""
     from experiments.exp042_kelvin_problem import periodic_voronoi, flat_cost
     R, T = group_ops(rec["sg"], rec.get("hall"))
     centring = [T[i] for i in range(len(R)) if np.allclose(R[i], np.eye(3))]
@@ -551,17 +554,17 @@ def structure_foam(rec, noise=0.0, seed=0):
         pts = ((pts @ np.linalg.inv(box_p)) % 1.0) @ box_p
     ww = w * scale ** 2
     target = rec.get("cost")
-    got = None
+    got, valences = None, None
     for reach in (1, 2, 3):
-        if target is not None:
-            probe = pts + 1e-4 * np.random.default_rng(12345).standard_normal(pts.shape)
-            got = float(flat_cost(periodic_voronoi(probe, box_p, weights=ww, reach=reach))[0])
-            if not abs(got - target) < 1e-3:
-                continue
+        probe = pts + 1e-4 * np.random.default_rng(12345).standard_normal(pts.shape)
+        got, measures = flat_cost(periodic_voronoi(probe, box_p, weights=ww, reach=reach))
+        got, valences = float(got), sorted(int(k) for k in measures["vertex_cells"])
+        if valences != [4] or (target is not None and not abs(got - target) < 1e-3):
+            continue
         shaken = pts + noise * np.random.default_rng(seed).standard_normal(pts.shape) if noise > 0 else pts
         return periodic_voronoi(shaken, box_p, weights=ww, reach=reach)
-    raise ValueError(f"the foam rebuilt from the record has flat cost {got:.5f}, not {target:.5f}, "
-                     f"with images up to three lattice steps away")
+    raise ValueError(f"the foam rebuilt from the record has flat cost {got:.5f}, not {target}, and vertices of "
+                     f"{valences} cells, with images up to three lattice steps away")
 
 
 def _relax_levels(foam, levels):
@@ -602,6 +605,8 @@ def refine(rec, levels=(1, 2), shake=2e-3, shakes=4):
         try:
             fo = structure_foam(rec, noise=shake, seed=sd)
             vv = {str(k): v for k, v in flat_cost(fo)[1]["vertex_cells"].items()}
+            if set(vv) != {"4"}:                     # a shaken foam is generic: any other vertex lacks images
+                raise ValueError(f"vertices of {sorted(vv)} cells (images missing)")
             rel, ext = _relax_levels(fo, levels)
         except Exception as e:                       # singular diagram or relaxation of this shake
             errors.append(f"shake {sd}: {e!r}")
