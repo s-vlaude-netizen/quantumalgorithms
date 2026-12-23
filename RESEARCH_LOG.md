@@ -7023,7 +7023,9 @@ figure `results/figures/exp053_census_flat_vs_curved.png`). 64 distinct structur
 flat cost 5.33. 60 relaxed cleanly; 3 gave an invalid mesh (extrapolated cost 0.85, 3.6, 4.4,
 vertices of valence 2, 3 or 5: sg 2 `s2`, sg 11 `s14`, sg 43 `s0`; each has flat cost equal to
 that of a Kelvin copy or sibling that relaxed correctly) and one failed (sg 59 `74`, singular
-matrix). Mesh construction failures are not results and are excluded.
+matrix). Mesh construction failures are not results and are excluded. (Result 111: the cause was in
+my code and the five are redone: the three invalid meshes give Kelvin's 5.30625 and the failed one
+5.31143.)
 
 | structure | flat | curved | cells | structures |
 |---|---|---|---|---|
@@ -7214,7 +7216,8 @@ edge of the old 55°–125° range.
 * **Curved relaxation of the new structures** (`results/exp053_census_refined_v2.json`): 60 distinct
   structures under flat cost 5.335 in the re-runs, 30 not relaxed in Result 105 (flat 5.3148 to
   5.3349). Two failed (singular matrix), 4 gave an invalid mesh (extrapolated cost 1.7 to
-  3.8, vertices of valence 2 or 3; excluded as in Result 105), 24 relaxed: 2 to Kelvin
+  3.8, vertices of valence 2 or 3; excluded as in Result 105; redone in Result 111: 5.30625, 5.3209,
+5.3186 and 5.3174; the two failures give 5.30625 and 5.32209), 24 relaxed: 2 to Kelvin
   (5.3063), 1 to 5.3143 (the "new local structure" of Result 105), 21 to 5.3165–5.3221. None is below Kelvin
   and all are far above Weaire–Phelan.
 
@@ -7508,7 +7511,8 @@ extrapolated as in Result 105; the structure of group 94 is the best of four sha
 | 114 (22) | 5.33434 | 5.32108 | 0.0133 |
 
 The relaxation of the second description of the 24-cell structure (group 135) stopped with a
-singular matrix; its first description (group 94) relaxed. None of the others is near Kelvin's
+singular matrix (Result 111: a singular diagram of the unshaken sites, not the relaxer; the structure's
+relaxed value is that of the first description); its first description (group 94) relaxed. None of the others is near Kelvin's
 5.30626 or below it; the drops (0.012 to 0.016) are inside the range of earlier results (largest
 0.0164, for P).
 
@@ -7630,7 +7634,7 @@ family of Result 105 (2, flat 5.31505), one 14-cell structure that relaxes to 5.
 Kelvin** and relaxes with curved faces to **5.28833, the Weaire–Phelan value**: its cells are four
 [5¹²] and twelve [5¹²6²], with the same neighbours as Weaire–Phelan's own 16-cell description, so
 it is Weaire–Phelan in a distorted cell, not a new foam. Of the other 32 new structures below flat
-5.335, 30 relax (two could not be started): seven to Kelvin's 5.30625 (every cell has the face
+5.335, 30 relax (two could not be started; Result 111 relaxes them: 5.31557 and 5.32115): seven to Kelvin's 5.30625 (every cell has the face
 counts of a truncated octahedron), the rest higher; the lowest that is not Kelvin is a 14-cell
 structure with four five-cell vertices at 5.3077, above Kelvin. Relaxing everything between flat cost 5.335 and 5.36 as well (the
 orthorhombic and the tetragonal groups, 155 structures, 100 relaxed and 55 that the relaxer could
@@ -7721,7 +7725,8 @@ curved cost of its topology.
 
 **Flat cost 5.335 to 5.36** (`results/exp053_census_refined_v6_o4.json`, `..._v6_t4.json`; 125
 orthorhombic and 30 tetragonal structures not relaxed before): 100 relaxed (75 and 25) and 55 gave
-a singular matrix in the relaxer's Newton step (50 and 5; 40% of the orthorhombic ones). The
+a singular matrix in the relaxer's Newton step (50 and 5; 40% of the orthorhombic ones; Result 111: the error
+is in the first step, the power diagram of the unshaken sites, and all 55 are relaxed there, 5.31379 to 5.33903). The
 lowest relaxed costs are 5.3176 (group 81, 8 cells) and 5.3178 (group 54, 24 cells, with a
 degenerate start); for four of the 100 the flat cost of the rebuilt, unshaken foam differs from the
 census cost by more than 0.003, because the unshaken foam has vertices of more than four cells and
@@ -7763,7 +7768,7 @@ vertices; cell classes [4³5⁶6⁵] ×4, [4²5⁸6⁴] ×4, [5¹²6²] ×4 and 
   vertex count (92 = 2 · 46) and a cost equal to 10⁻⁵; I did not test that the two periodic
   cell-adjacency graphs are isomorphic.
 * **Fifty-five structures between flat 5.335 and 5.36 were not relaxed** (singular Newton matrix on
-  a degenerate start; a larger shake or another amplitude may start them). With the largest drop
+  a degenerate start; a larger shake or another amplitude may start them; **Result 111: relaxed, 5.31379 to 5.33903**). With the largest drop
   seen so far (0.0230) none of them can be expected below 5.312, but that is an observed range, not a
   bound: above 5.36, and the structures that never reach a cost, are not covered.
 * **Four orbits, orthorhombic groups only; 1.7% of the combinations without a valid start.** The
@@ -7905,7 +7910,7 @@ range seen before (0.0056 to 0.0230).
 * **The two group-166 structures** were shaken four times, not scanned with 200 shakes as in Result
   109, and are not identified; I did not compare them with the literature. The two structures of
   Result 109's relaxation that could not be started (groups 66 and 62; flat 5.32547 and 5.33425)
-  are still not relaxed.
+  are still not relaxed (Result 111: relaxed, 5.31557 and 5.32115).
 * **The range of the flat-to-curved drop is observed, not bounded.** Everything of the "does not
   say" lists of Results 105 to 109 remains, including that the relaxer cannot change topology.
 
@@ -7916,3 +7921,233 @@ with σ, Z, Kelvin and Laves recovered, μ missed and two unplaced structures at
 above Kelvin. It does not touch the open question; the correction to Result 109 changes no result.
 
 `results/exp053_census_report_k5.json`, `results/exp053_census_refined_v7.json`.
+
+
+### Result 111 — four orbits in the monoclinic and triclinic groups (3,016 combinations): nothing below Weaire–Phelan; three faults in the relaxation step found and corrected, and every structure below flat cost 5.335 is now relaxed
+
+**In plain words.** The four-orbit passes of Results 107 to 109 left out the fifteen monoclinic and
+triclinic groups (1 to 15); their combinations of up to three orbits were run in Result 106. This
+result runs the 3,016 combinations of four orbits that remain, at most 30 cells per primitive cell:
+10.2 CPU hours, 3.8 hours on four cores, no errors. Below flat cost 5.32 it finds only known
+structures: Kelvin (169 combinations in 13 groups), Z (8 in 2 groups) and a Laves phase (7 in 2
+groups). Of the 38 distinct structures below flat 5.335, eight had not been relaxed: seven relax to
+Kelvin's 5.30625 and one (7 cells, group 12) to 5.31578. **Nothing below Weaire–Phelan and nothing
+new below Kelvin.**
+
+The larger part of this result is about the relaxation step. Earlier results excluded some
+relaxations as "mesh construction failures" (extrapolated costs of 0.85 to 4.7, below the cost of a
+ball, 4.836, which no partition into equal volumes can undercut) and reported 61 others as a
+"singular matrix in the relaxer". Looking for the cause I found three faults in how a foam is
+rebuilt from a census record, all in my code and none in the relaxer itself, corrected them, and
+redid every affected relaxation: 13 invalid meshes and the 60 failed records. Every redone
+relaxation now has a valid value (a foam with four cells at every vertex), and none of the
+conclusions of Results 105 to 110 changes. With the
+redone ones, **every distinct structure with flat cost below 5.335 that any census pass found (327,
+at most 30 cells) has a relaxed value, and so has every orthorhombic and tetragonal structure
+below 5.36 (253 in these groups)**; the lowest of this result's 68 new relaxations that is not
+Kelvin is 5.31143.
+
+**The question.** Does a structure with four orbits in the monoclinic and triclinic groups come
+out below Weaire–Phelan or below Kelvin? And: is every structure the census found below flat cost
+5.335 actually relaxed, with a valid foam?
+
+#### Built
+
+The census of Results 106 to 109 with the same settings (`results/raw/exp053m4/`, one file per
+combination; `--beyond 3 16` leaves out the three-orbit combinations of Result 106, whose cells are
+all at most 16; the angle range is 90° ± 60° as in the 3-orbit pass of these groups):
+
+```
+exp053_symmetric_foam_search.py --census --kmax 4 --nprim-max 30 --beyond 3 16
+    --groups 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 --replicate m4 --only all --rep-seed 72
+    --restarts 8 --tries 40 --clip 3.0 --angle 60 --workers 4
+exp053_symmetric_foam_search.py --census-report --source-tag m4 ... --out exp053_census_report_m4.json
+exp053_symmetric_foam_search.py --refine --source tag --source-tag m4 --threshold 5.335 --max-cells 30
+    --skip-refined (v1 to v7) --workers 4 --out exp053_census_refined_v8.json
+exp053_symmetric_foam_search.py --refine --source both --source-tag <all census tags>
+    --threshold 5.335 --max-cells 30 --skip-refined (v1 to v8) --workers 4 --out ..._v9.json
+exp053_symmetric_foam_search.py --refine --source tag --source-tag o4,t4 --threshold 5.36
+    --max-cells 30 --skip-refined (v1 to v9) --workers 4 --out ..._v10.json
+exp058_rerun_invalid_meshes.py [--cache]      (redo the invalid relaxations)
+```
+
+The container restarted once during the five-orbit pass of Result 110, not during this one.
+
+#### The three faults
+
+All three are in `structure_foam` and `refine` of `exp053_symmetric_foam_search.py`, which rebuild
+the periodic power diagram of a census record and hand it to the relaxer.
+
+1. **Too few images in a skewed lattice.** The periodic diagram looks at the images of the sites
+   within one lattice step of the cell in the stored basis. In a needle-like or sheared lattice
+   (monoclinic and triclinic cells with axis ratios of 10 : 1 or angles of 30°) a neighbour can be
+   two or three steps away; the diagram then lacks faces, some "vertices" have two or three cells,
+   and the relaxation of that mesh gives costs of 0.85 to 4.7. Ten relaxations of Results 105 and
+   106 and of this result's first pass were like that (groups 2, 3, 11, 12, 43 and 70). `structure_foam`
+   now reduces the lattice basis (`reduce_basis`, a Minkowski-style reduction with the same lattice)
+   and raises the image reach from 1 to 3 until the foam reproduces the census cost.
+2. **A cost check is not a completeness check.** That check was not enough. For a thin primitive
+   cell (groups 70 and 74, 1.1 × 3.4 × 3.7) the faces that one lattice step of images misses are
+   tiny: the flat cost is right to 10⁻⁵ (5.34434 against 5.34434 for group 74, seed 602) while
+   the diagram still has vertices of three cells. The relaxations of three structures, 70/289, 74/470
+   and 74/602, gave 5.102, 4.637 and 4.538, and the one above the ball's cost (5.102) would not have
+   been noticed by its value. A reach is now accepted only if the foam also has vertices of four
+   cells only; `refine` skips shaken foams that do not, and an audit over all 326 cached relaxations
+   (`exp058_rerun_invalid_meshes.py --cache`) finds exactly these three and no other chosen foam
+   with vertices of one to three cells (the unshaken ones, and the committed JSON files
+   v1 to v9, contain no others).
+3. **"Singular matrix" is not the relaxer.** 61 entries of the earlier refinement files (v1: 1, v2:
+   2, v4: 1, v5: 2, v6: 55; 60 distinct records, since 62/31 failed in v5 and again in v6) were
+   reported as failures of the relaxer's Newton step. They come from
+   the first step: the power diagram of the *unshaken* sites of a census structure, whose sites
+   are often exactly cospherical, raises a linear-algebra error in the diagram's own 4 × 4
+   solves. `refine` now catches it and goes on with the shaken foams (four shakes of 0.002 of the
+   cell size, the lowest result is kept), as it already did for foams with vertices of more than
+   four cells. Shaken foams of the failing records build, have four-valent vertices and the census
+   cost to 3·10⁻⁴.
+
+Tests: `tests/test_symmetric_foam_search.py` (18 pass with the calibration tests) covers the basis
+reduction, a sheared body-centred lattice that must give Kelvin's truncated octahedron, a thin
+lattice record (group 74, seed 602) that must have four cells at every vertex and must be refused
+when only one lattice step of images is used, and the singular fallback.
+
+**Redone relaxations** (`results/exp058_rerun_invalid_meshes.json`, `results/exp058b_rerun_thin_lattices.json`;
+mesh levels 1 and 2, lattice free, Richardson extrapolation; 754 and 3,337 CPU seconds):
+
+| structure | cells | flat | extrapolated before | extrapolated now | what it is |
+|---|---|---|---|---|---|
+| 2/2 | 1 | 5.31479 | 0.852 | 5.306253 | Kelvin |
+| 11/14 | 4 | 5.32098 | 3.625 | 5.306258 | Kelvin |
+| 43/0 | 4 | 5.31474 | 4.378 | 5.306255 | Kelvin |
+| 2/46 | 6 | 5.31485 | 3.797 | 5.306253 | Kelvin |
+| 2/143 | 7 | 5.31653 | 2.702 | 5.306254 | Kelvin |
+| 2/162 | 6 | 5.31538 | 3.621 | 5.306252 | Kelvin |
+| 3/49 | 3 | 5.33494 | 1.707 | 5.320938 | |
+| 70/7 | 2 | 5.33186 | 1.881 | 5.318566 | |
+| 12/181 | 5 | 5.33125 | 2.960 | 5.317435 | |
+| 12/497 | 7 | 5.32900 | 4.669 | 5.315784 | [4⁴5⁴6⁶] ×2, [4⁶6⁸] ×5 |
+| 70/289 | 16 | 5.35608 | 5.102 | 5.330213 | |
+| 74/470 | 16 | 5.33532 | 4.637 | 5.315796 | |
+| 74/602 | 12 | 5.34434 | 4.538 | 5.320110 | |
+
+Six are Kelvin (every cell a truncated octahedron: level costs 5.308741 and 5.306875), seven lie
+above it (5.3157 to 5.3302). **All 60 failed records are covered**: for the 55 of v6 (flat 5.334 to
+5.360; 50 orthorhombic and 5 tetragonal) the structure has a relaxed value of 5.31379 to 5.33903 (39
+distinct values), for the other five 5.30625 (5/11, Kelvin), 5.30172 (135/72, the 24-cell structure of
+Result 108, from its second description), 5.31143 (59/74), 5.31557 (66/603) and 5.32209 (11/32).
+(The match is by screen cost to 3·10⁻⁵, which is how the skip lists work; 34 of the 60 have a
+relaxed record of their own group and seed.) The statement of Result 109 that "none of them can be
+expected below 5.312" is replaced by the measured lowest, 5.31379.
+
+#### Measured
+
+**The census** (`results/exp053_census_report_m4.json`; 12.2 CPU seconds per combination, no errors):
+3,016 combinations (group 1: 1, 2: 163, 3: 70, 4: 1, 5: 15, 6: 15, 7: 1, 8: 5, 9: 1, 10: 2,128, 11: 48,
+12: 400, 13: 104, 14: 16, 15: 48); 3,008 have a cost (2,844 monoclinic, 164 triclinic), 3,006 with
+equal volumes; 8 have no valid start (all in group 10). Below flat cost 5.32 there are 183
+combinations, below 5.40 607 and below 5.60 1,543. Restarts used: 2 in 492 combinations, 3 in 1,414, 4
+in 246, 5 in 148, 6 in 113, 7 in 90, all 8 in 513. Per restart, the share reaching the best cost of
+the combination was 0.439 for Kelvin (169 combinations), 0.341 for Z (8; flat 5.31229) and 0.5 for
+the Laves phases (7; flat 5.32790). Weaire–Phelan and the 14-cell family do not appear: both need at
+most three orbits in these groups (Weaire–Phelan came up in group 15 in Result 106), so their
+absence at four orbits is not a miss. 38 distinct structures lie below flat 5.335 (one per screen
+cost to 2·10⁻⁵, face counts and number of cells); 8 had not been relaxed before.
+
+**Relaxation of the eight** (`results/exp053_census_refined_v8.json`; 1,164 CPU seconds, none failed;
+the first pass had given invalid meshes for 2/143, 2/162 and 12/497 and is redone as above):
+
+| structure | cells | flat | level 1 | level 2 | extrapolated |
+|---|---|---|---|---|---|
+| 5/19 | 8 | 5.31559 | 5.308741 | 5.306874 | 5.306251 |
+| 2/162 | 6 | 5.31538 | 5.308741 | 5.306874 | 5.306252 |
+| 13/89 | 14 | 5.31572 | 5.308741 | 5.306874 | 5.306252 |
+| 13/87 | 16 | 5.31920 | 5.308741 | 5.306875 | 5.306253 |
+| 2/143 | 7 | 5.31653 | 5.308741 | 5.306876 | 5.306254 |
+| 2/145 | 7 | 5.32230 | 5.308741 | 5.306876 | 5.306254 |
+| 13/155 | 8 | 5.33216 | 5.308741 | 5.306880 | 5.306259 |
+| 12/497 | 7 | 5.32900 | 5.318233 | 5.316396 | **5.315784** |
+
+Seven are Kelvin (5.30626 in Result 101); the eighth, 12/497, is a mixture of the truncated octahedron
+and a 14-faced cell with four squares ([4⁴5⁴6⁶] ×2, [4⁶6⁸] ×5), above Kelvin.
+
+**Closing the gap below flat 5.335.** The structures of all census passes that had never been relaxed
+(27 distinct below flat 5.335, all tags and the random-start trials, `results/exp053_census_refined_v9.json`;
+5,209 CPU seconds, none failed): sixteen relax to Kelvin (5.30625 to 5.30626), one to **χ**
+(217/99, 29 cells, 5.311947; Result 101: 5.31195), and ten to 5.3114 to 5.3212. The ten (seven
+distinct structures plus three copies of one in groups 41, 20 and 56) are all arrangements of the two
+Kelvin-family cells, the truncated octahedron [4⁶6⁸] and the four-square 14-hedron [4⁴5⁴6⁶], except
+19/17, which has three cell classes ([4⁴5⁴6⁶] ×4, [4⁵5²6⁶] ×4, [4⁵5²6⁸] ×4):
+
+| structure | cells | flat | extrapolated | cell classes |
+|---|---|---|---|---|
+| 18/0 | 10 | 5.32863 | 5.311427 | [4⁴5⁴6⁶] ×4, [4⁶6⁸] ×6 |
+| 11/33 | 8 | 5.33321 | 5.312947 | [4⁴5⁴6⁶] ×4, [4⁶6⁸] ×4 |
+| 148/25 | 14 | 5.33130 | 5.317342 | [4⁴5⁴6⁶] ×12, [4⁶6⁸] ×2 |
+| 14/16 | 12 | 5.33190 | 5.317647 | [4⁴5⁴6⁶] ×12 |
+| 10/617 | 4 | 5.33324 | 5.317971 | [4⁴5⁴6⁶] ×2, [4⁶6⁸] ×2 |
+| 41/2 (= 20/14, 56/10) | 8 | 5.33368 | 5.319556 | [4⁴5⁴6⁶] ×8 |
+| 19/17 | 12 | 5.33238 | 5.319945 | see above |
+| 62/31 | 20 | 5.33425 | 5.321149 | |
+
+The orthorhombic and tetragonal structures between flat 5.335 and 5.36 that were not relaxed yet
+(33 distinct, including the failures; `results/exp053_census_refined_v10.json`; 36,249 CPU seconds,
+none failed, three redone as above) relax to 5.31379 (35/142, 7 cells, flat 5.34391, [4⁴5⁴6⁶] ×4
+and [4⁶6⁸] ×3) and above: six below 5.32, 28 below 5.33, the highest 5.34597 (141/236, 24 cells,
+flat 5.35262). Nothing is below Kelvin's 5.30626 among the 68 relaxations of v8 to v10 and the
+redone ones.
+
+After this, a run of `--refine --list-only` over all census tags and the trials gives: 0 distinct
+structures below flat 5.335 not relaxed (327 relaxed), 24 between 5.335 and 5.34, and 200 below 5.36
+(of 769), none of them from the orthorhombic and tetragonal passes.
+
+**The flat-to-curved drop.** Over the 306 relaxed records (distinct by group, seed and flat cost; with the
+redone values) the drop runs from 0.0037 (the Laves phases, 5.3279 → 5.3242) to **0.0390** (35/111,
+9 cells, flat 5.35728 → 5.31831), with a median of 0.0140. The "0.0056 to 0.0230" of the earlier
+results was a range over the subsets then relaxed. The largest drops are of structures between flat
+5.34 and 5.36 (35/111: 0.0390, 57/70: 0.0356, 28/56: 0.0351, 46/30: 0.0350, 51/911: 0.0341), and
+Weaire–Phelan's own drop is 0.0086. A structure at flat cost 5.335 would need a drop of 0.0467 to
+reach Weaire–Phelan's 5.28834, 20% more than the largest seen; one at flat cost 5.36 would need
+0.072.
+
+#### What this does not say
+
+* **Four orbits in the monoclinic and triclinic groups, one pass.** There is no replicate. The
+  hit rates are per restart (Kelvin 0.439, Z 0.341, Laves 0.5; the calibration of Result 106 gave
+  per-pass recoveries of 0.84 for σ and 0.34 for μ), so a structure with a narrow basin can be
+  missed; "nothing below Weaire–Phelan" means nothing that the optimiser reaches.
+* **8 combinations without a valid start and 2 without equal volumes** (group 10) were not
+  looked at further.
+* **The closure is on flat cost.** Below 5.335 every distinct structure of at most 30 cells found by
+  any pass is relaxed; between 5.335 and 5.36 only the orthorhombic and tetragonal ones; 200
+  structures of the other passes between 5.335 and 5.36 are not (24 below 5.34), nor anything above
+  5.36, nor structures of more than 30 cells per primitive cell (P and δ need 56, R 53). The drop
+  range, 0.0037 to 0.0390, is observed, not bounded: a structure whose relaxation drops 0.05 or more
+  would have escaped.
+* **The relaxer cannot change topology** (no T1 moves): a relaxed value is the cost of that
+  topology, an upper bound for the best foam near it. That is why the structures between Kelvin and
+  5.33 relax to values between 5.3114 and 5.3212 and not to Kelvin's.
+* **The audit checks vertex valences, not the foams themselves.** A foam with four cells at every
+  vertex is a complete diagram of its sites, and its flat cost was compared with the census cost
+  (to 10⁻³), but I did not compare the relaxed foams' cell adjacency with the census structures'. The
+  old files `exp053_census_refined.json` and `_v2.json` still contain the seven invalid records as
+  published; their redone values are in `exp058_rerun_invalid_meshes.json`, and
+  `exp053_census_refined_v8.json` was regenerated.
+* **The structures between Kelvin and 5.33 are not identified** beyond their cell classes; I did not
+  compare them with the literature, and the 24-cell structure's novelty remains open (Result 108).
+* **What is still not run**: five orbits in the ten other groups (139 and nine more, 6,487
+  combinations; running as Result 112), a replicate of the five-orbit pass of Result 110 (μ is
+  missed two times in three per pass), five orbits in groups 1 to 15 (8,149 combinations), six
+  orbits anywhere. Everything of the "does not say" lists of Results 105 to 110 remains.
+
+#### Grading
+
+**D**: a negative search over 3,016 combinations in the monoclinic and triclinic groups (Kelvin,
+Z and a Laves phase recovered, nothing below flat 5.3123), plus a correction of my own pipeline
+(three faults, 13 invalid and 61 failed relaxations redone, no earlier conclusion changed) that
+completes the relaxation of every structure below flat 5.335. It does not touch the open question.
+
+`results/exp053_census_report_m4.json`, `results/exp053_census_refined_v8.json`,
+`results/exp053_census_refined_v9.json`, `results/exp053_census_refined_v10.json`,
+`results/exp058_rerun_invalid_meshes.json`, `results/exp058b_rerun_thin_lattices.json`,
+`experiments/exp053_symmetric_foam_search.py`, `experiments/exp042_kelvin_problem.py`,
+`experiments/exp058_rerun_invalid_meshes.py`, `tests/test_symmetric_foam_search.py`.

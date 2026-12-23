@@ -256,8 +256,8 @@ itself — is Weaire–Phelan (5.2883) optimal among all equal-volume partitions
    32 new structures below flat 5.335, 30 relax (2 could not be started): to Kelvin's 5.30625 (seven)
    or above 5.3077 (a new 14-cell structure with four five-cell vertices, 200 shakes, 4 types,
    best 5.30765). Extending the relaxation to flat 5.36
-   (orthorhombic and tetragonal; 155 structures, 100 relaxed, 55 singular in the relaxer): nothing below
-   5.3176. Nothing below Weaire–Phelan. Also fixed: the refinement cache was keyed by group and seed
+   (orthorhombic and tetragonal; 155 structures, 100 relaxed, 55 singular in the first step, relaxed in
+   Result 111 to 5.31379–5.33903): nothing below 5.3176 among the first 100. Nothing below Weaire–Phelan. Also fixed: the refinement cache was keyed by group and seed
    only and four stale records of other structures were found (and moved aside); `refine_job` now
    checks the screen cost, and the earlier refined files were checked (no stale record in them).
    Command to relaunch a census after a container restart: see Result 109 (Built).
@@ -270,12 +270,27 @@ itself — is Weaire–Phelan (5.2883) optimal among all equal-volume partitions
    62, 28 cells) relaxes to 5.30669. Nothing below Weaire–Phelan. 20% of the combinations had no valid
    start (24% in group 191). Also: a correction to Result 109 (four relaxed values flagged "unequal
    volumes" were valid; the flat check of an unshaken degenerate foam is unreliable).
-   **After that**: five orbits in the ten other groups (139: 5,697 combinations; 141, 148, 152, 154,
-   221, 223, 225, 227, 229: 790), a replicate of the five-orbit pass in the seven groups (μ is missed
-   two times in three per pass), four orbits in the monoclinic and triclinic groups (1–15: 3,016
-   combinations; running as Result 111; their three-orbit combinations were all run in Result 106
-   with the wider angle range), six orbits, and a way to start the 55 relaxations that gave a singular
-   matrix (larger shake). σ is
+   **Result 111 (23 Dec): four orbits in the monoclinic and triclinic groups** (groups 1–15; 3,016
+   combinations, 10.2 CPU hours, 3.8 hours on four cores). Below flat 5.32: Kelvin 169 combinations in
+   13 groups, Z 8, a Laves phase 7; nothing else. The eight new structures below flat 5.335 relax to
+   Kelvin's 5.30625 (seven) and 5.31578. Nothing below Weaire–Phelan. **Three faults of the relaxation
+   step found and corrected** (all in how a foam is rebuilt from a census record, none in the
+   relaxer): too few lattice images for a skewed or needle-like lattice (`reduce_basis` + a reach of 1
+   to 3), a cost check that accepted a diagram with vertices of three cells when the missing faces are
+   tiny (thin cells in groups 70 and 74; now all vertices must have four cells), and "singular
+   matrix" in the first step (cospherical unshaken sites; `refine` goes on with shaken foams). 13
+   invalid meshes (0.85 to 5.10, all but one below the ball's 4.836) and 60 failed records are
+   redone: six invalid ones are Kelvin, the 60 failures relax to 5.30172 (the 24-cell structure of
+   Result 108) and 5.30625–5.33903, the lowest of the 55 of Result 109 being 5.31379. **Every distinct
+   structure below flat 5.335 that any census pass found (327, at most 30 cells) is relaxed**, and so
+   is every orthorhombic and tetragonal one below 5.36 (253); 200 structures of other passes between
+   5.335 and 5.36 are not. Drop flat → curved over 306 relaxed records: 0.0037 to 0.0390 (median
+   0.0140; Weaire–Phelan 0.0086).
+   **After that** (Result 112 is running): five orbits in the ten other groups (139: 5,697
+   combinations; 141, 148, 152, 154, 221, 223, 225, 227, 229: 790; 6,487 in all, about 5 hours on four
+   cores), a replicate of the five-orbit pass in the seven groups of Result 110 (μ is missed two times
+   in three per pass), five orbits in groups 1–15 (8,149 combinations), six orbits, the 24 structures
+   between flat 5.335 and 5.34 and the 200 below 5.36 of the other passes that are not relaxed. σ is
    the calibration target (recall 0.41 per restart, 0.84 per four-restart pass); μ-like
    structures are found 0.17 per restart. **Open from Result 108**: (a) the 24-cell structure and the
    14-cell family have related cells (face counts of three classes equal, neighbourhoods alike
