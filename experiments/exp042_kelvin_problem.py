@@ -227,7 +227,7 @@ class _PowerDiagram:
         self.ridge_vertices = [edges[e] for e in edges]
 
 
-def periodic_voronoi(points, box, decimals=7, weights=None):
+def periodic_voronoi(points, box, decimals=7, weights=None, reach=1):
     """Periodic Voronoi foam of ``points`` in the cell spanned by ``box`` rows.
 
     With ``weights`` (one per point) the cells are Laguerre (power-diagram) cells instead: the
@@ -237,13 +237,14 @@ def periodic_voronoi(points, box, decimals=7, weights=None):
     per-face data: the two cells, the image shift of the second, and the
     polygon as ``(vertex id, integer shift)`` pairs expressed in the frame of
     the first cell, ordered so the normal points from the first cell to the
-    second.
+    second.  ``reach`` is the number of lattice steps of images looked at in each direction (1 is enough
+    for a reduced basis and compact cells).
     """
     from scipy.spatial import Voronoi
 
     n = len(points)
     inverse = np.linalg.inv(box)
-    shifts = np.array(list(itertools.product((-1, 0, 1), repeat=3)))
+    shifts = np.array(list(itertools.product(range(-reach, reach + 1), repeat=3)))
     centre = int(np.where((shifts == 0).all(axis=1))[0][0])
     replicated = (points[None, :, :] + (shifts @ box)[:, None, :]).reshape(-1, 3)
     if weights is None:

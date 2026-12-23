@@ -500,10 +500,42 @@ def primitive_reduce(box, frac, weights, centring):
     return B @ box, fp[keep], np.asarray(weights)[keep]
 
 
+def reduce_basis(box):
+    """The rows of ``box`` replaced by shorter vectors of the same lattice, until no row can be shortened
+    by adding multiples (-2 to 2) of the other two (a Minkowski-style reduction that keeps the order and
+    the orientation of the rows).  Returns ``box`` itself if it was already reduced."""
+    b = np.array(box, float)
+    changed = False
+    for _ in range(200):
+        better = False
+        for j in range(3):
+            o = [i for i in range(3) if i != j]
+            best, found = b[j].copy(), False
+            for c0, c1 in itertools.product((-2, -1, 0, 1, 2), repeat=2):
+                if c0 == 0 and c1 == 0:
+                    continue
+                cand = b[j] + c0 * b[o[0]] + c1 * b[o[1]]
+                if cand @ cand < best @ best - 1e-9:
+                    best, found = cand, True
+            if found:
+                b[j] = best
+                better = changed = True
+        if not better:
+            break
+    return b if changed else box
+
+
 def structure_foam(rec, noise=0.0, seed=0):
     """The primitive-cell power-diagram foam of a screened record (unit mean cell volume). With ``noise`` the
-    sites are shaken by that fraction of the cell size, which splits degenerate vertices (more than four cells)."""
-    from experiments.exp042_kelvin_problem import periodic_voronoi
+    sites are shaken by that fraction of the cell size, which splits degenerate vertices (more than four cells).
+
+    The periodic diagram looks at the images within ``reach`` lattice steps of the cell only.  One step is
+    enough for compact cells in a reduced basis; a needle-like or skewed lattice (monoclinic and triclinic
+    groups with an axis ratio of 10:1 or angles of 30 degrees) needs two or three, and with too few the
+    diagram lacks faces (vertices of two or three cells) and a relaxation gives costs below the sphere's.
+    The reach is therefore raised until the flat cost of the record's foam, sites shaken by 1e-4 so that no
+    vertex is degenerate, equals the cost the record was screened with to 1e-3; if it never does, this raises."""
+    from experiments.exp042_kelvin_problem import periodic_voronoi, flat_cost
     R, T = group_ops(rec["sg"], rec.get("hall"))
     centring = [T[i] for i in range(len(R)) if np.allclose(R[i], np.eye(3))]
     box = np.array(rec["box"])
@@ -513,9 +545,23 @@ def structure_foam(rec, noise=0.0, seed=0):
     scale = (abs(np.linalg.det(box_p)) / len(fp)) ** (-1 / 3)   # unit mean cell volume
     box_p = box_p * scale
     pts = (fp @ box_p)
-    if noise > 0:
-        pts = pts + noise * np.random.default_rng(seed).standard_normal(pts.shape)
-    return periodic_voronoi(pts, box_p, weights=w * scale ** 2)
+    reduced = reduce_basis(box_p)
+    if reduced is not box_p:
+        box_p = reduced
+        pts = ((pts @ np.linalg.inv(box_p)) % 1.0) @ box_p
+    ww = w * scale ** 2
+    target = rec.get("cost")
+    got = None
+    for reach in (1, 2, 3):
+        if target is not None:
+            probe = pts + 1e-4 * np.random.default_rng(12345).standard_normal(pts.shape)
+            got = float(flat_cost(periodic_voronoi(probe, box_p, weights=ww, reach=reach))[0])
+            if not abs(got - target) < 1e-3:
+                continue
+        shaken = pts + noise * np.random.default_rng(seed).standard_normal(pts.shape) if noise > 0 else pts
+        return periodic_voronoi(shaken, box_p, weights=ww, reach=reach)
+    raise ValueError(f"the foam rebuilt from the record has flat cost {got:.5f}, not {target:.5f}, "
+                     f"with images up to three lattice steps away")
 
 
 def _relax_levels(foam, levels):
@@ -534,22 +580,37 @@ def _relax_levels(foam, levels):
 def refine(rec, levels=(1, 2), shake=2e-3, shakes=4):
     """Relax a screened structure with curved faces and the lattice free; Richardson-extrapolate.
     A foam with vertices of more than four cells is degenerate (the relaxation cannot start there): it is
-    shaken ``shakes`` times and the lowest result is kept, the others are listed under "variants"."""
+    shaken ``shakes`` times and the lowest result is kept, the others are listed under "variants".
+    A structure whose sites are exactly cospherical makes the power diagram itself singular; it is treated
+    the same way (until Result 111 it was recorded as a failure of the relaxer).  A shake that cannot be built
+    or relaxed is skipped; the record is an error only if none can."""
     from experiments.exp042_kelvin_problem import flat_cost
-    foam = structure_foam(rec)
-    flat, measures = flat_cost(foam)
-    vc = {str(k): v for k, v in measures["vertex_cells"].items()}
-    out = {"sg": rec["sg"], "seed": rec["seed"], "screen_cost": rec["cost"], "cells": len(foam["points"]),
+    try:
+        foam = structure_foam(rec)
+        flat, measures = flat_cost(foam)
+        vc = {str(k): v for k, v in measures["vertex_cells"].items()}
+        cells = len(foam["points"])
+    except np.linalg.LinAlgError:
+        foam, flat, vc, cells = None, float("nan"), {"singular": 1}, int(round(rec["nprim"]))
+    out = {"sg": rec["sg"], "seed": rec["seed"], "screen_cost": rec["cost"], "cells": cells,
            "flat_cost_check": float(flat), "vertex_cells": vc, "relaxed": []}
-    if set(vc) <= {"4"}:
+    if foam is not None and set(vc) <= {"4"}:
         out["relaxed"], out["extrapolated"] = _relax_levels(foam, levels)
         return out
-    out["variants"] = []
+    out["variants"], errors = [], []
     for sd in range(shakes):
-        fo = structure_foam(rec, noise=shake, seed=sd)
-        vv = {str(k): v for k, v in flat_cost(fo)[1]["vertex_cells"].items()}
-        rel, ext = _relax_levels(fo, levels)
+        try:
+            fo = structure_foam(rec, noise=shake, seed=sd)
+            vv = {str(k): v for k, v in flat_cost(fo)[1]["vertex_cells"].items()}
+            rel, ext = _relax_levels(fo, levels)
+        except Exception as e:                       # singular diagram or relaxation of this shake
+            errors.append(f"shake {sd}: {e!r}")
+            continue
         out["variants"].append({"seed": sd, "vertex_cells": vv, "extrapolated": ext, "relaxed": rel})
+    if not out["variants"]:
+        raise RuntimeError("no shake could be relaxed: " + "; ".join(errors))
+    if errors:
+        out["shake_errors"] = errors
     best = min(out["variants"], key=lambda v: v["extrapolated"])
     out["relaxed"], out["extrapolated"] = best["relaxed"], best["extrapolated"]
     return out

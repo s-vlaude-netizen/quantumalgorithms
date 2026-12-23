@@ -169,3 +169,67 @@ def test_refine_cache_is_used_only_for_the_same_structure(tmp_path, monkeypatch)
     out = E.refine_job(b)                                                           # same name, other structure
     assert out["screen_cost"] == 5.33263 and calls == [5.32753, 5.33263]
     assert (tmp_path / "raw" / "sg060_c14_screen5.32753.json").exists()             # the old result is kept
+
+
+def test_basis_reduction_keeps_the_lattice_and_leaves_a_reduced_basis_alone():
+    reduced = np.eye(3) * np.array([1.0, 1.1, 0.9])
+    assert E.reduce_basis(reduced) is reduced
+    skew = np.array([[1.0, 0.0, 0.0], [5.0, 1.1, 0.0], [7.0, 3.3, 0.9]])      # the same lattice, sheared
+    out = E.reduce_basis(skew)
+    assert abs(abs(np.linalg.det(out)) - abs(np.linalg.det(skew))) < 1e-9
+    coefficients = out @ np.linalg.inv(skew)
+    assert np.allclose(coefficients, np.round(coefficients), atol=1e-9)         # integer combinations only
+    assert np.linalg.norm(out, axis=1).max() < 1.2                               # back to the orthogonal rows
+
+
+def test_structure_foam_of_a_skewed_lattice_is_the_same_foam():
+    """One body-centred cubic point per cell in a sheared basis: the diagram of the images within one lattice step
+    of that basis lacks faces; ``structure_foam`` reduces the basis and gets Kelvin's truncated octahedron."""
+    a = np.array([[-0.5, 0.5, 0.5], [0.5, -0.5, 0.5], [0.5, 0.5, -0.5]])
+    skew = np.array([[1, 0, 0], [4, 1, 0], [5, 3, 1]]) @ a
+    rec = dict(sg=1, seed=0, cost=(6 + 12 * np.sqrt(3)) / (8 * np.sqrt(2)) ** (2 / 3), box=skew.tolist(),
+               positions=[[[0.0, 0.0, 0.0]]], weights=[0.0], hall=E.HALL_PYXTAL[1])
+    foam = E.structure_foam(rec)
+    value, measures = flat_cost(foam)
+    assert abs(value - rec["cost"]) < 1e-6
+    assert set(measures["vertex_cells"]) == {4}                                   # all vertices four-valent
+    rec["cost"] = 5.0                                                             # a foam that cannot match
+    try:
+        E.structure_foam(rec)
+    except ValueError as e:
+        assert "flat cost" in str(e)
+    else:
+        raise AssertionError("a structure that does not reproduce its cost must not be returned")
+
+
+def test_refine_goes_on_with_shaken_foams_when_the_exact_diagram_is_singular(monkeypatch):
+    """Exactly cospherical sites make the power diagram singular; refine must not give up on such a structure."""
+    rec = dict(sg=1, seed=3, cost=5.33, nprim=4.0)
+    calls = []
+
+    def fake_foam(r, noise=0.0, seed=0):
+        calls.append((noise, seed))
+        if noise == 0.0:
+            raise np.linalg.LinAlgError("Singular matrix")
+        if seed == 1:
+            raise np.linalg.LinAlgError("Singular matrix")                  # one shake that does not build either
+        return {"points": [0] * 4}
+
+    monkeypatch.setattr(E, "structure_foam", fake_foam)
+    monkeypatch.setattr(E, "_relax_levels", lambda foam, levels: ([{"level": 1, "cost": 5.31, "volume_error": 0.0}], 5.31))
+    import experiments.exp042_kelvin_problem as K
+    monkeypatch.setattr(K, "flat_cost", lambda foam: (5.33, {"vertex_cells": {4: 10}}))
+    out = E.refine(rec)
+    assert out["extrapolated"] == 5.31 and out["cells"] == 4
+    assert [v["seed"] for v in out["variants"]] == [0, 2, 3] and len(out["shake_errors"]) == 1
+
+    def always_singular(r, noise=0.0, seed=0):
+        raise np.linalg.LinAlgError("Singular matrix")
+
+    monkeypatch.setattr(E, "structure_foam", always_singular)
+    try:
+        E.refine(rec)
+    except RuntimeError as e:
+        assert "no shake" in str(e)
+    else:
+        raise AssertionError("a structure that cannot be built at all must be an error")
